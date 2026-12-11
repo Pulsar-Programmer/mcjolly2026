@@ -10,5 +10,11 @@
     "sounds": [
       "christmas:jingle"
     ]
+  },
+  "entity.sleigh.hop": {
+    "subtitle": "subtitles.christmas.entity.sleigh.hop",
+    "sounds": [
+      "christmas:jingle"
+    ]
   }
 }

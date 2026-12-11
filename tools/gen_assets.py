@@ -196,22 +196,23 @@ def frost_sword():
 def sleigh_item():
     return from_ascii([
         "................",
-        "................",
-        "................",
-        "..RR............",
+        "..GG............",
         "..RRR...........",
-        "..RRRR.....RR...",
-        "...RRRRRRRRRR...",
-        "...RRRRRRRRRRR..",
-        "...RRRGGGRRRRR..",
-        "....RRRRRRRRR...",
-        ".....g....g.....",
-        ".....g....g.....",
-        "Y..YYYYYYYYYYY..",
-        ".YYY............",
+        "..RCCR..........",
+        "..RCCGR.....G...",
+        "...RGGG....GRG..",
+        "...RRWRRGGGGRB..",
+        "....RRRRRRRRB..G",
+        "....BBBBBBBB..GY",
+        ".....D...D...YY.",
+        "..G..D...D..YY..",
+        "...GYYYYYYYYY...",
         "................",
         "................",
-    ], {'R': hexrgb('c62828'), 'G': hexrgb('f2c230'), 'g': hexrgb('b08a2a'), 'Y': hexrgb('f2c230')}, seed=7)
+        "................",
+        "................",
+    ], {'R': hexrgb('b43a3d'), 'B': hexrgb('71212f'), 'G': hexrgb('edbf63'),
+        'C': hexrgb('23694f'), 'W': hexrgb('fff1d1'), 'D': hexrgb('67402b'), 'Y': hexrgb('b97a3e')}, seed=7)
 
 
 def spawn_egg(base, spot, seed):
@@ -715,8 +716,10 @@ def lang():
         'entity.christmas.reindeer': 'Reindeer',
         'entity.christmas.krampus': 'Krampus',
         'entity.christmas.sleigh': 'Sleigh',
+        'entity.christmas.sleigh.controls': '%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount',
         'subtitles.christmas.block.present.open': 'Present bursts open',
         'subtitles.christmas.entity.elf.jingle': 'Elf jingles',
+        'subtitles.christmas.entity.sleigh.hop': 'Sleigh bells jingle',
         'advancements.christmas.root.title': 'Christmas',
         'advancements.christmas.root.description': 'Get your hands on a festive item.',
         'advancements.christmas.holiday_sampler.title': 'Holiday Sampler',
@@ -750,6 +753,8 @@ def sounds_json():
         'block.present.open': {'subtitle': 'subtitles.christmas.block.present.open',
                                'sounds': [f'{NS}:present_open']},
         'entity.elf.jingle': {'subtitle': 'subtitles.christmas.entity.elf.jingle',
+                              'sounds': [f'{NS}:jingle']},
+        'entity.sleigh.hop': {'subtitle': 'subtitles.christmas.entity.sleigh.hop',
                               'sounds': [f'{NS}:jingle']},
     })
 

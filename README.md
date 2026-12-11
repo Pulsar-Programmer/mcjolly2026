@@ -47,7 +47,7 @@ To play in a dev client: `./gradlew runClient`.
 
 ### Gear
 - **Frost sword:** 2 Krampus chains over a stick. Between diamond and netherite (1800 durability). Hits slow the target and chill it. Repaired with Krampus chains.
-- **Sleigh:** `A A / PWP / PPP` with antlers, any planks and red wool. Rides like a boat, glides fast over snow and slides on ice.
+- **Sleigh:** `A A / PWP / PPP` with antlers, any planks and red wool. Seats two. Hold forward to build speed, steer into corners, and hold back to brake or reverse. Press jump to hop over a block. Snow carries your speed, ice lets you drift wider, and rough ground slows you down.
 
 Spawn eggs for all three mobs are in the Christmas creative tab.
 
@@ -67,7 +67,7 @@ All textures, models and the two sounds (present pop, elf jingle) are original. 
 ```
 cd tools
 python3 gen_entities.py   # mob models (Java) and mob textures
-python3 gen_sleigh.py     # sleigh texture
+python3 gen_sleigh.py     # sleigh model texture
 python3 gen_assets.py     # item/block textures, models, blockstates, recipes, loot, tags, lang
 python3 gen_sounds.py     # .ogg sounds
 ```
