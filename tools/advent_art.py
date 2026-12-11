@@ -1,6 +1,8 @@
 """Pixel art for Advent's inventory sprites and block faces."""
 from PIL import Image, ImageDraw
 
+from advent_armor import ARMOR_ICONS, armor_icon
+
 INK = '#332437'
 GOLD = '#e5aa4d'
 SUN = '#fff0ad'
@@ -47,6 +49,8 @@ def compass(tick=None):
 def sprite(name):
     if name == 'north_pole_compass':
         return compass()
+    if name in ARMOR_ICONS:
+        return armor_icon(name)
 
     image = Image.new('RGBA', (16, 16))
     d = ImageDraw.Draw(image)
@@ -129,12 +133,6 @@ def sprite(name):
         poly(RED, (9, 8), (10, 9), (11, 12), (10, 11))
         rect(ROSE, 7, 6, 8, 7)
         dots(ROSE, (3, 4), (4, 4), (12, 4), (13, 4))
-    elif name == 'antler_crown':
-        shape(LEATHER, (1, 1), (3, 2), (3, 5), (4, 6), (4, 3), (6, 4), (6, 8), (7, 10), (8, 10), (9, 8), (9, 4), (11, 3), (11, 6), (12, 5), (12, 2), (14, 1), (14, 7), (12, 12), (10, 14), (5, 14), (3, 12), (1, 7))
-        line(BREAD, (2, 3), (2, 7), (5, 11))
-        line(BREAD, (13, 3), (13, 7), (10, 11))
-        line(GOLD, (4, 11), (6, 13), (9, 13), (11, 11))
-        dots(SUN, (7, 12), (8, 12))
     elif name == 'starlight_carrot':
         shape(BRASS, (1, 14), (4, 8), (7, 4), (10, 4), (12, 6), (12, 9), (8, 12), (4, 14))
         poly(GOLD, (2, 13), (6, 6), (9, 5), (11, 7), (8, 10))
@@ -164,8 +162,6 @@ def sprite(name):
         poly(SNOW, (5, 5), (10, 5), (7, 7), (4, 8))
         poly(NAVY, (10, 11), (13, 8), (13, 10), (10, 12))
         line(ICE, (3, 11), (8, 11))
-    elif name in ('cryo_helmet', 'cryo_chestplate', 'cryo_leggings', 'cryo_boots'):
-        armor_icon(name, d)
     elif name == 'icicle_bow':
         shape(BLUE, (1, 11), (3, 9), (5, 10), (8, 8), (10, 5), (10, 2), (13, 1), (14, 3), (13, 7), (10, 11), (7, 13), (3, 14))
         line(SNOW, (3, 10), (11, 2))
@@ -229,23 +225,6 @@ def sprite(name):
         shape(WOOL, (2, 2), (7, 2), (8, 3), (7, 9), (3, 9), (2, 7))
         rect(CREAM, 3, 4, 6, 7)
         line(SNOW, (3, 3), (6, 3))
-    elif name == 'santa_hat':
-        shape(BERRY, (1, 10), (3, 9), (4, 5), (7, 2), (11, 2), (14, 4), (15, 6), (13, 8), (11, 7), (12, 10), (13, 12), (11, 14), (3, 14), (1, 13))
-        poly(RED, (4, 10), (5, 5), (7, 3), (11, 3), (13, 5), (10, 5), (11, 10))
-        line(ROSE, (5, 7), (6, 5), (8, 4))
-        poly(CREAM, (2, 11), (6, 10), (11, 10), (12, 12), (10, 13), (3, 13), (2, 12))
-        dots(WOOL, (4, 13), (8, 13), (11, 12))
-        rect(WOOL, 12, 5, 14, 7)
-        rect(CREAM, 12, 5, 13, 6)
-    elif name == 'santa_coat':
-        shape(RED, (0, 7), (2, 2), (5, 1), (7, 3), (9, 3), (11, 1), (14, 2), (15, 7), (12, 9), (12, 14), (3, 14), (3, 9))
-        line(CREAM, (5, 2), (7, 4), (9, 4), (11, 2))
-        rect(CREAM, 7, 4, 8, 12)
-        rect(BERRY, 4, 10, 11, 11)
-        rect(GOLD, 7, 10, 8, 11)
-        line(CREAM, (4, 13), (11, 13))
-        dots(CREAM, (1, 7), (2, 7), (13, 7), (14, 7))
-        line(ROSE, (3, 3), (2, 5))
     elif name == 'north_star_staff':
         shape(LEATHER, (1, 13), (9, 5), (11, 6), (3, 15), (1, 15))
         line(GOLD, (2, 13), (9, 6))
@@ -295,31 +274,6 @@ def sprite(name):
     else:
         raise ValueError(f'Missing Advent sprite for {name}')
     return image
-
-
-def armor_icon(name, d):
-    shapes = {
-        'cryo_helmet': [(1, 6), (3, 3), (6, 1), (9, 1), (12, 3), (14, 6), (14, 13), (11, 13),
-                        (11, 9), (4, 9), (4, 13), (1, 13)],
-        'cryo_chestplate': [(0, 6), (2, 2), (5, 1), (7, 3), (8, 3), (10, 1), (13, 2), (15, 6),
-                            (12, 8), (12, 14), (3, 14), (3, 8)],
-        'cryo_leggings': [(2, 2), (13, 2), (14, 6), (13, 14), (9, 14), (8, 8), (7, 8), (6, 14),
-                          (2, 14), (1, 6)],
-        'cryo_boots': [(2, 4), (6, 4), (6, 9), (7, 10), (8, 10), (9, 9), (9, 4), (13, 4),
-                       (13, 8), (15, 10), (15, 13), (9, 13), (8, 12), (7, 13), (0, 13), (0, 10), (2, 8)],
-    }
-    highlights = {
-        'cryo_helmet': [[(2, 6), (6, 2), (9, 2), (12, 5), (11, 7), (4, 7)], [(2, 8), (3, 9), (2, 12)]],
-        'cryo_chestplate': [[(1, 6), (3, 3), (5, 2), (6, 4), (4, 7)], [(9, 4), (11, 2), (13, 3), (14, 6), (11, 7)],
-                            [(4, 8), (6, 5), (9, 5), (11, 8), (8, 11), (7, 11)]],
-        'cryo_leggings': [[(3, 3), (12, 3), (13, 5), (2, 5)], [(3, 7), (6, 7), (5, 11), (3, 12)],
-                          [(9, 7), (12, 7), (12, 12), (10, 11)]],
-        'cryo_boots': [[(3, 5), (5, 5), (5, 9), (3, 11), (1, 11)], [(10, 5), (12, 5), (12, 8), (14, 11), (10, 11)]],
-    }
-    d.polygon(shapes[name], fill=BLUE, outline=NAVY)
-    for facet in highlights[name]:
-        d.polygon(facet, fill=ICE)
-        d.line((facet[0], facet[1]), fill=SNOW)
 
 
 def bell_icon(name, d):
@@ -518,72 +472,6 @@ def cozy():
     d.polygon([(5, 12), (6, 9), (7, 11), (10, 6), (11, 9), (13, 11), (12, 14), (8, 15), (6, 14)], fill=GOLD)
     d.polygon([(7, 13), (9, 10), (11, 13), (10, 14), (8, 14)], fill=SUN)
     d.point([(3, 4), (4, 5), (14, 5), (15, 6), (16, 3)], fill=GOLD)
-    return image
-
-
-def wearable(name, layer):
-    """Paint the standard 64×32 armor UVs shared by player models."""
-    image = Image.new('RGBA', (64, 32))
-    d = ImageDraw.Draw(image)
-    if name == 'antler':
-        if layer == 'humanoid':
-            for x in (0, 8, 16, 24):
-                d.line((x, 13, x + 7, 13), fill=BRASS)
-                d.line((x, 12, x + 7, 12), fill=GOLD)
-            for x, direction in ((6, -1), (8, 1), (15, -1), (17, 1)):
-                d.line([(x, 12), (x, 8)], fill=LEATHER)
-                d.line([(x + direction, 9), (x + direction, 10), (x, 11)], fill=BREAD)
-                d.point((x, 8), fill=CREAM)
-            d.polygon([(11, 12), (12, 10), (13, 12), (12, 13)], fill=SUN)
-        return image
-
-    cryo = name == 'cryo'
-    base, shade, edge, light = (BLUE, NAVY, ICE, SNOW) if cryo else (RED, BERRY, WOOL, CREAM)
-    if layer == 'humanoid':
-        if cryo:
-            d.rectangle((0, 0, 31, 15), fill=base)
-            for x in (0, 8, 16, 24):
-                d.line((x, 13, x + 7, 13), fill=edge)
-                d.line((x + 7, 9, x + 7, 15), fill=shade)
-                d.line((x + 1, 9, x + 5, 8), fill=light)
-            d.rectangle((9, 12, 14, 15), fill=(0, 0, 0, 0))
-            d.line((9, 11, 14, 11), fill=shade)
-        else:
-            d.rectangle((0, 0, 31, 12), fill=base)
-            for x in (0, 8, 16, 24):
-                d.line((x + 6, 9, x + 6, 12), fill=shade)
-                d.line((x, 12, x + 7, 12), fill=edge)
-                d.line((x, 11, x + 7, 11), fill=light)
-            d.rectangle((27, 8, 30, 9), fill=edge)
-            d.line((27, 8, 29, 8), fill=light)
-        d.rectangle((16, 16, 55, 31), fill=base)
-        if cryo:
-            for x, width in ((16, 4), (20, 8), (28, 4), (32, 8), (40, 4), (44, 4), (48, 4), (52, 4)):
-                d.polygon([(x, 21), (x + width - 2, 20), (x + width - 1, 23), (x + 1, 26), (x, 25)], fill=edge)
-                d.line((x + width - 1, 25, x + width - 1, 30), fill=shade)
-                d.line((x + 1, 21, x + width - 2, 21), fill=light)
-                d.line((x, 30, x + width - 1, 30), fill=edge)
-            d.rectangle((0, 25, 15, 31), fill=shade)
-            for x in (0, 4, 8, 12):
-                d.line((x, 25, x + 3, 25), fill=edge)
-                d.line((x + 1, 26, x + 1, 28), fill=base)
-        else:
-            for x, width in ((16, 4), (20, 8), (28, 4), (32, 8), (40, 4), (44, 4), (48, 4), (52, 4)):
-                d.line((x + width - 1, 21, x + width - 1, 29), fill=shade)
-                d.line((x, 30, x + width - 1, 30), fill=light)
-                d.line((x, 31, x + width - 1, 31), fill=edge)
-            d.line((23, 20, 23, 29), fill=light)
-            d.line((24, 20, 24, 29), fill=edge)
-            d.rectangle((16, 27, 39, 28), fill=INK)
-            d.rectangle((23, 27, 24, 28), fill=GOLD)
-    elif cryo:
-        d.rectangle((0, 16, 39, 31), fill=base)
-        d.line((0, 20, 39, 20), fill=edge)
-        d.line((0, 22, 39, 22), fill=shade)
-        for x in (0, 4, 8, 12):
-            d.polygon([(x, 25), (x + 2, 24), (x + 3, 25), (x + 2, 28), (x, 30)], fill=edge)
-            d.point((x + 1, 25), fill=light)
-            d.line((x + 3, 26, x + 3, 31), fill=shade)
     return image
 
 

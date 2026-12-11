@@ -11,5 +11,5 @@
   {"title":"Krampus Awakens","highlights":"Frost Sword · Chain Grapple","icon":"krampus_chain","items":"krampus krampus_spawn_egg krampus_chain frost_sword chain_grapple cursed_coal frostbite_potion","advancements":"coal_for_krampus forged_in_frost on_the_naughty_list"},
   {"title":"North Pole Workshop","highlights":"Snowy Outposts · Gift Conveyor","icon":"north_pole_compass","items":"north_pole_compass chimney fireplace_brick gift_wrapper","advancements":"secret_of_the_north"},
   {"title":"Christmas Eve","highlights":"Flying Sleighs · Milk & Cookies","icon":"stardust","items":"stardust milk_and_cookies","advancements":"up_on_the_housetop"},
-  {"title":"Santa Claus Arrives","highlights":"Wish Lists · Relics · Krampus Rex","icon":"miracle_bell","items":"santa krampus_rex santa_hat santa_coat north_star_staff starlight_blade miracle_bell golden_bell","advancements":"believe christmas_miracle"}
+  {"title":"Santa Claus Arrives","highlights":"Wish Lists · Relics · Krampus Rex","icon":"miracle_bell","items":"santa krampus_rex santa_hat santa_coat santa_pants santa_boots north_star_staff starlight_blade miracle_bell golden_bell","advancements":"believe christmas_miracle"}
 ]

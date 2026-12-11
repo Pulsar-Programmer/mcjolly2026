@@ -85,6 +85,8 @@ public final class AdventContent {
 			Properties.of().noOcclusion().strength(.1f));
 	public static final Item SANTA_HAT = armor("santa_hat", ArmorType.HELMET);
 	public static final Item SANTA_COAT = armor("santa_coat", ArmorType.CHESTPLATE);
+	public static final Item SANTA_PANTS = armor("santa_pants", ArmorType.LEGGINGS);
+	public static final Item SANTA_BOOTS = armor("santa_boots", ArmorType.BOOTS);
 	public static final Item NORTH_STAR_STAFF = tool("north_star_staff");
 	public static final Item STARLIGHT_BLADE = ModItems.register("starlight_blade", AdventTools.Tool::new,
 			new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 5, -2.4f));

@@ -93,8 +93,8 @@ public final class AdventEntities {
 				return InteractionResult.SUCCESS;
 			}
 			stack.consume(wish ? 1 : 16, player);
-			var relics = List.of(AdventContent.SANTA_HAT, AdventContent.SANTA_COAT, AdventContent.NORTH_STAR_STAFF,
-					AdventContent.STARLIGHT_BLADE, AdventContent.MIRACLE_BELL);
+			var relics = List.of(AdventContent.SANTA_HAT, AdventContent.SANTA_COAT, AdventContent.SANTA_PANTS,
+					AdventContent.SANTA_BOOTS, AdventContent.NORTH_STAR_STAFF, AdventContent.STARLIGHT_BLADE, AdventContent.MIRACLE_BELL);
 			AdventEvents.give(player, new ItemStack(relics.get(random.nextInt(relics.size()))));
 			AdventEvents.give(player, new ItemStack(AdventContent.GOLDEN_PRESENT));
 			worldJingle(visitor.level());

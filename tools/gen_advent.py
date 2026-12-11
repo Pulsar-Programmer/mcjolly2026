@@ -9,7 +9,8 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageDraw
 
-from advent_art import block_art, compass, cozy, gold_present, sprite, wearable
+from advent_armor import wearable
+from advent_art import block_art, compass, cozy, gold_present, sprite
 from advent_mobs import write_mobs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,7 +119,7 @@ ICONS = (
     'cryo_chestplate', 'cryo_leggings', 'cryo_boots', 'icicle_bow',
     'snowball_cannon', 'nutcracker_kit', 'gingerbread_golem_kit', 'chain_grapple',
     'cursed_coal', 'frostbite_potion', 'north_pole_compass', 'stardust',
-    'milk_and_cookies', 'santa_hat', 'santa_coat', 'north_star_staff',
+    'milk_and_cookies', 'santa_hat', 'santa_coat', 'santa_pants', 'santa_boots', 'north_star_staff',
     'starlight_blade', 'miracle_bell', 'golden_bell',
 )
 
@@ -409,7 +410,7 @@ def armor_assets():
     for name, repair in [('cryo', christmas('cryo_ingot')), ('santa', 'minecraft:red_wool'),
                          ('antler', christmas('antler'))]:
         layers = {}
-        for layer in ['humanoid', 'humanoid_leggings']:
+        for layer in ('humanoid', 'humanoid_leggings') if name != 'antler' else ('humanoid',):
             image = wearable(name, layer)
             path = ASSET / f'textures/entity/equipment/{layer}/{name}.png'
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -478,7 +479,8 @@ def main():
     lang = read(ASSET, 'lang/en_us')
     labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper Hopper',
               'gumdrop_block': 'Gumdrop Block', 'santa': 'Santa Claus', 'santa_hat': 'Santa’s Hat',
-              'santa_coat': 'Santa’s Coat', 'cryo_ingot': 'Cryo-Ingot', 'red_nose': 'Red-Nosed Reindeer',
+              'santa_coat': 'Santa’s Coat', 'santa_pants': 'Santa’s Pants', 'santa_boots': 'Santa’s Boots',
+              'cryo_ingot': 'Cryo-Ingot', 'red_nose': 'Red-Nosed Reindeer',
               'starlight_carrot': 'Starlight Carrot'}
     for category, names in [('block', block_days), ('item', ICONS), ('entity', ['santa', 'nutcracker_sentinel',
                              'gingerbread_golem', 'krampus_rex'])]:
