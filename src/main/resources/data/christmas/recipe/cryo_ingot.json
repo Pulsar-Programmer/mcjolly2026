@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "christmas:permafrost_ore"
+  ],
+  "result": {
+    "id": "christmas:cryo_ingot",
+    "count": 1
+  }
+}

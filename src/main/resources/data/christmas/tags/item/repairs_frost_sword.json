@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "christmas:krampus_chain"
+    "christmas:krampus_chain",
+    "christmas:cryo_ingot"
   ]
 }

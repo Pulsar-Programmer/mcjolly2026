@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.resources.Identifier;
+import net.christmasmc.christmas.advent.AdventSchedule;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -22,9 +23,16 @@ public class ChristmasMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		AdventSchedule.initialize();
 		ModSounds.initialize();
 		ModEntities.initialize();
 		ModBlocks.initialize();
+		net.christmasmc.christmas.advent.AdventContent.initialize();
+		net.christmasmc.christmas.advent.AdventStorage.initialize();
+		net.christmasmc.christmas.advent.ToymakerMenu.initialize();
+		net.christmasmc.christmas.advent.AdventEntities.initialize();
+		net.christmasmc.christmas.advent.AdventEvents.initialize();
+		net.christmasmc.christmas.advent.AdventWorld.initialize();
 		ModBlockEntities.initialize();
 		ModItems.initialize();
 		ModCreativeTab.initialize();

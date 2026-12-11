@@ -58,6 +58,32 @@
           "blocks": "christmas:fairy_lights"
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 3
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "red_ornament"
+    ],
+    [
+      "green_ornament"
+    ],
+    [
+      "blue_ornament"
+    ],
+    [
+      "gold_ornament"
+    ],
+    [
+      "fairy_lights"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "christmas:frosted_sugar",
+    "minecraft:lime_dye"
+  ],
+  "result": {
+    "id": "christmas:gumdrop_block",
+    "count": 2
+  }
+}

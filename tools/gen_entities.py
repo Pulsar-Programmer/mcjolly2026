@@ -338,12 +338,13 @@ ELF_ANIM = '''	@Override
 		this.hatTip.zRot = 0.45f + Mth.sin(state.ageInTicks * 0.15f) * 0.05f + speed * 0.2f;
 	}'''
 
-write_model('ElfModel', 'ElfRenderState', 'net.christmasmc.christmas.client.state.ElfRenderState',
-            "A small elf in a green tunic, striped stockings and a red hat with a pompom.", 'elf',
-            elf_parts, 64, 64,
-            [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
-             (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
-            ELF_ANIM, seed=11)
+if __name__ == '__main__':
+    write_model('ElfModel', 'ElfRenderState', 'net.christmasmc.christmas.client.state.ElfRenderState',
+                "A small elf in a green tunic, striped stockings and a red hat with a pompom.", 'elf',
+                elf_parts, 64, 64,
+                [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
+                 (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
+                ELF_ANIM, seed=11)
 
 # ----------------------------------------------------------------------------- reindeer
 
@@ -376,6 +377,8 @@ def deer_body(face, i, j, w, h, rng):
 def deer_neck(face, i, j, w, h, rng):
     if face in ('up', 'down'):
         return deer_fur(face, i, j, w, h, rng)
+    if j in (3, 4) and i in (1, w - 2):
+        return hexrgb('dbab65' if j == 3 else 'aa7347')
     if j == 3:
         return jitter(hexrgb('bf4541'), rng, 0.035)
     if j == 4:
@@ -425,11 +428,12 @@ def deer_ear(sign):
     ], rot=(-0.28, sign * 0.20, sign * 1.12))
 
 
-def deer_nose(face, i, j, w, h, rng):
+def deer_nose(face, i, j, w, h, rng, rudolph=True):
+    colors = ('ffb9a3', 'ef5c50', 'aa293b') if rudolph else ('935e48', '583a36', '35262f')
+    light, bright, dark = map(hexrgb, colors)
     if face == 'front' and (i, j) == (0, 0):
-        return hexrgb('ffb8a2')
-    color = 'e9514b' if face == 'up' or j == 0 else 'b92e36'
-    return jitter(hexrgb(color), rng, 0.035)
+        return light
+    return jitter(bright if j == 0 or face == 'up' else dark, rng, .04)
 
 
 def deer_bell(face, i, j, w, h, rng):
@@ -509,12 +513,13 @@ REINDEER_ANIM = '''	@Override
 		root.y = 24.0f * (1.0f - scale);
 	}'''
 
-write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.client.state.ReindeerRenderState',
-            'A reindeer with swept antlers, a brass bell, and a red nose.', 'reindeer',
-            reindeer_parts, 128, 64,
-            [(['head'], 'head'), (['right_front_leg'], 'rightFrontLeg'), (['left_front_leg'], 'leftFrontLeg'),
-             (['right_hind_leg'], 'rightHindLeg'), (['left_hind_leg'], 'leftHindLeg')],
-            REINDEER_ANIM, seed=22)
+if __name__ == '__main__':
+    write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.client.state.ReindeerRenderState',
+                'A reindeer with swept antlers, a brass bell, and a red nose.', 'reindeer',
+                reindeer_parts, 128, 64,
+                [(['head'], 'head'), (['right_front_leg'], 'rightFrontLeg'), (['left_front_leg'], 'leftFrontLeg'),
+                 (['right_hind_leg'], 'rightHindLeg'), (['left_hind_leg'], 'leftHindLeg')],
+                REINDEER_ANIM, seed=22)
 
 # ----------------------------------------------------------------------------- krampus
 
@@ -679,11 +684,13 @@ KRAMPUS_ANIM = '''	@Override
 		}
 	}'''
 
-write_model('KrampusModel', 'KrampusRenderState', 'net.christmasmc.christmas.client.state.KrampusRenderState',
-            'A shaggy Krampus with swept ram horns, split hooves, and a tarnished chain.', 'krampus',
-            krampus_parts, 128, 128,
-            [(['head'], 'head'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
-             (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
-            KRAMPUS_ANIM, seed=33)
+if __name__ == '__main__':
+    write_model('KrampusModel', 'KrampusRenderState', 'net.christmasmc.christmas.client.state.KrampusRenderState',
+                'A shaggy Krampus with swept ram horns, split hooves, and a tarnished chain.', 'krampus',
+                krampus_parts, 128, 128,
+                [(['head'], 'head'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
+                 (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
+                KRAMPUS_ANIM, seed=33)
 
-print('entity models and textures written')
+if __name__ == '__main__':
+    print('entity models and textures written')

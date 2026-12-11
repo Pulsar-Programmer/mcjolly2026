@@ -34,7 +34,9 @@ public final class ModEntities {
 
 	public static final EntityType<ReindeerEntity> REINDEER = register("reindeer",
 			FabricEntityType.Builder.createMob(ReindeerEntity::new, MobCategory.CREATURE, mob -> mob
-					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules)
+					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
+							net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 6)
+									&& Animal.checkAnimalSpawnRules(type, level, reason, pos, random))
 					.defaultAttributes(ReindeerEntity::createReindeerAttributes))
 					.sized(1.2f, 1.6f)
 					.eyeHeight(1.45f)
@@ -64,7 +66,7 @@ public final class ModEntities {
 	private ModEntities() {
 	}
 
-	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
+	public static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ChristmasMod.id(name));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
 	}

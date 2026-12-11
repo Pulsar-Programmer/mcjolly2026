@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "christmas:cryo_ingot"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "christmas:workshop_coin"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "christmas:golden_present"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "christmas:stardust"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 12
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.45
+        }
+      ]
+    }
+  ]
+}

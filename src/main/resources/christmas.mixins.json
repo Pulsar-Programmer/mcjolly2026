@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.christmasmc.christmas.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["AdventAdvancementsMixin", "AdventRecipesMixin", "AdventCachedRecipeMixin", "AdventProjectileMixin", "AdventLivingMixin", "AdventAnvilMixin", "AdventPlacementMixin", "AdventCraftingMixin", "AdventRecipePlacementMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -26,10 +26,10 @@ public final class ModBlocks {
 	public static final Block BLUE_PRESENT = register("blue_present", PresentBlock::new, presentProperties(MapColor.COLOR_BLUE));
 
 	// Gingerbread building set.
-	public static final Block GINGERBREAD_BLOCK = register("gingerbread_block", Block::new, gingerbreadProperties());
+	public static final Block GINGERBREAD_BLOCK = register("gingerbread_block", net.christmasmc.christmas.advent.AdventDecor.FrostedBlock::new, gingerbreadProperties());
 	public static final Block GINGERBREAD_STAIRS = register("gingerbread_stairs",
-			props -> new StairBlock(GINGERBREAD_BLOCK.defaultBlockState(), props), gingerbreadProperties());
-	public static final Block GINGERBREAD_SLAB = register("gingerbread_slab", SlabBlock::new, gingerbreadProperties());
+			props -> new net.christmasmc.christmas.advent.AdventDecor.FrostedStairs(GINGERBREAD_BLOCK.defaultBlockState(), props), gingerbreadProperties());
+	public static final Block GINGERBREAD_SLAB = register("gingerbread_slab", net.christmasmc.christmas.advent.AdventDecor.FrostedSlab::new, gingerbreadProperties());
 
 	// Fairy lights: a thin glowing strand that hangs on walls like a ladder.
 	public static final Block FAIRY_LIGHTS = register("fairy_lights", FairyLightsBlock::new,
@@ -72,7 +72,7 @@ public final class ModBlocks {
 				.noOcclusion();
 	}
 
-	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+	public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		BlockItemId id = BlockItemId.create(ChristmasMod.id(name), ChristmasMod.id(name));
 		Block block = factory.apply(properties.setId(id.block()));
 		Registry.register(BuiltInRegistries.BLOCK, id.block(), block);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "RCR",
+    "CRC"
+  ],
+  "key": {
+    "C": "christmas:candy_cane",
+    "R": "minecraft:smooth_quartz"
+  },
+  "result": {
+    "id": "christmas:candy_cane_pillar",
+    "count": 4
+  }
+}

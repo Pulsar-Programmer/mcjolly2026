@@ -48,6 +48,10 @@ public class SleighRenderer extends AbstractBoatRenderer {
 		super.extractRenderState(sleigh, state, partialTick);
 		float turn = Mth.wrapDegrees(sleigh.getYRot() - sleigh.yRotO);
 		double speed = sleigh.position().subtract(sleigh.oldPosition()).horizontalDistance();
+		if (sleigh instanceof net.christmasmc.christmas.entity.SleighEntity holiday) {
+			((State) state).giftSack = holiday.showsGiftSack();
+			((State) state).bumper = holiday.showsBumper();
+		}
 		((State) state).bank = sleigh.isInWater() ? 0 : Math.clamp(turn, -7, 7) * (float) Math.min(speed * 2, 1);
 	}
 
@@ -61,5 +65,7 @@ public class SleighRenderer extends AbstractBoatRenderer {
 
 	public static class State extends BoatRenderState {
 		public float bank;
+		public boolean giftSack;
+		public boolean bumper;
 	}
 }

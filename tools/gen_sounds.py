@@ -1,7 +1,8 @@
-"""Synthesises the mod's two sounds from scratch and encodes them as Ogg Vorbis with ffmpeg.
+"""Synthesises the mod's sounds from scratch and encodes them as Ogg Vorbis with ffmpeg.
 
 present_open.ogg: a short paper rustle followed by a soft pop.
 jingle.ogg:       a few small bells, like a sleigh-bell shake.
+sleigh_hop.ogg:   a runner scrape and a pair of bells.
 """
 import os
 import subprocess
@@ -78,6 +79,24 @@ def jingle():
     return out
 
 
+def sleigh_hop():
+    n = int(RATE * 0.48)
+    out = np.zeros(n)
+    # A brief runner scrape resolves into a springy wooden knock.
+    m = int(RATE * .14)
+    noise = np.random.default_rng(2512).normal(0, 1, m)
+    scrape = lowpass(noise, .22) - lowpass(noise, .025)
+    out[:m] += scrape * env(m, .012, .036) * .85
+    s = int(RATE * .035)
+    t = np.arange(m) / RATE
+    sweep = np.cumsum((240 * np.exp(-36 * t) + 75) / RATE)
+    out[s:s + m] += np.sin(2 * np.pi * sweep) * env(m, .006, .032) * .48
+    for start, frequency, volume in [(0.07, 1270, .33), (0.105, 1610, .19)]:
+        s = int(RATE * start)
+        out[s:] += bell(frequency, n - s) * volume
+    return out
+
+
 def save(name, x):
     x = x / max(1e-9, np.max(np.abs(x))) * 0.85
     pcm = (x * 32767).astype(np.int16)
@@ -93,6 +112,8 @@ def save(name, x):
                         os.path.join(OUT, name + '.ogg')], check=True)
 
 
-save('present_open', present_open())
-save('jingle', jingle())
-print('sounds written')
+if __name__ == '__main__':
+    save('present_open', present_open())
+    save('jingle', jingle())
+    save('sleigh_hop', sleigh_hop())
+    print('sounds written')

@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "christmas:block/treat_plate",
+    "treats": "christmas:block/treat_plate"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#treats"
+        },
+        "down": {
+          "texture": "#treats"
+        },
+        "north": {
+          "texture": "#treats"
+        },
+        "south": {
+          "texture": "#treats"
+        },
+        "west": {
+          "texture": "#treats"
+        },
+        "east": {
+          "texture": "#treats"
+        }
+      }
+    }
+  ]
+}

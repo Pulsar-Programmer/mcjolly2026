@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_chain",
+    "minecraft:spruce_leaves",
+    "christmas:fairy_lights"
+  ],
+  "result": {
+    "id": "christmas:garland",
+    "count": 3
+  }
+}

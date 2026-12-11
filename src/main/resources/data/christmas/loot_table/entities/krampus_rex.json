@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "christmas:golden_bell"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 13
+        }
+      ]
+    }
+  ]
+}

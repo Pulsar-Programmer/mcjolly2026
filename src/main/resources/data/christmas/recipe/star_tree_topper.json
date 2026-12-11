@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glowstone_dust",
+    "minecraft:gold_ingot",
+    "minecraft:gold_nugget",
+    "minecraft:glass"
+  ],
+  "result": {
+    "id": "christmas:star_tree_topper",
+    "count": 1
+  }
+}

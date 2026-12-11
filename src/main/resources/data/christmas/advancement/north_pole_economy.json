@@ -1,0 +1,36 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "North Pole Economy",
+    "description": "Use a Toymaker’s Workbench and collect 16 Workshop Coins.",
+    "icon": {
+      "id": "christmas:workshop_coin"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "bench": {
+      "trigger": "minecraft:impossible"
+    },
+    "coins": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 4
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bench"
+    ],
+    [
+      "coins"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

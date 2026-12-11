@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "christmas:item/jingle_bell_bumper"
+  }
+}

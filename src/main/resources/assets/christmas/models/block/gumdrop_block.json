@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": {
+      "sprite": "christmas:block/gumdrop_block",
+      "force_translucent": true
+    }
+  }
+}

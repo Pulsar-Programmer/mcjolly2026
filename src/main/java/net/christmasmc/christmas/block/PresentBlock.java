@@ -15,6 +15,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import net.christmasmc.christmas.registry.ModSounds;
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventEvents;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * A wrapped present. It stores 27 stacks like a chest, drops its contents when broken,
@@ -30,11 +41,46 @@ public class PresentBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof PresentBlockEntity present) {
+			if (!AdventSchedule.unlocked(level, AdventSchedule.itemDay(BuiltInRegistries.BLOCK.getKey(this)))) return InteractionResult.FAIL;
+			if (!present.canOpen(player)) {
+				if (player instanceof ServerPlayer thief) AdventEvents.reputation(thief, 4);
+				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80));
+				serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + .5, pos.getY() + 1,
+						pos.getZ() + .5, 15, .3, .2, .3, .02);
+				return InteractionResult.FAIL;
+			}
+			present.prepareLoot(serverLevel);
 			player.openMenu(present);
 			burstConfetti(serverLevel, pos);
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		if (!(placer instanceof ServerPlayer player) || !(level.getBlockEntity(pos) instanceof PresentBlockEntity present)
+				|| state.is(AdventContent.WRAPPER)) return;
+		String recipient = stack.get(AdventStorage.RECIPIENT);
+		if (recipient == null) {
+			var name = stack.get(DataComponents.CUSTOM_NAME);
+			if (name == null) return;
+			recipient = name.getString().trim();
+		}
+		if (!AdventStorage.validRecipient(recipient)) return;
+		present.setRecipient(recipient);
+		if (!recipient.equalsIgnoreCase(player.getGameProfile().name())) {
+			AdventSchedule.progress(player, "signed_sealed_delivered", "wrap");
+			AdventEvents.reputation(player, -2);
+		}
+	}
+
+	@Override
+	protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos,
+			net.minecraft.world.level.Explosion explosion,
+			java.util.function.BiConsumer<ItemStack, BlockPos> drops) {
+		if (level.getBlockEntity(pos) instanceof PresentBlockEntity present && present.isLockedGift()) return;
+		super.onExplosionHit(state, level, pos, explosion, drops);
 	}
 
 	public static void burstConfetti(ServerLevel level, BlockPos pos) {

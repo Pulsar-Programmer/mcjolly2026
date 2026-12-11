@@ -25,6 +25,20 @@
           ]
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 5
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "open_present"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

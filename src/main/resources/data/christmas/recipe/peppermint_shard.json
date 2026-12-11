@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.2,
+  "cookingtime": 120,
+  "ingredient": "christmas:peppermint_crystal",
+  "result": {
+    "id": "christmas:peppermint_shard"
+  }
+}

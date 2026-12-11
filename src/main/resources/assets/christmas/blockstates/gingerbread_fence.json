@@ -1,0 +1,157 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_post"
+      },
+      "when": {
+        "frosted": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true",
+        "frosted": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "frosted": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "frosted": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true",
+        "frosted": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_post_icing_1"
+      },
+      "when": {
+        "frosted": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_1",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true",
+        "frosted": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_1",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "frosted": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_1",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "frosted": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_1",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true",
+        "frosted": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_post_icing_2"
+      },
+      "when": {
+        "frosted": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_2",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true",
+        "frosted": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_2",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "frosted": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_2",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "frosted": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "christmas:block/gingerbread_fence_side_icing_2",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true",
+        "frosted": "2"
+      }
+    }
+  ]
+}

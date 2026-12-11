@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "christmas:cryo"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "christmas:cryo"
+      }
+    ]
+  }
+}

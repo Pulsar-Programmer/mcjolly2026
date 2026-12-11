@@ -26,6 +26,20 @@
           }
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "ride_reindeer"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

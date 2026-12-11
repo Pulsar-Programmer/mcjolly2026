@@ -1,13 +1,31 @@
 {
   "variants": {
-    "type=bottom": {
+    "frosted=0,type=bottom": {
       "model": "christmas:block/gingerbread_slab"
     },
-    "type=double": {
+    "frosted=0,type=double": {
       "model": "christmas:block/gingerbread_block"
     },
-    "type=top": {
+    "frosted=0,type=top": {
       "model": "christmas:block/gingerbread_slab_top"
+    },
+    "frosted=1,type=bottom": {
+      "model": "christmas:block/gingerbread_slab_icing_1"
+    },
+    "frosted=1,type=double": {
+      "model": "christmas:block/gingerbread_block_icing_1"
+    },
+    "frosted=1,type=top": {
+      "model": "christmas:block/gingerbread_slab_top_icing_1"
+    },
+    "frosted=2,type=bottom": {
+      "model": "christmas:block/gingerbread_slab_icing_2"
+    },
+    "frosted=2,type=double": {
+      "model": "christmas:block/gingerbread_block_icing_2"
+    },
+    "frosted=2,type=top": {
+      "model": "christmas:block/gingerbread_slab_top_icing_2"
     }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "christmas:item/north_pole_compass_15"
+  }
+}

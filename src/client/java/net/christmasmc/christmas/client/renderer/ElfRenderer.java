@@ -11,10 +11,21 @@ import net.christmasmc.christmas.client.state.ElfRenderState;
 import net.christmasmc.christmas.entity.ElfEntity;
 
 public class ElfRenderer extends MobRenderer<ElfEntity, ElfRenderState, ElfModel> {
-	private static final Identifier TEXTURE = ChristmasMod.id("textures/entity/elf.png");
+	private final Identifier texture;
+	private final float size;
 
 	public ElfRenderer(EntityRendererProvider.Context context) {
-		super(context, new ElfModel(context.bakeLayer(ModModelLayers.ELF)), 0.3f);
+		this(context, "elf", 1);
+	}
+
+	public ElfRenderer(EntityRendererProvider.Context context, String skin, float size) {
+		super(context, new ElfModel(context.bakeLayer(ModModelLayers.ELF)), 0.3f * size);
+		this.texture = ChristmasMod.id("textures/entity/" + skin + ".png");
+		this.size = size;
+	}
+
+	@Override protected void scale(ElfRenderState state, com.mojang.blaze3d.vertex.PoseStack poses) {
+		poses.scale(size, size, size);
 	}
 
 	@Override
@@ -24,6 +35,6 @@ public class ElfRenderer extends MobRenderer<ElfEntity, ElfRenderState, ElfModel
 
 	@Override
 	public Identifier getTextureLocation(ElfRenderState state) {
-		return TEXTURE;
+		return texture;
 	}
 }

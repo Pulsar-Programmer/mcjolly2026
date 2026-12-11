@@ -1,0 +1,37 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "On the Naughty List",
+    "description": "Defeat an ambushing Krampus or craft a Chain Grapple.",
+    "icon": {
+      "id": "christmas:krampus_chain"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "survive": {
+      "trigger": "minecraft:impossible"
+    },
+    "grapple": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "christmas:chain_grapple"
+      }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
+    }
+  },
+  "requirements": [
+    [
+      "survive",
+      "grapple"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

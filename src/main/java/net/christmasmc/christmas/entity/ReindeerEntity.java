@@ -27,6 +27,45 @@ import net.christmasmc.christmas.registry.ModEntities;
  * Golden carrots also breed tamed reindeer. Drops antlers, which are used to craft the sleigh.
  */
 public class ReindeerEntity extends AbstractHorse {
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> RED_NOSE =
+			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+	private boolean starlightFed;
+
+	@Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(RED_NOSE, false);
+	}
+
+	public boolean isRedNosed() { return entityData.get(RED_NOSE); }
+
+	@Override public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+			net.minecraft.world.DifficultyInstance difficulty, EntitySpawnReason reason, net.minecraft.world.entity.SpawnGroupData data) {
+		entityData.set(RED_NOSE, random.nextInt(12) == 0);
+		return super.finalizeSpawn(level, difficulty, reason, data);
+	}
+
+	@Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput data) {
+		super.addAdditionalSaveData(data);
+		data.putBoolean("advent_red_nose", isRedNosed());
+		data.putBoolean("advent_starlight_fed", starlightFed);
+	}
+	@Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput data) {
+		super.readAdditionalSaveData(data);
+		entityData.set(RED_NOSE, data.getBooleanOr("advent_red_nose", false));
+		starlightFed = data.getBooleanOr("advent_starlight_fed", false);
+	}
+
+	@Override public void tick() {
+		super.tick();
+		if (!(level() instanceof ServerLevel level) || !isRedNosed() || tickCount % 20 != 0
+				|| !net.christmasmc.christmas.advent.AdventSchedule.unlocked(level, 6)) return;
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY() + 1.2, getZ(), 2, .2, .15, .2, .015);
+		if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer rider) {
+			rider.removeEffect(net.minecraft.world.effect.MobEffects.DARKNESS);
+			rider.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,
+					240, 0, true, false));
+		}
+	}
 	public ReindeerEntity(EntityType<? extends AbstractHorse> type, Level level) {
 		super(type, level);
 	}
@@ -40,12 +79,32 @@ public class ReindeerEntity extends AbstractHorse {
 
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT);
+		return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT)
+				|| stack.is(net.christmasmc.christmas.advent.AdventContent.STARLIGHT_CARROT);
 	}
 
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 6)) return InteractionResult.FAIL;
+		if (held.is(net.christmasmc.christmas.advent.AdventContent.REINDEER_HARNESS) && isTamed()
+				&& getOwner() == player && net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 7)) {
+			if (!level().isClientSide()) {
+				held.set(net.christmasmc.christmas.advent.AdventStorage.HARNESS_TARGET, getUUID());
+				if (player instanceof net.minecraft.server.level.ServerPlayer owner)
+					owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Reindeer selected. Use the harness on your sleigh."), true);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		boolean starlight = held.is(net.christmasmc.christmas.advent.AdventContent.STARLIGHT_CARROT);
+		if (starlight && isTamed() && !starlightFed && !level().isClientSide()) {
+			starlightFed = true;
+			getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + .035);
+			getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(getAttributeBaseValue(Attributes.JUMP_STRENGTH) + .12);
+			held.consume(1, player);
+			if (!isBaby() && canFallInLove()) setInLove(player);
+			return InteractionResult.SUCCESS;
+		}
 
 		if (!this.isFood(held) || this.isVehicle()) {
 			return super.mobInteract(player, hand);
@@ -53,7 +112,7 @@ public class ReindeerEntity extends AbstractHorse {
 
 		if (!this.isTamed()) {
 			if (!this.level().isClientSide()) {
-				boolean golden = held.is(Items.GOLDEN_CARROT);
+				boolean golden = (held.is(Items.GOLDEN_CARROT) || starlight);
 				held.consume(1, player);
 				this.playSound(SoundEvents.HORSE_EAT, 1.0f, 0.8f);
 
@@ -71,11 +130,11 @@ public class ReindeerEntity extends AbstractHorse {
 		boolean used = false;
 
 		if (this.getHealth() < this.getMaxHealth()) {
-			this.heal(held.is(Items.GOLDEN_CARROT) ? 6.0f : 2.0f);
+			this.heal((held.is(Items.GOLDEN_CARROT) || starlight) ? 6.0f : 2.0f);
 			used = true;
 		}
 
-		if (held.is(Items.GOLDEN_CARROT) && !this.isBaby() && this.canFallInLove()) {
+		if ((held.is(Items.GOLDEN_CARROT) || starlight) && !this.isBaby() && this.canFallInLove()) {
 			this.setInLove(player);
 			used = true;
 		}
@@ -98,6 +157,10 @@ public class ReindeerEntity extends AbstractHorse {
 
 		if (calf != null) {
 			calf.setTamed(true);
+			calf.setOwner(getOwner());
+			calf.entityData.set(RED_NOSE, random.nextInt(isRedNosed() ? 6 : 12) == 0);
+			if (calf.isRedNosed() && getLoveCause() != null)
+				net.christmasmc.christmas.advent.AdventSchedule.progress(getLoveCause(), "rudolphs_lineage", "discover");
 		}
 
 		return calf;

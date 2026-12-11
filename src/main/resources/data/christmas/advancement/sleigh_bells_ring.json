@@ -26,6 +26,20 @@
           }
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "ride_sleigh"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spruce_leaves",
+    "minecraft:spruce_leaves",
+    "minecraft:red_dye",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "christmas:pine_wreath",
+    "count": 1
+  }
+}

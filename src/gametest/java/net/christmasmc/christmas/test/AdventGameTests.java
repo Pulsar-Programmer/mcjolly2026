@@ -1,0 +1,156 @@
+package net.christmasmc.christmas.test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventEntities;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.block.PresentBlockEntity;
+import net.christmasmc.christmas.registry.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+public class AdventGameTests {
+	private static final BlockPos POS = new BlockPos(2, 1, 2);
+
+	@GameTest
+	public void calendarAndRecipeGate(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		for (int date = 12; date <= 31; date++) {
+			int day = AdventSchedule.dayForDate(LocalDate.of(2026, 12, date), 2026);
+			helper.assertValueEqual(day, Math.min(13, date - 12), "December " + date);
+		}
+		helper.assertValueEqual(AdventSchedule.dayForDate(LocalDate.of(2027, 1, 1), 2026), 13, "Post-event unlocks");
+		var cookies = new ItemStack(ModItems.GINGERBREAD_COOKIE);
+		var input = CraftingInput.of(2, 2, List.of(cookies, cookies, cookies, cookies));
+		var key = ResourceKey.create(Registries.RECIPE, ChristmasMod.id("gingerbread_block"));
+		try {
+			AdventSchedule.setOverride(server, 1);
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level, key).isEmpty(),
+					"Cached recipe lookup must also refuse the locked recipe");
+			AdventSchedule.setOverride(server, 2);
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isPresent(),
+					"Recipe should open on its day");
+			AdventSchedule.setOverride(server, 1);
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+					"Moving the server clock back should relock the recipe");
+		} finally {
+			AdventSchedule.setOverride(server, 13);
+		}
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void toymakerCatalystIsRequiredAndConsumed(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(POS, AdventContent.WORKBENCH);
+		var player = helper.makeMockServerPlayerInLevel();
+		player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(POS.south())), 0, 0);
+		helper.useBlock(POS, player);
+		helper.assertTrue(player.containerMenu instanceof ToymakerMenu, "Workbench should open its crafting menu");
+		var menu = (ToymakerMenu) player.containerMenu;
+		ItemStack ore = new ItemStack(AdventContent.PERMAFROST_ORE, 2);
+		var input = CraftingInput.of(1, 1, List.of(ore));
+		helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+				"The vanilla grid and Crafter must not alloy Cryo-Ingots");
+		menu.getInputGridSlots().getFirst().set(ore);
+		helper.assertTrue(menu.getResultSlot().getItem().isEmpty(), "An empty catalyst slot must not produce an ingot");
+		menu.slots.getLast().set(new ItemStack(AdventContent.PEPPERMINT_SHARD));
+		helper.assertTrue(menu.getResultSlot().getItem().is(AdventContent.CRYO_INGOT), "Catalyzed ore should yield an ingot");
+		menu.quickMoveStack(player, 0);
+		helper.assertTrue(menu.slots.getLast().getItem().isEmpty(), "Shift-crafting should consume the catalyst");
+		helper.assertTrue(menu.getResultSlot().getItem().isEmpty(), "A second output must wait for a new catalyst");
+		helper.assertTrue(player.getInventory().countItem(AdventContent.CRYO_INGOT) == 1, "Exactly one ingot should be awarded");
+		player.closeContainer();
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void recipientLocksAndConveyorKeepsContents(GameTestHelper helper) {
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		var player = helper.makeMockServerPlayerInLevel();
+		present.setRecipient("OtherPlayer");
+		helper.assertFalse(present.canOpen(player), "A different player must not open the gift");
+		helper.assertTrue(present.getSlotsForFace(Direction.DOWN).length == 0, "A hopper cannot extract a locked gift");
+		present.setRecipient(player.getGameProfile().name().toUpperCase(java.util.Locale.ROOT));
+		helper.assertTrue(present.canOpen(player), "Recipient lookup should ignore name casing");
+		helper.assertValueEqual(present.getContainerSize(), 54, "Golden present capacity");
+
+		BlockPos wrapper = POS.east();
+		helper.setBlock(wrapper, AdventContent.WRAPPER);
+		helper.setBlock(wrapper.east(), Blocks.REDSTONE_BLOCK);
+		var machine = helper.getBlockEntity(wrapper, PresentBlockEntity.class);
+		machine.setItem(0, new ItemStack(Items.DIAMOND, 5));
+		machine.setItem(2, new ItemStack(AdventContent.WRAPPING_PAPER));
+		machine.tickAdventStorage(helper.getLevel());
+		var wrapped = machine.getItem(1);
+		helper.assertTrue(wrapped.is(AdventContent.GOLDEN_PRESENT.asItem()), "Powered wrapper should produce a present");
+		var contents = wrapped.get(DataComponents.CONTAINER);
+		helper.assertTrue(contents != null && contents.copyOne().getCount() == 5, "Wrapping should preserve the full stack");
+		helper.assertTrue(machine.getItem(0).isEmpty() && machine.getItem(2).isEmpty(), "Inputs should be consumed once");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void anvilAssignsRecipientAndSantaTrades(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		var level = helper.getLevel();
+		helper.setBlock(POS, Blocks.ANVIL);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.giveExperienceLevels(4);
+
+		var menu = new net.minecraft.world.inventory.AnvilMenu(1, player.getInventory(),
+				net.minecraft.world.inventory.ContainerLevelAccess.create(level, helper.absolutePos(POS)));
+		menu.getSlot(0).set(new ItemStack(AdventContent.GOLDEN_PRESENT));
+		menu.setItemName("GiftRecipient");
+		ItemStack named = menu.getSlot(2).getItem();
+		helper.assertTrue(named.is(AdventContent.GOLDEN_PRESENT.asItem()), "Anvil should create a renamed present");
+		helper.assertValueEqual(named.get(AdventStorage.RECIPIENT), "GiftRecipient", "Recipient component");
+		menu.removed(player);
+
+		var santa = helper.spawn(AdventEntities.SANTA, POS.east());
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AdventContent.WORKSHOP_COIN, 16));
+		int presentsBefore = player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem());
+		player.interactOn(santa, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertTrue(player.getInventory().countItem(AdventContent.WORKSHOP_COIN) == 0, "Santa accepts exactly sixteen Workshop Coins");
+		helper.assertTrue(AdventSchedule.earned(player, "believe"), "Speaking to Santa should earn Believe");
+		helper.assertTrue(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()) == presentsBefore + 1,
+				"Santa's trade delivers a gift");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void finaleMobsAndOutpostTemplateLoad(GameTestHelper helper) {
+		helper.spawn(AdventEntities.SANTA, POS);
+		helper.spawn(AdventEntities.NUTCRACKER, POS.east());
+		helper.spawn(AdventEntities.GINGERBREAD_GOLEM, POS.south());
+		helper.spawn(AdventEntities.REX, POS.west());
+		var level = helper.getLevel();
+		var template = level.getServer().getStructureTemplateManager().get(ChristmasMod.id("north_pole_outpost"));
+		helper.assertTrue(template.isPresent(), "Outpost NBT must load");
+		helper.assertValueEqual(template.orElseThrow().getSize().getX(), 13, "Outpost width");
+		helper.assertEntityPresent(AdventEntities.SANTA);
+		helper.assertEntityPresent(AdventEntities.REX);
+		helper.succeed();
+	}
+}

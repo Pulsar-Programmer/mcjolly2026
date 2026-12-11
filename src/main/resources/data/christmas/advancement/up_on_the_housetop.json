@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Up on the Housetop",
+    "description": "Pilot a Stardust sleigh above cloud level (Y 192).",
+    "icon": {
+      "id": "christmas:stardust"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "fly": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 12
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fly"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "christmas:peppermint_shard",
+    "minecraft:torch"
+  ],
+  "result": {
+    "id": "christmas:peppermint_torch",
+    "count": 4
+  }
+}

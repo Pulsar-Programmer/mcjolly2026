@@ -1,0 +1,39 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Cryo-Crafted",
+    "description": "Forge Cryo armor or an Icicle Bow.",
+    "icon": {
+      "id": "christmas:cryo_ingot"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "forge": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": [
+          "christmas:cryo_helmet",
+          "christmas:cryo_chestplate",
+          "christmas:cryo_leggings",
+          "christmas:cryo_boots",
+          "christmas:icicle_bow"
+        ]
+      }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 8
+      }
+    }
+  },
+  "requirements": [
+    [
+      "forge"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Sweet Tooth",
+    "description": "Mine Peppermint Ore and craft Frosted Sugar.",
+    "icon": {
+      "id": "christmas:peppermint_shard"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "mine": {
+      "trigger": "minecraft:impossible"
+    },
+    "sugar": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "christmas:frosted_sugar"
+      }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 1
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mine"
+    ],
+    [
+      "sugar"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

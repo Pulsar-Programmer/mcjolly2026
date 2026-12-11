@@ -34,6 +34,11 @@ import net.christmasmc.christmas.registry.ModEntities;
 import net.christmasmc.christmas.registry.ModItems;
 
 public class ChristmasGameTests {
+	static {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
+				server -> net.christmasmc.christmas.advent.AdventSchedule.setOverride(server, 13));
+	}
+
 	private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
 
 	/** Every mob and the sleigh can be spawned without crashing. */

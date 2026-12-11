@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bell",
+    "minecraft:iron_ingot",
+    "christmas:workshop_coin"
+  ],
+  "result": {
+    "id": "christmas:jingle_bell_bumper",
+    "count": 1
+  }
+}

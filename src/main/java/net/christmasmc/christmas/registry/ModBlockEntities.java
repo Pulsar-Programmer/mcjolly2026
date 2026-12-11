@@ -14,7 +14,10 @@ public final class ModBlockEntities {
 			BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			ChristmasMod.id("present"),
 			FabricBlockEntityTypeBuilder.<PresentBlockEntity>create(PresentBlockEntity::new,
-					ModBlocks.RED_PRESENT, ModBlocks.GREEN_PRESENT, ModBlocks.BLUE_PRESENT).build());
+					ModBlocks.RED_PRESENT, ModBlocks.GREEN_PRESENT, ModBlocks.BLUE_PRESENT,
+					net.christmasmc.christmas.advent.AdventContent.GOLDEN_PRESENT,
+					net.christmasmc.christmas.advent.AdventContent.STOCKING,
+					net.christmasmc.christmas.advent.AdventContent.WRAPPER).build());
 
 	private ModBlockEntities() {
 	}

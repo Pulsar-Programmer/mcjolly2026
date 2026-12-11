@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG",
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": "christmas:gingerbread_block"
+  },
+  "result": {
+    "id": "christmas:gingerbread_door",
+    "count": 3
+  }
+}

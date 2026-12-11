@@ -19,19 +19,35 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import net.christmasmc.christmas.registry.ModBlockEntities;
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 
-public class PresentBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class PresentBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
 	public static final int SIZE = 27;
-	private final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+	private final NonNullList<ItemStack> items;
+	private String recipient = "";
+	private long lastStocked = Long.MIN_VALUE;
+	private boolean generatedLoot;
 
 	public PresentBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.PRESENT, pos, state);
+		this.items = NonNullList.withSize(state.is(AdventContent.GOLDEN_PRESENT) ? 54 : SIZE, ItemStack.EMPTY);
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		ContainerHelper.saveAllItems(output, this.items);
+		output.putString("recipient", this.recipient);
+		output.putLong("last_stocked", this.lastStocked);
+		output.putBoolean("generated_loot", this.generatedLoot);
 	}
 
 	@Override
@@ -39,6 +55,9 @@ public class PresentBlockEntity extends BlockEntity implements Container, MenuPr
 		super.loadAdditional(input);
 		this.items.clear();
 		ContainerHelper.loadAllItems(input, this.items);
+		this.recipient = input.getStringOr("recipient", "");
+		this.lastStocked = input.getLongOr("last_stocked", Long.MIN_VALUE);
+		this.generatedLoot = input.getBooleanOr("generated_loot", false);
 	}
 
 	@Override
@@ -48,14 +67,79 @@ public class PresentBlockEntity extends BlockEntity implements Container, MenuPr
 
 	@Override
 	public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-		return ChestMenu.threeRows(containerId, inventory, this);
+		if (!canOpen(player)) return null;
+		return items.size() == 54 ? ChestMenu.sixRows(containerId, inventory, this)
+				: ChestMenu.threeRows(containerId, inventory, this);
+	}
+
+	public boolean isLockedGift() { return !recipient.isEmpty(); }
+
+	public boolean canOpen(Player player) {
+		return recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient);
+	}
+
+	public void setRecipient(String name) {
+		this.recipient = name;
+		this.setChanged();
+	}
+
+	public void prepareLoot(ServerLevel level) {
+		if (getBlockState().is(AdventContent.GOLDEN_PRESENT) && !generatedLoot) {
+			if (isEmpty()) AdventStorage.fillRarePresent(this, level);
+			generatedLoot = true;
+			setChanged();
+		}
+	}
+
+	@Override
+	protected void applyImplicitComponents(DataComponentGetter components) {
+		super.applyImplicitComponents(components);
+		this.recipient = components.getOrDefault(AdventStorage.RECIPIENT, "");
+		var contents = components.get(DataComponents.CONTAINER);
+		if (contents != null) {
+			contents.copyInto(items);
+			generatedLoot = true;
+		}
+	}
+
+	@Override public int[] getSlotsForFace(Direction side) {
+		int unlockDay = AdventSchedule.itemDay(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()));
+		if (isLockedGift() || !AdventSchedule.unlocked(getLevel(), unlockDay)) return new int[0];
+		if (getBlockState().is(AdventContent.WRAPPER)) return side == Direction.DOWN ? new int[]{1} : new int[]{0, 2};
+		return java.util.stream.IntStream.range(0, items.size()).toArray();
+	}
+	@Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+		if (!recipient.isEmpty()) return false;
+		if (!getBlockState().is(AdventContent.WRAPPER)) return true;
+		return slot == 2 ? stack.is(AdventContent.WRAPPING_PAPER) : slot == 0 && !stack.has(DataComponents.CONTAINER);
+	}
+	@Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+		return recipient.isEmpty() && (!getBlockState().is(AdventContent.WRAPPER) || slot == 1);
+	}
+
+	public void tickAdventStorage(ServerLevel level) {
+		if (getBlockState().is(AdventContent.STOCKING) && AdventSchedule.unlocked(level, 5)) {
+			long day = Math.floorDiv(level.getOverworldClockTime(), 24_000);
+			if (day > lastStocked && isEmpty()) {
+				var loot = new ItemStack(level.getRandom().nextBoolean() ? AdventContent.WORKSHOP_COIN : Items.COOKIE, 2);
+				setItem(0, loot);
+				lastStocked = day;
+				setChanged();
+			}
+		}
+		if (getBlockState().is(AdventContent.WRAPPER) && AdventSchedule.unlocked(level, 11)
+				&& level.hasNeighborSignal(getBlockPos()) && getItem(1).isEmpty()
+				&& !getItem(0).isEmpty() && !getItem(0).has(DataComponents.CONTAINER) && getItem(2).is(AdventContent.WRAPPING_PAPER)) {
+			setItem(1, AdventStorage.wrapped(removeItemNoUpdate(0)));
+			removeItem(2, 1);
+		}
 	}
 
 	// Container
 
 	@Override
 	public int getContainerSize() {
-		return SIZE;
+		return items.size();
 	}
 
 	@Override
@@ -99,7 +183,7 @@ public class PresentBlockEntity extends BlockEntity implements Container, MenuPr
 
 	@Override
 	public boolean stillValid(Player player) {
-		return Container.stillValidBlockEntity(this, player);
+		return canOpen(player) && Container.stillValidBlockEntity(this, player);
 	}
 
 	@Override

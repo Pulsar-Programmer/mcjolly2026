@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:lead",
+    "christmas:antler"
+  ],
+  "result": {
+    "id": "christmas:reindeer_harness",
+    "count": 1
+  }
+}

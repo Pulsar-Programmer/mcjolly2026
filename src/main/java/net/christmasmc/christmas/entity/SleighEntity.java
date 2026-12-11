@@ -1,6 +1,26 @@
 package net.christmasmc.christmas.entity;
 
 import java.util.function.Supplier;
+import java.util.UUID;
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
@@ -20,12 +40,198 @@ import net.christmasmc.christmas.registry.ModSounds;
 
 /** A two-seat runner sled with the boat's mounting, collision and vehicle synchronization. */
 public class SleighEntity extends Boat {
+	private static final int BUMPER = 1;
+	private static final int SACK = 2;
+	private static final int FLIGHT = 4;
+	private static final EntityDataAccessor<Integer> UPGRADES = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> TEAM_SIZE = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.BOOLEAN);
+	private final SimpleContainer gifts = new SimpleContainer(27) {
+		@Override public boolean stillValid(Player player) { return isAlive() && player.distanceToSqr(SleighEntity.this) < 64; }
+	};
+	private UUID firstDeer;
+	private UUID secondDeer;
+	private int bumperCooldown;
+
 	private Input driverInput = Input.EMPTY;
 	private boolean jumpWasDown;
 	private float turnRate;
 
 	public SleighEntity(EntityType<? extends Boat> type, Level level, Supplier<Item> dropItem) {
 		super(type, level, dropItem);
+	}
+
+	@Override protected void defineSynchedData(SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(UPGRADES, 0);
+		data.define(TEAM_SIZE, 0);
+		data.define(FLYING, false);
+	}
+
+	@Override protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putInt("advent_sleigh_upgrades", entityData.get(UPGRADES));
+		if (firstDeer != null) output.store("advent_deer_1", net.minecraft.core.UUIDUtil.CODEC, firstDeer);
+		if (secondDeer != null) output.store("advent_deer_2", net.minecraft.core.UUIDUtil.CODEC, secondDeer);
+		net.minecraft.world.ContainerHelper.saveAllItems(output, gifts.getItems());
+	}
+
+	@Override protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		entityData.set(UPGRADES, input.getIntOr("advent_sleigh_upgrades", 0));
+		firstDeer = input.read("advent_deer_1", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+		secondDeer = input.read("advent_deer_2", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+		net.minecraft.world.ContainerHelper.loadAllItems(input, gifts.getItems());
+	}
+
+	@Override public void destroy(ServerLevel level, Item item) {
+		for (var uuid : new UUID[]{firstDeer, secondDeer}) {
+			if (uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer) deer.removeAttached(HITCHED_TO);
+		}
+		if (level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
+			for (ItemStack gift : gifts.removeAllItems()) spawnAtLocation(level, gift);
+			if (has(BUMPER)) spawnAtLocation(level, AdventContent.JINGLE_BELL_BUMPER);
+			if (has(SACK)) spawnAtLocation(level, AdventContent.GIFT_SACK);
+			if (has(FLIGHT)) spawnAtLocation(level, AdventContent.STARDUST);
+			if (firstDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
+			if (secondDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
+		}
+		super.destroy(level, item);
+	}
+
+	public boolean showsGiftSack() { return has(SACK); }
+	public boolean showsBumper() { return has(BUMPER); }
+
+	private boolean has(int upgrade) { return (entityData.get(UPGRADES) & upgrade) != 0; }
+
+	@Override public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+		if (!AdventSchedule.unlocked(level(), 7)) return InteractionResult.FAIL;
+		ItemStack stack = player.getItemInHand(hand);
+		int flag = stack.is(AdventContent.JINGLE_BELL_BUMPER) ? BUMPER : stack.is(AdventContent.GIFT_SACK) ? SACK
+				: stack.is(AdventContent.STARDUST) ? FLIGHT : 0;
+		if (flag != 0) {
+			if (has(flag) || flag == FLIGHT && !AdventSchedule.unlocked(level(), 12)) return InteractionResult.FAIL;
+			if (player instanceof ServerPlayer serverPlayer) {
+				if (flag == FLIGHT && !hasRedNose(serverPlayer.level())) {
+					serverPlayer.sendSystemMessage(Component.literal("Hitch a red-nosed reindeer before applying Stardust."), true);
+					return InteractionResult.FAIL;
+				}
+				stack.consume(1, player);
+				entityData.set(UPGRADES, entityData.get(UPGRADES) | flag);
+				playSound(ModSounds.JINGLE, 1, 1);
+				if (firstDeer != null) AdventSchedule.progress(serverPlayer, "dasher_and_dancer", "hitch");
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (stack.is(AdventContent.REINDEER_HARNESS)) {
+			if (player instanceof ServerPlayer owner) {
+				UUID selected = stack.get(AdventStorage.HARNESS_TARGET);
+				if (selected == null || secondDeer != null || !(owner.level().getEntity(selected) instanceof ReindeerEntity deer)
+						|| deer.getOwner() != owner || deer.isBaby() || deer.isVehicle() || deer.distanceToSqr(this) > 100
+						|| deer.getAttached(HITCHED_TO) != null) {
+					owner.sendSystemMessage(Component.literal("Select an untethered adult reindeer you own within ten blocks."), true);
+					return InteractionResult.FAIL;
+				}
+				if (firstDeer == null) firstDeer = deer.getUUID();
+				else secondDeer = deer.getUUID();
+				deer.setAttached(HITCHED_TO, getUUID());
+				stack.consume(1, player);
+				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
+				playSound(ModSounds.JINGLE, 1, 1);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (stack.is(net.minecraft.world.item.Items.SHEARS) && player.isShiftKeyDown() && firstDeer != null) {
+			if (player instanceof ServerPlayer owner) {
+				UUID attached = secondDeer == null ? firstDeer : secondDeer;
+				if (!(owner.level().getEntity(attached) instanceof ReindeerEntity deer) || deer.getOwner() != owner)
+					return InteractionResult.FAIL;
+				deer.removeAttached(HITCHED_TO);
+				if (secondDeer == null) firstDeer = null;
+				else secondDeer = null;
+				net.christmasmc.christmas.advent.AdventEvents.give(owner, new ItemStack(AdventContent.REINDEER_HARNESS));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (player.isShiftKeyDown() && has(SACK)) {
+			if (player instanceof ServerPlayer owner) {
+				owner.openMenu(new SimpleMenuProvider((id, inventory, user) -> ChestMenu.threeRows(id, inventory, gifts),
+						Component.literal("Sleigh Gift Sack")));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		return super.interact(player, hand, location);
+	}
+
+	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<UUID> HITCHED_TO =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.<UUID>builder().persistent(net.minecraft.core.UUIDUtil.CODEC)
+					.buildAndRegister(net.christmasmc.christmas.ChristmasMod.id("hitched_sleigh"));
+
+	private ReindeerEntity deer(ServerLevel level, UUID uuid) {
+		return uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer && deer.isAlive() && !deer.isVehicle() ? deer : null;
+	}
+
+	private boolean hasRedNose(ServerLevel level) {
+		var first = deer(level, firstDeer);
+		var second = deer(level, secondDeer);
+		return first != null && first.isRedNosed() || second != null && second.isRedNosed();
+	}
+
+	private void updateTeamAndBumper(ServerLevel level) {
+		if (!AdventSchedule.unlocked(level, 7)) {
+			if (entityData.get(FLYING)) setNoGravity(false);
+			entityData.set(FLYING, false);
+			entityData.set(TEAM_SIZE, 0);
+			return;
+		}
+		var first = deer(level, firstDeer);
+		var second = deer(level, secondDeer);
+		boolean driving = getControllingPassenger() instanceof Player;
+		int size = (first == null ? 0 : 1) + (second == null ? 0 : 1);
+		entityData.set(TEAM_SIZE, size);
+		if (driving) {
+			placeDeer(first, 2.3, second == null ? 0 : -.62);
+			placeDeer(second, 2.3, .62);
+		}
+		boolean flying = driving && has(FLIGHT) && hasRedNose(level) && AdventSchedule.unlocked(level, 12);
+		if (flying || entityData.get(FLYING)) setNoGravity(flying);
+		entityData.set(FLYING, flying);
+		if (flying && !onGround() && tickCount % 4 == 0) {
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + .2, getZ(), 4, .65, .25, .65, .04);
+			if (getY() >= 192 && getControllingPassenger() instanceof ServerPlayer pilot)
+				AdventSchedule.progress(pilot, "up_on_the_housetop", "fly");
+		}
+		if (bumperCooldown > 0) bumperCooldown--;
+		if (bumperCooldown == 0 && driving && has(BUMPER) && getDeltaMovement().horizontalDistance() > .15) {
+			for (Monster mob : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(.38))) {
+				Vec3 push = mob.position().subtract(position()).normalize().scale(.85);
+				mob.push(push.x, .32, push.z);
+				mob.syncVelocity = true;
+				bumperCooldown = 12;
+			}
+			if (bumperCooldown != 0) playSound(ModSounds.JINGLE, 1, 1.3f);
+		}
+	}
+
+	private void placeDeer(ReindeerEntity deer, double distance, double side) {
+		if (deer == null) return;
+		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
+		Vec3 target = position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
+		deer.getNavigation().stop();
+		deer.setDeltaMovement(Vec3.ZERO);
+		deer.resetFallDistance();
+		if (level().noCollision(deer, deer.getBoundingBox().move(target.subtract(deer.position())))) {
+			deer.snapTo(target, getYRot(), 0);
+			if (tickCount % 6 == 0 && level() instanceof ServerLevel level) {
+				Vec3 lineStart = position().add(forward.scale(.9)).add(0, .48, 0);
+				Vec3 lineEnd = deer.position().add(0, .95, 0);
+				for (int i = 1; i <= 5; i++) {
+					Vec3 point = lineStart.lerp(lineEnd, i / 6.0);
+					level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xe3aa57, .65f),
+							point.x, point.y, point.z, 1, 0, 0, 0, 0);
+				}
+			}
+		}
 	}
 
 	public void setDriverInput(Input input) {
@@ -48,16 +254,22 @@ public class SleighEntity extends Boat {
 		}
 		this.driverInput = Input.EMPTY;
 		super.tick();
+		if (level() instanceof ServerLevel level) updateTeamAndBumper(level);
 	}
 
 	private void drive(Input input) {
 		boolean hop = input.jump() && !this.jumpWasDown;
 		this.jumpWasDown = input.jump();
+		if (entityData.get(FLYING) && (input.jump() || !onGround() && !isInWater())) {
+			driveFlight(input);
+			return;
+		}
 		Vec3 motion = this.getDeltaMovement();
 		boolean afloat = this.isInWater();
 		boolean grounded = this.onGround() && !afloat;
 		int steering = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
 		double speed = motion.horizontalDistance();
+		double teamBoost = 1 + .45 * entityData.get(TEAM_SIZE);
 
 		Surface surface = afloat ? Surface.WATER : grounded ? this.surface() : Surface.GROUND;
 		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / surface.topSpeed, 1) : 1.5f;
@@ -79,14 +291,15 @@ public class SleighEntity extends Boat {
 			along *= 0.66;
 			sideways = sideways.scale(0.66);
 		} else if (input.backward() != input.forward()) {
-			along += input.forward() ? surface.thrust : -0.032;
+			along += input.forward() ? surface.thrust * (surface == Surface.SNOW || surface == Surface.ICE ? teamBoost : 1) : -0.032;
 		}
 
-		along = Math.clamp(along * surface.glide, -0.15, surface.topSpeed);
+		double topSpeed = surface.topSpeed * (surface == Surface.SNOW || surface == Surface.ICE ? teamBoost : 1);
+		along = Math.clamp(along * surface.glide, -0.15, topSpeed);
 		Vec3 horizontal = forward.scale(along).add(sideways.scale(surface.sideGrip));
 		double newSpeed = horizontal.horizontalDistance();
-		if (newSpeed > surface.topSpeed) {
-			horizontal = horizontal.scale(surface.topSpeed / newSpeed);
+		if (newSpeed > topSpeed) {
+			horizontal = horizontal.scale(topSpeed / newSpeed);
 		} else if (newSpeed < 0.004) {
 			horizontal = Vec3.ZERO;
 		}
@@ -99,6 +312,22 @@ public class SleighEntity extends Boat {
 			this.spraySnow(forward, horizontal, sideways.horizontalDistance() > 0.10);
 		}
 		this.setDeltaMovement(horizontal.x, vertical, horizontal.z);
+	}
+
+	private void driveFlight(Input input) {
+		if (!(getControllingPassenger() instanceof Player pilot)) return;
+		float steering = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
+		turnRate = Mth.lerp(.35f, turnRate, steering * 4);
+		setYRot(getYRot() + turnRate);
+		float pitch = Math.clamp(pilot.getXRot(), -55, 55);
+		Vec3 aim = Vec3.directionFromRotation(pitch, getYRot());
+		boolean santaGear = pilot.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(AdventContent.SANTA_HAT)
+				&& pilot.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(AdventContent.SANTA_COAT);
+		double speed = input.forward() ? santaGear ? .92 : .66 : input.backward() ? .12 : .30;
+		double rise = input.jump() ? .31 : input.backward() ? -.25 : aim.y * speed - .035;
+		if (getY() > level().getMaxY() + 32) rise = Math.min(0, rise);
+		var next = new Vec3(aim.x * speed, rise, aim.z * speed);
+		setDeltaMovement(getDeltaMovement().lerp(next, .22));
 	}
 
 	private Surface surface() {

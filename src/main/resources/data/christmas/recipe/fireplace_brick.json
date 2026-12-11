@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bricks",
+    "minecraft:charcoal",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "christmas:fireplace_brick",
+    "count": 3
+  }
+}

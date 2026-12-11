@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "christmas:frosted_sugar",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "christmas:piping_bag",
+    "count": 1
+  }
+}

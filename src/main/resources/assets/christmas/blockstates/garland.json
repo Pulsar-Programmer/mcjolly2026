@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "christmas:block/garland",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "christmas:block/garland"
+    },
+    "axis=z": {
+      "model": "christmas:block/garland",
+      "x": 90
+    }
+  }
+}

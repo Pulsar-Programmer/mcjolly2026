@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Dasher & Dancer",
+    "description": "Hitch a reindeer to an upgraded sleigh.",
+    "icon": {
+      "id": "christmas:jingle_bell_bumper"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "hitch": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hitch"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

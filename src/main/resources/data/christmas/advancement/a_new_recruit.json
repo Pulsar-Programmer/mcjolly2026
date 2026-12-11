@@ -24,6 +24,20 @@
           }
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "breed_reindeer"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

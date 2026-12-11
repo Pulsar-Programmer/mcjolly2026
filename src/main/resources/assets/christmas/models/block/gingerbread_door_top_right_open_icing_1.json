@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "christmas:block/gingerbread_icing_1",
+    "top": "christmas:block/gingerbread_icing_1"
+  }
+}

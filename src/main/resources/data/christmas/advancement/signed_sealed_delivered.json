@@ -1,0 +1,34 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Signed, Sealed, Delivered",
+    "description": "Wrap a named gift for another player or open a filled stocking.",
+    "icon": {
+      "id": "christmas:golden_present"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "wrap": {
+      "trigger": "minecraft:impossible"
+    },
+    "stocking": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wrap",
+      "stocking"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

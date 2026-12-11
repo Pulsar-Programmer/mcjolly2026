@@ -27,6 +27,20 @@
           }
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 4
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "elf_trade"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

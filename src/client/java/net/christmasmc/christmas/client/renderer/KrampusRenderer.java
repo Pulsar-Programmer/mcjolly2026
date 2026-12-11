@@ -11,10 +11,15 @@ import net.christmasmc.christmas.client.state.KrampusRenderState;
 import net.christmasmc.christmas.entity.KrampusEntity;
 
 public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderState, KrampusModel> {
-	private static final Identifier TEXTURE = ChristmasMod.id("textures/entity/krampus.png");
+	private final Identifier texture;
 
 	public KrampusRenderer(EntityRendererProvider.Context context) {
+		this(context, "krampus");
+	}
+
+	public KrampusRenderer(EntityRendererProvider.Context context, String skin) {
 		super(context, new KrampusModel(context.bakeLayer(ModModelLayers.KRAMPUS)), 0.8f);
+		this.texture = ChristmasMod.id("textures/entity/" + skin + ".png");
 	}
 
 	@Override
@@ -30,6 +35,6 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 
 	@Override
 	public Identifier getTextureLocation(KrampusRenderState state) {
-		return TEXTURE;
+		return texture;
 	}
 }

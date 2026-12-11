@@ -36,6 +36,26 @@
           "items": "christmas:gingerbread_cookie"
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 1
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "candy_cane"
+    ],
+    [
+      "hot_cocoa"
+    ],
+    [
+      "gingerbread_cookie"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

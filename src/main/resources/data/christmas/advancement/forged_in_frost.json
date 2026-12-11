@@ -19,6 +19,20 @@
       "conditions": {
         "recipes": "christmas:frost_sword"
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "craft_frost_sword"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

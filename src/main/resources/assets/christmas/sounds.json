@@ -14,7 +14,7 @@
   "entity.sleigh.hop": {
     "subtitle": "subtitles.christmas.entity.sleigh.hop",
     "sounds": [
-      "christmas:jingle"
+      "christmas:sleigh_hop"
     ]
   }
 }

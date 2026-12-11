@@ -28,6 +28,12 @@
             }
           ]
         }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
+        }
       ]
     },
     {
@@ -56,6 +62,27 @@
               }
             }
           ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "christmas:cursed_coal"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
         }
       ]
     }

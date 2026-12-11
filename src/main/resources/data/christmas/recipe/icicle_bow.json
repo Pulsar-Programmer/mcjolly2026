@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bow",
+    "christmas:cryo_ingot",
+    "minecraft:packed_ice"
+  ],
+  "result": {
+    "id": "christmas:icicle_bow",
+    "count": 1
+  }
+}

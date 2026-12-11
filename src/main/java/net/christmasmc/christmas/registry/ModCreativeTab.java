@@ -39,6 +39,15 @@ public final class ModCreativeTab {
 				output.accept(ModItems.ELF_SPAWN_EGG);
 				output.accept(ModItems.REINDEER_SPAWN_EGG);
 				output.accept(ModItems.KRAMPUS_SPAWN_EGG);
+				var original = java.util.Set.of("candy_cane", "hot_cocoa", "gingerbread_cookie", "red_ornament",
+						"green_ornament", "blue_ornament", "gold_ornament", "fairy_lights", "red_present", "green_present",
+						"blue_present", "gingerbread_block", "gingerbread_stairs", "gingerbread_slab", "antler",
+						"krampus_chain", "frost_sword", "sleigh", "elf_spawn_egg", "reindeer_spawn_egg", "krampus_spawn_egg");
+				BuiltInRegistries.ITEM.stream().filter(item -> {
+					var id = BuiltInRegistries.ITEM.getKey(item);
+					return id.getNamespace().equals(ChristmasMod.MOD_ID) && !original.contains(id.getPath());
+				}).sorted(java.util.Comparator.comparingInt(item -> net.christmasmc.christmas.advent.AdventSchedule
+						.itemDay(BuiltInRegistries.ITEM.getKey(item)))).forEach(output::accept);
 			})
 			.build();
 

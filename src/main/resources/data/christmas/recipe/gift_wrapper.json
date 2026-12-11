@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:hopper",
+    "minecraft:redstone",
+    "christmas:wrapping_paper",
+    "christmas:toymakers_workbench"
+  ],
+  "result": {
+    "id": "christmas:gift_wrapper",
+    "count": 1
+  }
+}

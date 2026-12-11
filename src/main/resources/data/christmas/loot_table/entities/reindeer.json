@@ -28,6 +28,12 @@
             }
           ]
         }
+      ],
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 6
+        }
       ]
     }
   ],

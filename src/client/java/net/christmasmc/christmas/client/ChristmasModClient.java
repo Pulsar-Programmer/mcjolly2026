@@ -1,6 +1,17 @@
 package net.christmasmc.christmas.client;
 
 import net.minecraft.client.Minecraft;
+import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.advent.AdventEntities;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -21,6 +32,7 @@ import net.christmasmc.christmas.registry.ModEntities;
 
 public class ChristmasModClient implements ClientModInitializer {
 	private SleighEntity drivenSleigh;
+	private int adventDay = -1;
 
 	@Override
 	public void onInitializeClient() {
@@ -30,6 +42,33 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(ModEntities.REINDEER, ReindeerRenderer::new);
 		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
 		registerRenderer(ModEntities.SLEIGH, SleighRenderer::new);
+		registerRenderer(AdventEntities.SANTA, context -> new ElfRenderer(context, "santa", 1.35f));
+		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", 1.1f));
+		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
+		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
+		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("toymakers_workbench"), toymaker);
+
+		ClientPlayNetworking.registerGlobalReceiver(AdventSchedule.DayPayload.TYPE, (payload, context) -> {
+			int previous = adventDay;
+			adventDay = payload.day();
+			if (previous >= 0 && adventDay > previous) {
+				SystemToast.add(context.client().gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+						Component.literal("December " + (adventDay + 12)), Component.literal(AdventSchedule.title(adventDay)));
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> adventDay = -1);
+		ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> {
+			var item = BuiltInRegistries.ITEM.getKey(stack.getItem());
+			int required = AdventSchedule.itemDay(item);
+			if (required > 0 && required > adventDay)
+				lines.add(Component.translatable("item.christmas.advent.locked", required + 12)
+						.withStyle(net.minecraft.ChatFormatting.GOLD));
+			if (ToymakerMenu.requiresBench(item))
+				lines.add(Component.translatable("item.christmas.workbench_recipe").withStyle(net.minecraft.ChatFormatting.GRAY));
+			if (stack.has(AdventStorage.RECIPIENT))
+				lines.add(Component.translatable("item.christmas.present.recipient", stack.get(AdventStorage.RECIPIENT)));
+		});
 		ClientTickEvents.START_CLIENT_TICK.register(this::driveSleigh);
 	}
 

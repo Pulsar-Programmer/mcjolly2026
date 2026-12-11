@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bricks",
+    "minecraft:campfire",
+    "christmas:fireplace_brick"
+  ],
+  "result": {
+    "id": "christmas:chimney",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "Believe",
+    "description": "Meet Santa Claus.",
+    "icon": {
+      "id": "christmas:miracle_bell"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "meet": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 13
+      }
+    }
+  },
+  "requirements": [
+    [
+      "meet"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

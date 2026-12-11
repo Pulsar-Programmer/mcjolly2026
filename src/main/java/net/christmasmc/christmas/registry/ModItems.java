@@ -79,7 +79,7 @@ public final class ModItems {
 	private ModItems() {
 	}
 
-	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+	public static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ChristmasMod.id(name));
 		Item item = factory.apply(properties.setId(key));
 		return Registry.register(BuiltInRegistries.ITEM, key, item);

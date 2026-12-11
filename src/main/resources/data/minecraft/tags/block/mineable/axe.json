@@ -6,6 +6,12 @@
     "christmas:blue_present",
     "christmas:gingerbread_block",
     "christmas:gingerbread_stairs",
-    "christmas:gingerbread_slab"
+    "christmas:gingerbread_slab",
+    "christmas:gingerbread_door",
+    "christmas:gingerbread_trapdoor",
+    "christmas:gingerbread_fence",
+    "christmas:toymakers_workbench",
+    "christmas:gift_wrapper",
+    "christmas:golden_present"
   ]
 }

@@ -1,0 +1,166 @@
+{
+  "variants": {
+    "frosted=0,facing=east,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom"
+    },
+    "frosted=0,facing=east,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 90
+    },
+    "frosted=0,facing=east,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top"
+    },
+    "frosted=0,facing=east,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 90
+    },
+    "frosted=0,facing=north,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom"
+    },
+    "frosted=0,facing=north,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open"
+    },
+    "frosted=0,facing=north,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top"
+    },
+    "frosted=0,facing=north,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open"
+    },
+    "frosted=0,facing=south,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom"
+    },
+    "frosted=0,facing=south,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 180
+    },
+    "frosted=0,facing=south,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top"
+    },
+    "frosted=0,facing=south,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 180
+    },
+    "frosted=0,facing=west,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom"
+    },
+    "frosted=0,facing=west,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 270
+    },
+    "frosted=0,facing=west,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top"
+    },
+    "frosted=0,facing=west,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open",
+      "y": 270
+    },
+    "frosted=1,facing=east,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_1"
+    },
+    "frosted=1,facing=east,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 90
+    },
+    "frosted=1,facing=east,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_1"
+    },
+    "frosted=1,facing=east,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 90
+    },
+    "frosted=1,facing=north,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_1"
+    },
+    "frosted=1,facing=north,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1"
+    },
+    "frosted=1,facing=north,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_1"
+    },
+    "frosted=1,facing=north,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1"
+    },
+    "frosted=1,facing=south,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_1"
+    },
+    "frosted=1,facing=south,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 180
+    },
+    "frosted=1,facing=south,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_1"
+    },
+    "frosted=1,facing=south,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 180
+    },
+    "frosted=1,facing=west,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_1"
+    },
+    "frosted=1,facing=west,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 270
+    },
+    "frosted=1,facing=west,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_1"
+    },
+    "frosted=1,facing=west,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_1",
+      "y": 270
+    },
+    "frosted=2,facing=east,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_2"
+    },
+    "frosted=2,facing=east,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 90
+    },
+    "frosted=2,facing=east,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_2"
+    },
+    "frosted=2,facing=east,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 90
+    },
+    "frosted=2,facing=north,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_2"
+    },
+    "frosted=2,facing=north,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2"
+    },
+    "frosted=2,facing=north,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_2"
+    },
+    "frosted=2,facing=north,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2"
+    },
+    "frosted=2,facing=south,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_2"
+    },
+    "frosted=2,facing=south,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 180
+    },
+    "frosted=2,facing=south,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_2"
+    },
+    "frosted=2,facing=south,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 180
+    },
+    "frosted=2,facing=west,half=bottom,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_bottom_icing_2"
+    },
+    "frosted=2,facing=west,half=bottom,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 270
+    },
+    "frosted=2,facing=west,half=top,open=false": {
+      "model": "christmas:block/gingerbread_trapdoor_top_icing_2"
+    },
+    "frosted=2,facing=west,half=top,open=true": {
+      "model": "christmas:block/gingerbread_trapdoor_open_icing_2",
+      "y": 270
+    }
+  }
+}

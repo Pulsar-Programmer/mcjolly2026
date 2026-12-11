@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:crafting_table",
+    "christmas:workshop_coin",
+    "christmas:gingerbread_block"
+  ],
+  "result": {
+    "id": "christmas:toymakers_workbench",
+    "count": 1
+  }
+}

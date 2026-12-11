@@ -47,6 +47,9 @@ public class ElfEntity extends PathfinderMob {
 	}
 
 	/** What one emerald buys. */
+	private int tradeExperience;
+	private boolean tinker;
+
 	private ItemStack pickGift() {
 		return switch (this.random.nextInt(5)) {
 			case 0 -> new ItemStack(ModItems.CANDY_CANE, 4);
@@ -71,6 +74,7 @@ public class ElfEntity extends PathfinderMob {
 
 	/** Elves only spawn naturally inside villages, in the snowy biomes ModSpawns adds them to. */
 	public static boolean checkElfSpawnRules(EntityType<ElfEntity> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 4)) return false;
 		if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)) {
 			return false;
 		}
@@ -93,12 +97,23 @@ public class ElfEntity extends PathfinderMob {
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
 
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 4)) return InteractionResult.FAIL;
+		if (player instanceof net.minecraft.server.level.ServerPlayer trader
+				&& net.christmasmc.christmas.advent.AdventEvents.elfTrade(this, trader, held, tinker, tradeExperience)) {
+			tradeExperience++;
+			return InteractionResult.SUCCESS;
+		}
 		if (!held.is(Items.EMERALD)) {
 			return super.mobInteract(player, hand);
 		}
 
 		if (this.level() instanceof ServerLevel serverLevel) {
 			held.consume(1, player);
+			tradeExperience++;
+			net.christmasmc.christmas.advent.AdventEvents.give(player,
+					new ItemStack(net.christmasmc.christmas.advent.AdventContent.WORKSHOP_COIN));
+			if (player instanceof net.minecraft.server.level.ServerPlayer trader)
+				net.christmasmc.christmas.advent.AdventEvents.reputation(trader, -1);
 
 			ItemStack gift = this.pickGift();
 
@@ -111,6 +126,34 @@ public class ElfEntity extends PathfinderMob {
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	public void setTinker(boolean value) { tinker = value; }
+
+	@Override protected net.minecraft.network.chat.Component getTypeName() {
+		if (getType() == net.christmasmc.christmas.registry.ModEntities.ELF) {
+			return net.minecraft.network.chat.Component.translatable(tinker
+					? "entity.christmas.tinker_elf" : "entity.christmas.baker_elf");
+		}
+		return super.getTypeName();
+	}
+
+	@Override
+	public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(ServerLevelAccessor level,
+			net.minecraft.world.DifficultyInstance difficulty, EntitySpawnReason reason, net.minecraft.world.entity.SpawnGroupData data) {
+		tinker = random.nextBoolean();
+		return super.finalizeSpawn(level, difficulty, reason, data);
+	}
+
+	@Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput data) {
+		super.addAdditionalSaveData(data);
+		data.putInt("advent_trade_xp", tradeExperience);
+		data.putBoolean("advent_tinker", tinker);
+	}
+	@Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput data) {
+		super.readAdditionalSaveData(data);
+		tradeExperience = data.getIntOr("advent_trade_xp", 0);
+		tinker = data.getBooleanOr("advent_tinker", false);
 	}
 
 	@Override

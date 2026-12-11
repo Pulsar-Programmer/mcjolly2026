@@ -25,9 +25,23 @@
           }
         }
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
     }
   },
   "rewards": {
     "experience": 100
-  }
+  },
+  "requirements": [
+    [
+      "kill_krampus"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }

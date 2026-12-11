@@ -69,6 +69,7 @@ public class KrampusEntity extends Monster {
 	}
 
 	public static boolean checkKrampusSpawnRules(EntityType<KrampusEntity> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 10)) return false;
 		if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) {
 			return false;
 		}

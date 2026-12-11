@@ -11,6 +11,7 @@ import net.christmasmc.christmas.client.state.ReindeerRenderState;
 import net.christmasmc.christmas.entity.ReindeerEntity;
 
 public class ReindeerRenderer extends MobRenderer<ReindeerEntity, ReindeerRenderState, ReindeerModel> {
+	private static final Identifier NORMAL = ChristmasMod.id("textures/entity/reindeer_plain.png");
 	private static final Identifier TEXTURE = ChristmasMod.id("textures/entity/reindeer.png");
 
 	public ReindeerRenderer(EntityRendererProvider.Context context) {
@@ -26,10 +27,11 @@ public class ReindeerRenderer extends MobRenderer<ReindeerEntity, ReindeerRender
 	public void extractRenderState(ReindeerEntity entity, ReindeerRenderState state, float tickProgress) {
 		super.extractRenderState(entity, state, tickProgress);
 		state.calf = entity.isBaby();
+		state.redNosed = entity.isRedNosed();
 	}
 
 	@Override
 	public Identifier getTextureLocation(ReindeerRenderState state) {
-		return TEXTURE;
+		return state.redNosed ? TEXTURE : NORMAL;
 	}
 }

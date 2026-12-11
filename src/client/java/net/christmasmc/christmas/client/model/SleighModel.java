@@ -23,7 +23,10 @@ public class SleighModel extends EntityModel<BoatRenderState> {
 	@Override
 	public void setupAnim(BoatRenderState state) {
 		super.setupAnim(state);
-		this.chassis.xRot = ((SleighRenderer.State) state).bank * Mth.DEG_TO_RAD;
+		var render = (SleighRenderer.State) state;
+		this.chassis.xRot = render.bank * Mth.DEG_TO_RAD;
+		this.chassis.getChild("gift_sack").visible = render.giftSack;
+		this.chassis.getChild("bumper").visible = render.bumper;
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -47,6 +50,12 @@ public class SleighModel extends EntityModel<BoatRenderState> {
 		chassis.addOrReplaceChild("bell_mount", Material.BRASS.box(12.1f, -3, -1, 2, 1, 2), PartPose.ZERO);
 		chassis.addOrReplaceChild("bell", Material.GOLD.box(12.8f, -2, -1, 2, 2, 2), PartPose.ZERO);
 		chassis.addOrReplaceChild("bell_lip", Material.BRASS.box(12.55f, -0.25f, -1.5f, 2.5f, 1, 3), PartPose.ZERO);
+		var giftSack = chassis.addOrReplaceChild("gift_sack", Material.SHADOW.box(-18, -7, -5, 6, 8, 10), PartPose.ZERO);
+		giftSack.addOrReplaceChild("tied_top", Material.RED.box(-17, -9, -4, 4, 3, 8), PartPose.ZERO);
+		giftSack.addOrReplaceChild("gold_tie", Material.GOLD.box(-17, -8, -4.5f, 4, 1, 9), PartPose.ZERO);
+		var bumper = chassis.addOrReplaceChild("bumper", Material.BRASS.box(12, -1, -7, 3, 2, 14), PartPose.ZERO);
+		bumper.addOrReplaceChild("trim", Material.GOLD.box(14, -1.5f, -7, 1, .65f, 14), PartPose.ZERO);
+
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

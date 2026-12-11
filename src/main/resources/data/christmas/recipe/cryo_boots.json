@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "C C"
+  ],
+  "key": {
+    "C": "christmas:cryo_ingot"
+  },
+  "result": {
+    "id": "christmas:cryo_boots",
+    "count": 1
+  }
+}

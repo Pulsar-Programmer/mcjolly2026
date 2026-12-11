@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "March of the Nutcrackers",
+    "description": "Summon a Nutcracker Sentinel during a blizzard.",
+    "icon": {
+      "id": "christmas:nutcracker_kit"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "summon": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 9
+      }
+    }
+  },
+  "requirements": [
+    [
+      "summon"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

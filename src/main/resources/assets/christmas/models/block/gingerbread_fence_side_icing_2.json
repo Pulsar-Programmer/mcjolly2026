@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_side",
+  "textures": {
+    "texture": "christmas:block/gingerbread_icing_2"
+  }
+}

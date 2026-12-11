@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "title": "O Christmas Tree",
+    "description": "Activate Cozy beside a decorated spruce.",
+    "icon": {
+      "id": "christmas:star_tree_topper"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "cozy": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 3
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cozy"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

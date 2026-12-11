@@ -23,25 +23,95 @@
               "christmas:candy_cane",
               "christmas:hot_cocoa",
               "christmas:gingerbread_cookie",
+              "christmas:peppermint_ore",
+              "christmas:peppermint_crystal",
+              "christmas:peppermint_shard",
+              "christmas:frosted_sugar",
+              "christmas:snowglobe",
               "christmas:gingerbread_block",
               "christmas:gingerbread_stairs",
               "christmas:gingerbread_slab",
+              "christmas:piping_bag",
+              "christmas:gingerbread_door",
+              "christmas:gingerbread_trapdoor",
+              "christmas:gingerbread_fence",
+              "christmas:candy_cane_pillar",
+              "christmas:peppermint_torch",
+              "christmas:gumdrop_block",
+              "christmas:fairy_lights",
               "christmas:red_ornament",
               "christmas:green_ornament",
               "christmas:blue_ornament",
               "christmas:gold_ornament",
-              "christmas:fairy_lights",
+              "christmas:pine_wreath",
+              "christmas:garland",
+              "christmas:star_tree_topper",
+              "christmas:elf_spawn_egg",
+              "christmas:workshop_coin",
+              "christmas:toymakers_workbench",
+              "christmas:winter_spice",
+              "christmas:spiced_cocoa",
               "christmas:red_present",
               "christmas:green_present",
               "christmas:blue_present",
+              "christmas:golden_present",
+              "christmas:wrapping_paper",
+              "christmas:ribbon",
+              "christmas:holiday_stocking",
+              "christmas:reindeer_spawn_egg",
               "christmas:antler",
+              "christmas:antler_crown",
+              "christmas:starlight_carrot",
               "christmas:sleigh",
+              "christmas:reindeer_harness",
+              "christmas:jingle_bell_bumper",
+              "christmas:gift_sack",
+              "christmas:permafrost_ore",
+              "christmas:cryo_ingot",
+              "christmas:cryo_helmet",
+              "christmas:cryo_chestplate",
+              "christmas:cryo_leggings",
+              "christmas:cryo_boots",
+              "christmas:icicle_bow",
+              "christmas:snowball_cannon",
+              "christmas:nutcracker_kit",
+              "christmas:gingerbread_golem_kit",
+              "christmas:krampus_spawn_egg",
               "christmas:krampus_chain",
-              "christmas:frost_sword"
+              "christmas:frost_sword",
+              "christmas:chain_grapple",
+              "christmas:cursed_coal",
+              "christmas:frostbite_potion",
+              "christmas:north_pole_compass",
+              "christmas:chimney",
+              "christmas:fireplace_brick",
+              "christmas:gift_wrapper",
+              "christmas:stardust",
+              "christmas:milk_and_cookies",
+              "christmas:santa_hat",
+              "christmas:santa_coat",
+              "christmas:north_star_staff",
+              "christmas:starlight_blade",
+              "christmas:miracle_bell",
+              "christmas:golden_bell"
             ]
           }
         ]
       }
+    },
+    "advent_day": {
+      "trigger": "christmas:advent_day",
+      "conditions": {
+        "min_day": 1
+      }
     }
-  }
+  },
+  "requirements": [
+    [
+      "festive_item"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
 }
