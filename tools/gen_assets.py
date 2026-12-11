@@ -18,9 +18,6 @@ ASSETS = os.path.join(RES, 'assets/christmas')
 DATA = os.path.join(RES, 'data')
 NS = 'christmas'
 
-OUTLINE = hexrgb('2a1a14')
-
-
 def write_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fh:
@@ -34,266 +31,245 @@ def tex_path(kind, name):
     return p
 
 
-def from_ascii(rows, palette, seed=0, noise=0.04, do_outline=True):
-    assert len(rows) == 16, len(rows)
-    c = Canvas(16, 16, seed)
-    for y, row in enumerate(rows):
-        assert len(row) == 16, (y, row, len(row))
-        for x, ch in enumerate(row):
-            if ch != '.':
-                col = palette[ch]
-                c.set(x, y, jitter(col, c.rng, noise) if noise and col[3] == 255 else col)
-    if do_outline:
-        outline(c, OUTLINE)
-    return c
-
-
 # ============================================================================ item sprites
+def item_sprite(rows, palette, edge=None):
+    assert len(rows) == 16
+    colors = {key: hexrgb(value) for key, value in palette.items()}
+    canvas = Canvas(16, 16)
+    for y, row in enumerate(rows):
+        assert len(row) == 16, (y, row)
+        for x, key in enumerate(row):
+            if key != '.':
+                canvas.set(x, y, colors[key])
+    if edge:
+        outline(canvas, hexrgb(edge))
+    return canvas
+
 
 def candy_cane():
-    rows = [
+    return item_sprite([
         "................",
-        "......RRWW......",
-        ".....WR..RW.....",
-        "....RW....WR....",
-        "....W......R....",
-        "...........W....",
-        "..........RW....",
-        ".........RW.....",
-        "........WR......",
-        ".......WR.......",
-        "......RW........",
-        ".....RW.........",
-        "....WR..........",
-        "...WR...........",
-        "...R............",
+        "........HHrr....",
+        "......rRHHsRR...",
+        ".....RRp....WH..",
+        ".....hp.....sWH.",
+        ".....Wh......pR.",
+        "......s......Rr.",
+        "............Rp..",
+        "...........pWh..",
+        "..........HWh...",
+        ".........rRp....",
+        "........RRp.....",
+        ".......HWh......",
+        "......HWh.......",
+        "......rp........",
         "................",
-    ]
-    # Make the stripes diagonal by recolouring along the cane instead of using the letters directly.
-    c = Canvas(16, 16, 1)
-    red, white = hexrgb('d62828'), hexrgb('fbf6f0')
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch != '.':
-                stripe = ((x + y) // 2) % 2 == 0
-                col = red if stripe else white
-                if ch == 'W' and stripe:
-                    col = shade(red, 0.85)
-                c.set(x, y, col)
-    outline(c, OUTLINE)
-    return c
+    ], {'H': 'fffcf0', 'W': 'f8e8d9', 'h': 'd6baca', 's': 'b990a4',
+        'r': 'ff7980', 'R': 'd94355', 'p': 'a82b48'}, edge='5b2337')
 
 
 def hot_cocoa():
-    s = (235, 235, 240, 140)
-    return from_ascii([
-        "................",
-        ".....s....s.....",
-        "......s....s....",
-        ".....s....s.....",
-        "......s....s....",
-        "................",
-        "..LLLLLLLLLLLL..",
-        ".LccmmcccccccCL.",
-        ".LcmmmmcccccCCL.",
-        ".BDDDDDDDDDDDDB.",
-        "..BDDDDDDDDDDB..",
-        "...BDDDDDDDDB...",
-        "....BBBBBBBB....",
+    bowl = item_sprite([
         "................",
         "................",
         "................",
-    ], {'s': s, 'L': hexrgb('b98552'), 'c': hexrgb('6b3a1e'), 'C': hexrgb('552c16'),
-        'm': hexrgb('fdf7ee'), 'D': hexrgb('94643a'), 'B': hexrgb('6e4626')}, seed=2)
+        "................",
+        "................",
+        ".....gggggg.....",
+        "...ggdCCkddgg...",
+        "..gdkMCdCMkddg..",
+        ".gdkddkkMCdkdgg.",
+        ".awggggggggggwa.",
+        "..ogwwowwgooao..",
+        "..LoogooaoaoL...",
+        "...LooooaoaL....",
+        "....LLaaLLL.....",
+        "......LLL.......",
+        "................",
+    ], {'C': 'f6eaeb', 'M': 'fff6e0', 'g': 'e6aa64',
+        'd': '8a482b', 'k': '633025', 'w': 'c88448', 'o': 'ad6538',
+        'a': '804527', 'L': '673529'}, edge='482731')
+    for x, y, opacity in ((7, 1, 120), (6, 2, 160), (7, 3, 200),
+                          (11, 2, 120), (10, 3, 160), (10, 4, 200)):
+        bowl.set(x, y, hexrgb('f6eaeb', opacity))
+    return bowl
 
 
 def gingerbread_cookie():
-    return from_ascii([
+    return item_sprite([
         "................",
-        "......GGGG......",
-        ".....GGGGGG.....",
-        ".....GeGGeG.....",
-        ".....GGGGGG.....",
-        ".....GwwwwG.....",
-        "..GGGGGGGGGGGG..",
-        ".wGGGGGrrGGGGGw.",
-        "..GGGGGGGGGGGG..",
-        ".....GGrrGG.....",
-        ".....GGGGGG.....",
-        "....GGGGGGGG....",
-        "....GGG..GGG....",
-        "...GGG....GGG...",
-        "...www....www...",
+        "......tttt......",
+        ".....ttGGGt.....",
+        ".....GeGGea.....",
+        ".....GGtGGa.....",
+        "......Gwwa......",
+        "...tGttGGtaGGa..",
+        "..twGGGgrGGGwa..",
+        "..awaGaGbGaaag..",
+        ".....GaGrGg.....",
+        ".....GtGbGa.....",
+        "....tGGaaGGa....",
+        "....wGa..Gwa....",
+        "...twGa..Gwag...",
+        "...aaa....ggg...",
         "................",
-    ], {'G': hexrgb('b5733a'), 'e': hexrgb('2b1a10'), 'w': hexrgb('fbf6f0'), 'r': hexrgb('d62828')}, seed=3)
+    ], {'t': 'e6a057', 'G': 'c58142', 'a': 'a35b36', 'g': '84412e',
+        'e': '61332e', 'w': 'fff1d7', 'r': 'e56b62', 'b': '537d5b'}, edge='542b26')
 
 
 def antler():
-    return from_ascii([
+    return item_sprite([
         "................",
-        "..A.......A.....",
-        "..A...A...A.....",
-        "..AA..A..AA.....",
-        "...A..A..A......",
-        "...AA.A.AA......",
-        "....AAAAA...A...",
-        "......AA...AA...",
-        "......AAA.AA....",
-        "......A.AAA.....",
-        ".....AA..A......",
-        ".....A..........",
-        "....AA..........",
-        "....BB..........",
-        "...BBB..........",
+        "...h.......h....",
+        "...ht..h...ht...",
+        "...ht..ht..ht...",
+        "....ht..t.ht....",
+        ".....ht.t.ht....",
+        "......hthtb..h..",
+        ".......htb..ht..",
+        ".......htb.ht...",
+        "......htbtbb....",
+        "......htbb......",
+        ".....htb........",
+        "....htb.........",
+        "...thb..........",
+        "...ba...........",
         "................",
-    ], {'A': hexrgb('dcc79c'), 'B': hexrgb('8a6a45')}, seed=4)
+    ], {'h': 'f4d5a3', 't': 'd9aa76', 'b': 'ac764e', 'a': '815036'}, edge='614133')
 
 
 def krampus_chain():
-    return from_ascii([
+    return item_sprite([
         "................",
-        "..........LLL...",
-        ".........L...L..",
-        ".........L...L..",
-        "........DDL.L...",
-        ".......D..DL....",
-        "......D...D.....",
-        ".....LLDDD......",
-        "....L..LL.......",
-        "...L...L........",
-        "..DDL.L.........",
-        ".D..DL..........",
-        ".D..D...........",
-        "..DD............",
+        "...........oo...",
+        "..........osho..",
+        ".........oh..so.",
+        ".........ho..mo.",
+        "........hs..smo.",
+        "......ohmo.smo..",
+        ".....oh..smoo...",
+        ".....hs..mo.....",
+        "....hm..soo.....",
+        "...hmo.smo......",
+        "..oh.smoo.......",
+        ".oh..mo.........",
+        ".om.so..........",
+        "..omo...........",
         "................",
-        "................",
-    ], {'L': hexrgb('a6a9ae'), 'D': hexrgb('5d6066')}, seed=5)
+    ], {'o': '373042', 'm': '62556d', 's': '8c8099', 'h': 'c1afc5'})
 
 
 def frost_sword():
-    return from_ascii([
+    return item_sprite([
         "................",
-        ".............WI.",
-        "............WII.",
-        "...........WIB..",
-        "..........WIB...",
-        ".........WIB....",
-        "........WIB.....",
-        ".......WIB......",
-        "..CC..WIB.......",
-        "...CCWIB........",
-        "....CCB.........",
-        "....HCC.........",
-        "...H..CC........",
-        "..H.............",
-        ".P..............",
+        ".............hi.",
+        "............hii.",
+        "...........hifr.",
+        "..........hhfr..",
+        ".........hifr...",
+        "........hiffr...",
+        ".......hhfr.....",
+        "..ss..hifr......",
+        "..lsShifr.......",
+        "...Sccfr........",
+        "....bSsc........",
+        "...bb..sl.......",
+        "..bL....s.......",
+        ".fc.............",
         "................",
-    ], {'W': hexrgb('eefaff'), 'I': hexrgb('9fdcf5'), 'B': hexrgb('4fa3d1'),
-        'C': hexrgb('7d8188'), 'H': hexrgb('3b2a20'), 'P': hexrgb('9fdcf5')}, seed=6)
+    ], {'h': 'edfcff', 'i': 'a1edef', 'f': '58c3dd', 'r': '397da8',
+        'l': 'b1a5c2', 's': '827895', 'S': '5e536f', 'c': '5bd9e5',
+        'b': '624653', 'L': '9a6770'}, edge='282a45')
 
 
 def sleigh_item():
-    return from_ascii([
+    return item_sprite([
+        "................",
         "................",
         "..GG............",
-        "..RRR...........",
-        "..RCCR..........",
-        "..RCCGR.....G...",
-        "...RGGG....GRG..",
-        "...RRWRRGGGGRB..",
-        "....RRRRRRRRB..G",
-        "....BBBBBBBB..GY",
-        ".....D...D...YY.",
-        "..G..D...D..YY..",
-        "...GYYYYYYYYY...",
+        ".gRRg...........",
+        ".gRgGg.......GG.",
+        ".grvvRG.....Ggg.",
+        "..grvvrGGGGgRg..",
+        "..gRrrrrrrrRgb..",
+        "...gRRrRRrrgB...",
+        "....BBBBBBBB....",
+        ".....g....g..Gg.",
+        ".....gg...gg..g.",
+        "..GgGGGGGGGGGg..",
+        "...ggggggggg....",
         "................",
         "................",
-        "................",
-        "................",
-    ], {'R': hexrgb('b43a3d'), 'B': hexrgb('71212f'), 'G': hexrgb('edbf63'),
-        'C': hexrgb('23694f'), 'W': hexrgb('fff1d1'), 'D': hexrgb('67402b'), 'Y': hexrgb('b97a3e')}, seed=7)
+    ], {'G': 'ffe19a', 'g': 'cc8c4c', 'R': 'e46260', 'r': 'b73749',
+        'B': '772739', 'b': '922d3d', 'v': '3b8d68'}, edge='4a2937')
 
 
-def spawn_egg(base, spot, seed):
-    rows = [
+def spawn_egg(shell, markings):
+    return item_sprite([
+        "................",
+        "......lll.......",
+        ".....lllbs......",
+        ".....lbmbbs.....",
+        "....llMMbbsd....",
+        "....lbMbbsdd....",
+        "....lbbbsMsd....",
+        "...lbbbbsMMsd...",
+        "...lmbbbbsbsd...",
+        "...lMbbbssssd...",
+        "...bbMbsmsddd...",
+        "...sbssMMdddd...",
+        "....sssdmddd....",
+        ".....sddddd.....",
         "................",
         "................",
-        "......BBBB......",
-        ".....BBBBBB.....",
-        "....BBBBBBBB....",
-        "....BBSBBBBB....",
-        "...BBBBBBSBBB...",
-        "...BSBBBBBBBB...",
-        "...BBBBBBBBBB...",
-        "...BBBBSBBBBB...",
-        "...BBBBBBBBSB...",
-        "...BBSBBBBBBB...",
-        "....BBBBBBBB....",
-        ".....BBBBBB.....",
-        "................",
-        "................",
-    ]
-    c = from_ascii(rows, {'B': base, 'S': spot}, seed=seed)
-    # A little highlight on the upper left so the egg looks round.
-    for x, y in ((6, 3), (5, 4), (5, 5)):
-        if c.get(x, y)[:3] != spot[:3]:
-            c.set(x, y, shade(base, 1.25))
-    return c
+    ], dict(zip('dlbsMm', (*shell, *markings), strict=True)), edge=shell[0])
 
 
 def fairy_lights_item():
-    return from_ascii([
-        "................",
-        "................",
-        "..........w.....",
-        "......wwww.ww...",
-        "...www.R....Y...",
-        "..w....R....Y...",
-        ".......w....w...",
-        "....B..w....w...",
-        "....B.w..G..w...",
-        "....ww...G.ww...",
-        ".....w...www....",
-        "......www.......",
+    return item_sprite([
         "................",
         "................",
         "................",
+        ".g............g.",
+        "..wg........gw..",
+        "...wwg....gww...",
+        "...d..wwgww.d...",
+        "..kRr.d..d.kYy..",
+        "..krr.CB.Gnkyy..",
+        "...r..BB.GN.y...",
+        "......b..nN.....",
+        "..........n.....",
         "................",
-    ], {'w': hexrgb('2e5e2a'), 'R': hexrgb('ff5252'), 'Y': hexrgb('ffe066'),
-        'B': hexrgb('64b5ff'), 'G': hexrgb('7dff8a')}, seed=8)
+        "................",
+        "................",
+        "................",
+    ], {'g': '568879', 'w': '315c53', 'd': '24434b', 'k': '553343',
+        'R': 'ffe0b2', 'r': 'ea6061', 'C': 'def6ff', 'B': '76cce5',
+        'b': '4b80b1', 'Y': 'fff5c9', 'y': 'ecac52', 'G': 'd8ffba',
+        'N': '75c995', 'n': '4f9b7d'})
 
 
-def ornament_item(color, seed):
-    c = from_ascii([
+def ornament_item(color):
+    glass = dict(zip('dsmbl', ORNAMENT_GLASS[color], strict=True))
+    return item_sprite([
         "................",
-        ".......hh.......",
-        "......h..h......",
-        ".......hh.......",
-        "......MMMM......",
-        ".....OOOOOO.....",
-        "....OOOOOOOO....",
-        "...OOOOOOOOOO...",
-        "...OOOOOOOOOO...",
-        "...OOOOOOOOOO...",
-        "...OOOOOOOOOO...",
-        "....OOOOOOOO....",
-        ".....OOOOOO.....",
-        "......OOOO......",
+        ".......gg.......",
+        "......g..a......",
+        "......Ggag......",
+        ".....agGgda.....",
+        ".....bbbmms.....",
+        "....blWlbmss....",
+        "...blllbmbmss...",
+        "...blWbmmGmss...",
+        "...bblmmGWgsd...",
+        "...mbmmmsgsdd...",
+        "....mmsssds.....",
+        ".....ssddds.....",
+        "......dddd......",
         "................",
         "................",
-    ], {'h': hexrgb('c9b26a'), 'M': hexrgb('d4af37'), 'O': color}, seed=seed, noise=0.0)
-    # Shade the bauble so it reads as a sphere with a shine.
-    cx, cy, r = 8.5, 9.5, 5.0
-    for y in range(5, 14):
-        for x in range(3, 13):
-            p = c.get(x, y)
-            if p[3] and p[:3] == color[:3]:
-                d = math.hypot(x + 0.5 - cx + 1.2, y + 0.5 - cy + 1.2) / r
-                c.set(x, y, shade(color, 1.35 - 0.55 * d))
-    c.set(5, 7, hexrgb('ffffff'))
-    c.set(6, 7, shade(hexrgb('ffffff'), 0.9))
-    c.set(5, 8, shade(hexrgb('ffffff'), 0.9))
-    return c
+    ], {**glass, 'a': '986039', 'g': 'daa657', 'G': 'ffe09a', 'W': 'fff4d9'},
+        edge=glass['d'])
 
 
 # ============================================================================ block textures
@@ -332,12 +308,6 @@ def gingerbread_block():
             c.rect(x * 2, y * 2, 2, 2, hexrgb(icing))
     return c
 
-
-PRESENTS = {
-    'red': (hexrgb('c62828'), hexrgb('f2c230')),
-    'green': (hexrgb('2e7d32'), hexrgb('d62828')),
-    'blue': (hexrgb('1e5fb3'), hexrgb('f4f4f4')),
-}
 
 # Shadow, midtone, highlight and thread colors for each ribbon.
 RIBBONS = {
@@ -515,24 +485,6 @@ def ornament_cap():
                 tone = highlight
             c.set(x, y, jitter(tone, c.rng, 0.04))
     return c
-
-
-def icon():
-    paper, ribbon = PRESENTS['red']
-    c = Canvas(16, 16, 50)
-    for y in range(6, 16):
-        for x in range(2, 14):
-            col = paper
-            if x in (7, 8) or y in (9, 10):
-                col = ribbon
-            c.set(x, y, jitter(col, c.rng, 0.04))
-    for x, y in ((4, 4), (5, 3), (6, 4), (5, 5), (11, 4), (10, 3), (9, 4), (10, 5), (7, 5), (8, 5)):
-        c.set(x, y, ribbon)
-    for x in range(2, 14):
-        c.set(x, 6, shade(paper, 1.2))
-    outline(c, OUTLINE)
-    big = c.img.resize((128, 128), Image.NEAREST)
-    big.save(os.path.join(ASSETS, 'icon.png'))
 
 
 # ============================================================================ models and blockstates
@@ -889,35 +841,37 @@ def main():
     krampus_chain().save(tex_path('item', 'krampus_chain'))
     frost_sword().save(tex_path('item', 'frost_sword'))
     sleigh_item().save(tex_path('item', 'sleigh'))
-    spawn_egg(hexrgb('2f8f3a'), hexrgb('d32f2f'), 60).save(tex_path('item', 'elf_spawn_egg'))
-    spawn_egg(hexrgb('8a5a32'), hexrgb('d8c39a'), 61).save(tex_path('item', 'reindeer_spawn_egg'))
-    spawn_egg(hexrgb('3a2a22'), hexrgb('ffd54a'), 62).save(tex_path('item', 'krampus_spawn_egg'))
+    eggs = {
+        'elf': (('1e4039', 'a9dd94', '5c9b60', '327251'), ('e77a6f', 'fbb19a')),
+        'reindeer': (('583830', 'efc689', 'b77a49', '8b523c'), ('f4ddaa', 'd9ad7c')),
+        'krampus': (('322439', 'a38894', '675165', '4e3a51'), ('d4a55d', 'f7d385')),
+    }
+    for name, (shell, markings) in eggs.items():
+        spawn_egg(shell, markings).save(tex_path('item', f'{name}_spawn_egg'))
     fairy_lights_item().save(tex_path('item', 'fairy_lights'))
-    ornament_colors = {'red': hexrgb('d32f2f'), 'green': hexrgb('2e9d3a'), 'blue': hexrgb('1e6fd9'), 'gold': hexrgb('e8b923')}
-    for i, (name, col) in enumerate(ornament_colors.items()):
-        ornament_item(col, 70 + i).save(tex_path('item', f'{name}_ornament'))
+    for name in ORNAMENT_GLASS:
+        ornament_item(name).save(tex_path('item', f'{name}_ornament'))
         save_block(f'{name}_ornament', ornament_block(name))
     save_block('ornament_cap', ornament_cap())
 
     # block textures
     save_block('gingerbread_block', gingerbread_block())
-    for i, color in enumerate(PRESENTS):
+    for i, color in enumerate(WRAPPING):
         for side in ('side', 'top', 'bottom'):
             save_block(f'present_{color}_{side}', present_texture(color, side, 90 + i))
         save_block(f'present_{color}_ribbon', ribbon_tex(color, 98 + i))
     save_block('fairy_lights', fairy_lights_block())
-    icon()
 
     # models, blockstates, item definitions
     for name in ('candy_cane', 'hot_cocoa', 'gingerbread_cookie', 'antler', 'krampus_chain', 'sleigh',
                  'elf_spawn_egg', 'reindeer_spawn_egg', 'krampus_spawn_egg'):
         item_model(name)
     item_model('frost_sword', parent='minecraft:item/handheld')
-    for color in PRESENTS:
+    for color in WRAPPING:
         present_model(color)
     gingerbread_models()
     fairy_lights_models()
-    for color in ornament_colors:
+    for color in ORNAMENT_GLASS:
         ornament_models(color)
 
     recipes()
