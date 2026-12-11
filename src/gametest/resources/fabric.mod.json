@@ -7,7 +7,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"net.christmasmc.christmas.test.ChristmasGameTests",
-			"net.christmasmc.christmas.test.KrampusGameTests"
+			"net.christmasmc.christmas.test.KrampusGameTests",
+			"net.christmasmc.christmas.test.SleighGameTests"
 		]
 	},
 	"depends": {

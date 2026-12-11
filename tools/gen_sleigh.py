@@ -1,54 +1,44 @@
-"""Paints the sleigh texture (textures/entity/boat/sleigh.png).
-
-The sleigh is drawn with the vanilla boat model, so its texture uses the boat's 128x64 UV layout.
-uv_mask.txt records which pixels of that layout are used (one character per pixel); every colour here is our own.
-"""
-import os
+"""Paint the sleigh's material atlas. The swatch origins match SleighModel.Material."""
+from pathlib import Path
 import random
 
 from PIL import Image
 
-from pixel import hexrgb, shade, jitter
+from pixel import hexrgb, jitter, shade
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, 'src/main/resources/assets/christmas/textures/entity/boat/sleigh.png')
+OUT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/christmas/textures/entity/sleigh.png'
 
-mask = [line.rstrip('\n') for line in open(os.path.join(HERE, 'boat_uv_mask.txt'))]
-H, W = len(mask), len(mask[0])
+# Atlas cells leave padding around the biggest cuboid that uses each material.
+SWATCHES = [
+    (0, 0, 64, 'b73740', 'lacquer'),
+    (64, 0, 64, '722932', 'lacquer'),
+    (0, 32, 128, '63412f', 'wood'),
+    (0, 64, 64, '246249', 'velvet'),
+    (0, 96, 64, 'ad7238', 'metal'),
+    (64, 96, 64, 'edbd64', 'metal'),
+    (64, 64, 64, 'fff0d3', 'enamel'),
+]
 
-RED = hexrgb('b71c1c')
-GOLD = hexrgb('f2c230')
-WOOD = hexrgb('6d4325')
-
+image = Image.new('RGBA', (128, 128))
+pixels = image.load()
 rng = random.Random(7)
-img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-px = img.load()
+for u, v, width, color, material in SWATCHES:
+    base = hexrgb(color)
+    for y in range(32):
+        for x in range(width):
+            if material == 'lacquer':
+                # The five-pixel side wall reads as lacquer, with a lit shoulder and a dark base.
+                strength = (1.08, 1.13, 1.00, 0.94, 0.85, 0.96, 1.00)[y % 7]
+            elif material == 'wood':
+                strength = 0.76 if y % 4 == 3 else 1.04
+                if (x + (y // 4) * 9) % 19 < 2:
+                    strength *= 0.89
+            elif material == 'velvet':
+                strength = 0.81 if (x + y) % 6 == 0 or (x - y) % 6 == 0 else 1.04
+            elif material == 'metal':
+                strength = (1.00, 1.17, 0.93, 0.79)[y % 4]
+            else:
+                strength = 1.0
+            pixels[u + x, v + y] = jitter(shade(base, strength), rng, 0.035)
 
-
-def used(x, y):
-    return 0 <= x < W and 0 <= y < H and mask[y][x] == '#'
-
-
-for y in range(H):
-    for x in range(W):
-        if not used(x, y):
-            continue
-        edge = not all(used(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if x >= 62:
-            # paddle area: plain dark wood
-            c = jitter(WOOD, rng, 0.08)
-        elif edge:
-            c = jitter(GOLD, rng, 0.05)
-        else:
-            c = RED
-            if y % 6 == 5:
-                c = shade(RED, 0.75)  # plank seams
-            elif (x + (y // 6) * 7) % 16 == 0:
-                c = shade(RED, 0.85)  # plank joints
-            c = jitter(c, rng, 0.05)
-        px[x, y] = c
-
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-img.save(OUT)
-print('sleigh texture written')
+image.save(OUT)
