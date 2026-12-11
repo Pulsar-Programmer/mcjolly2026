@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:sugar",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "christmas:candy_cane"
+  }
+}

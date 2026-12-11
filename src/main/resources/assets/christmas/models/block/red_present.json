@@ -1,0 +1,254 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "christmas:block/present_red_side",
+    "side": "christmas:block/present_red_side",
+    "top": "christmas:block/present_red_top",
+    "bottom": "christmas:block/present_red_bottom",
+    "ribbon": "christmas:block/present_red_ribbon"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        16,
+        7
+      ],
+      "to": [
+        7,
+        18.5,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#ribbon",
+          "uv": [
+            3.5,
+            7,
+            7,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#ribbon",
+          "uv": [
+            3.5,
+            7,
+            7,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#ribbon",
+          "uv": [
+            9,
+            0,
+            12.5,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#ribbon",
+          "uv": [
+            3.5,
+            0,
+            7,
+            0
+          ]
+        },
+        "west": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        },
+        "east": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        7
+      ],
+      "to": [
+        12.5,
+        18.5,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#ribbon",
+          "uv": [
+            9,
+            7,
+            12.5,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#ribbon",
+          "uv": [
+            9,
+            7,
+            12.5,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#ribbon",
+          "uv": [
+            3.5,
+            0,
+            7,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#ribbon",
+          "uv": [
+            9,
+            0,
+            12.5,
+            0
+          ]
+        },
+        "west": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        },
+        "east": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        16,
+        6.5
+      ],
+      "to": [
+        9,
+        17.5,
+        9.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            6.5,
+            9,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            6.5,
+            9,
+            9.5
+          ]
+        },
+        "north": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#ribbon",
+          "uv": [
+            7,
+            0,
+            9,
+            0
+          ]
+        },
+        "west": {
+          "texture": "#ribbon",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            0
+          ]
+        },
+        "east": {
+          "texture": "#ribbon",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

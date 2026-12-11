@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "christmas:block/gingerbread_slab"
+    },
+    "type=double": {
+      "model": "christmas:block/gingerbread_block"
+    },
+    "type=top": {
+      "model": "christmas:block/gingerbread_slab_top"
+    }
+  }
+}

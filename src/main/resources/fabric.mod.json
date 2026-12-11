@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "christmas",
+	"version": "${version}",
+	"name": "Christmas",
+	"description": "Candy canes, hot cocoa, gingerbread, presents, ornaments and fairy lights, plus elves, reindeer and Krampus.",
+	"authors": [
+		"Divine"
+	],
+	"license": "MIT",
+	"icon": "assets/christmas/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.christmasmc.christmas.ChristmasMod"
+		],
+		"client": [
+			"net.christmasmc.christmas.client.ChristmasModClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

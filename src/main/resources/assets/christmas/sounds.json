@@ -1,0 +1,14 @@
+{
+  "block.present.open": {
+    "subtitle": "subtitles.christmas.block.present.open",
+    "sounds": [
+      "christmas:present_open"
+    ]
+  },
+  "entity.elf.jingle": {
+    "subtitle": "subtitles.christmas.entity.elf.jingle",
+    "sounds": [
+      "christmas:jingle"
+    ]
+  }
+}

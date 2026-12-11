@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:glowstone_dust",
+    "D": "#c:dyes"
+  },
+  "pattern": [
+    "SSS",
+    "GGG",
+    "DDD"
+  ],
+  "result": {
+    "count": 3,
+    "id": "christmas:fairy_lights"
+  }
+}

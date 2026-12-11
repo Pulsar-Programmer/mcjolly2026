@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "christmas:block/green_ornament"
+    },
+    "hanging=true": {
+      "model": "christmas:block/green_ornament_hanging"
+    }
+  }
+}

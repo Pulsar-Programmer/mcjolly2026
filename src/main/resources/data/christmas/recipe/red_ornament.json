@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:glass",
+    "D": "minecraft:red_dye"
+  },
+  "pattern": [
+    "S",
+    "G",
+    "D"
+  ],
+  "result": {
+    "count": 1,
+    "id": "christmas:red_ornament"
+  }
+}

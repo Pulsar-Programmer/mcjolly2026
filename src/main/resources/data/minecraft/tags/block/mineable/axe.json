@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "christmas:red_present",
+    "christmas:green_present",
+    "christmas:blue_present",
+    "christmas:gingerbread_block",
+    "christmas:gingerbread_stairs",
+    "christmas:gingerbread_slab"
+  ]
+}

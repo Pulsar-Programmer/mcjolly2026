@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "christmas:antler",
+    "P": "#minecraft:planks",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    "A A",
+    "PWP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "christmas:sleigh"
+  }
+}

@@ -1,0 +1,87 @@
+package net.christmasmc.christmas.registry;
+
+import java.util.function.Function;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.references.BlockItemId;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.block.FairyLightsBlock;
+import net.christmasmc.christmas.block.OrnamentBlock;
+import net.christmasmc.christmas.block.PresentBlock;
+
+public final class ModBlocks {
+	// Presents: hold 27 stacks like a chest and burst into confetti when opened.
+	public static final Block RED_PRESENT = register("red_present", PresentBlock::new, presentProperties(MapColor.COLOR_RED));
+	public static final Block GREEN_PRESENT = register("green_present", PresentBlock::new, presentProperties(MapColor.COLOR_GREEN));
+	public static final Block BLUE_PRESENT = register("blue_present", PresentBlock::new, presentProperties(MapColor.COLOR_BLUE));
+
+	// Gingerbread building set.
+	public static final Block GINGERBREAD_BLOCK = register("gingerbread_block", Block::new, gingerbreadProperties());
+	public static final Block GINGERBREAD_STAIRS = register("gingerbread_stairs",
+			props -> new StairBlock(GINGERBREAD_BLOCK.defaultBlockState(), props), gingerbreadProperties());
+	public static final Block GINGERBREAD_SLAB = register("gingerbread_slab", SlabBlock::new, gingerbreadProperties());
+
+	// Fairy lights: a thin glowing strand that hangs on walls like a ladder.
+	public static final Block FAIRY_LIGHTS = register("fairy_lights", FairyLightsBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.COLOR_YELLOW)
+					.strength(0.2f)
+					.sound(SoundType.WOOL)
+					.lightLevel(state -> 10)
+					.noOcclusion());
+
+	// Ornaments: small glass baubles that stand on blocks or hang beneath them, with a faint glow.
+	public static final Block RED_ORNAMENT = register("red_ornament", OrnamentBlock::new, ornamentProperties(MapColor.COLOR_RED));
+	public static final Block GREEN_ORNAMENT = register("green_ornament", OrnamentBlock::new, ornamentProperties(MapColor.COLOR_GREEN));
+	public static final Block BLUE_ORNAMENT = register("blue_ornament", OrnamentBlock::new, ornamentProperties(MapColor.COLOR_BLUE));
+	public static final Block GOLD_ORNAMENT = register("gold_ornament", OrnamentBlock::new, ornamentProperties(MapColor.GOLD));
+
+	private ModBlocks() {
+	}
+
+	private static BlockBehaviour.Properties presentProperties(MapColor color) {
+		return BlockBehaviour.Properties.of()
+				.mapColor(color)
+				.strength(0.8f)
+				.sound(SoundType.WOOL);
+	}
+
+	private static BlockBehaviour.Properties gingerbreadProperties() {
+		return BlockBehaviour.Properties.of()
+				.mapColor(MapColor.COLOR_BROWN)
+				.strength(1.0f, 2.0f)
+				.sound(SoundType.WOOD);
+	}
+
+	private static BlockBehaviour.Properties ornamentProperties(MapColor color) {
+		return BlockBehaviour.Properties.of()
+				.mapColor(color)
+				.strength(0.3f)
+				.sound(SoundType.GLASS)
+				.lightLevel(state -> 6)
+				.noOcclusion();
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+		BlockItemId id = BlockItemId.create(ChristmasMod.id(name), ChristmasMod.id(name));
+		Block block = factory.apply(properties.setId(id.block()));
+		Registry.register(BuiltInRegistries.BLOCK, id.block(), block);
+
+		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(id.item()));
+		Registry.register(BuiltInRegistries.ITEM, id.item(), item);
+		return block;
+	}
+
+	public static void initialize() {
+	}
+}
