@@ -10,6 +10,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -37,6 +39,16 @@ public class ChristmasGameTests {
 			helper.assertEntityPresent(ModEntities.KRAMPUS);
 			helper.assertEntityPresent(ModEntities.SLEIGH);
 		});
+	}
+
+	/** Spawn items carry the entity type used when the player places them. */
+	@GameTest
+	public void spawnItemsTargetTheirEntities(GameTestHelper helper) {
+		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.ELF_SPAWN_EGG), ModEntities.ELF), "Elf egg should spawn an elf");
+		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.REINDEER_SPAWN_EGG), ModEntities.REINDEER), "Reindeer egg should spawn a reindeer");
+		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.KRAMPUS_SPAWN_EGG), ModEntities.KRAMPUS), "Krampus egg should spawn Krampus");
+		helper.assertTrue(TypedEntityData.getType(new ItemStack(ModItems.SLEIGH)) == ModEntities.SLEIGH, "Sleigh item should place a sleigh");
+		helper.succeed();
 	}
 
 	/** Our tag file lets saddles go on reindeer. */

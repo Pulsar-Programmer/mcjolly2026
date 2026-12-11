@@ -9,8 +9,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -36,7 +36,7 @@ public final class ModBlocks {
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.COLOR_YELLOW)
 					.strength(0.2f)
-					.sound(SoundType.WOOL)
+					.sound(BlockSoundSets.WOOL)
 					.lightLevel(state -> 10)
 					.noOcclusion());
 
@@ -53,21 +53,21 @@ public final class ModBlocks {
 		return BlockBehaviour.Properties.of()
 				.mapColor(color)
 				.strength(0.8f)
-				.sound(SoundType.WOOL);
+				.sound(BlockSoundSets.WOOL);
 	}
 
 	private static BlockBehaviour.Properties gingerbreadProperties() {
 		return BlockBehaviour.Properties.of()
 				.mapColor(MapColor.COLOR_BROWN)
 				.strength(1.0f, 2.0f)
-				.sound(SoundType.WOOD);
+				.sound(BlockSoundSets.WOOD);
 	}
 
 	private static BlockBehaviour.Properties ornamentProperties(MapColor color) {
 		return BlockBehaviour.Properties.of()
 				.mapColor(color)
 				.strength(0.3f)
-				.sound(SoundType.GLASS)
+				.sound(BlockSoundSets.GLASS)
 				.lightLevel(state -> 6)
 				.noOcclusion();
 	}

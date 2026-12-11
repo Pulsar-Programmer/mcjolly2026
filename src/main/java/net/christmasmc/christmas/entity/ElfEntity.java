@@ -140,7 +140,7 @@ public class ElfEntity extends PathfinderMob {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(SoundEvents.SNOW_STEP, 0.15f, 1.4f);
+		SoundEvents.SNOW.stepSound().ifPresent(sound -> this.playSound(sound, 0.15f, 1.4f));
 	}
 
 }

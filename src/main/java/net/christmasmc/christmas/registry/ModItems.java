@@ -69,12 +69,12 @@ public final class ModItems {
 			.rarity(Rarity.EPIC));
 
 	// Sleigh: a two-seat vehicle that rides like a boat but glides quickly over snow.
-	public static final Item SLEIGH = register("sleigh", props -> new BoatItem(ModEntities.SLEIGH, props), new Item.Properties().stacksTo(1));
+	public static final Item SLEIGH = register("sleigh", BoatItem::new, new Item.Properties().stacksTo(1).spawns(ModEntities.SLEIGH));
 
 	// Spawn eggs.
-	public static final Item ELF_SPAWN_EGG = register("elf_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.ELF));
-	public static final Item REINDEER_SPAWN_EGG = register("reindeer_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.REINDEER));
-	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.KRAMPUS));
+	public static final Item ELF_SPAWN_EGG = register("elf_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(ModEntities.ELF));
+	public static final Item REINDEER_SPAWN_EGG = register("reindeer_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(ModEntities.REINDEER));
+	public static final Item KRAMPUS_SPAWN_EGG = register("krampus_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(ModEntities.KRAMPUS));
 
 	private ModItems() {
 	}

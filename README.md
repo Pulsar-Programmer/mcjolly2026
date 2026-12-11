@@ -1,17 +1,17 @@
 # Christmas
 
-A festive Fabric mod for Minecraft **26.3**: treats, decorations, presents, elves, reindeer and a Krampus boss.
+A festive Fabric mod for Minecraft **26.4**: treats, decorations, presents, elves, reindeer and a Krampus boss.
 
 ## Versions
 
-Minecraft 26.4 is still in pre-release (as of 2026-12-05), so this targets the latest stable release.
+The `26.3` branch contains the Minecraft 26.3 version.
 
 | | Version |
 |---|---|
-| Minecraft | 26.3 |
+| Minecraft | 26.4 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.169.0+26.3 |
-| Fabric Loom | 1.19-SNAPSHOT |
+| Fabric API | 0.169.3+26.4 |
+| Fabric Loom | 1.19.7 |
 | Gradle | 9.8.2 |
 | Java | 25 |
 
@@ -23,7 +23,7 @@ Since 26.1 the game ships unobfuscated, so the code uses Mojang's own names and 
 ./gradlew build
 ```
 
-The jar lands in `build/libs/christmas-mod-1.0.0+26.3.jar`. `build` also starts a headless game-test server and runs the tests in `src/gametest` (mobs spawn, presents keep and drop items, hot cocoa thaws, candy cane gives Speed, every recipe loads, reindeer take saddles). The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
+The jar lands in `build/libs/christmas-mod-1.0.0+26.4.jar`. `build` also starts a headless game-test server and runs the tests in `src/gametest` (mobs spawn, presents keep and drop items, hot cocoa thaws, candy cane gives Speed, every recipe loads, reindeer take saddles). The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
 
 To play in a dev client: `./gradlew runClient`.
 

@@ -1,7 +1,11 @@
 package net.christmasmc.christmas.client;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.BoatRenderer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 
 import net.fabricmc.api.ClientModInitializer;
 
@@ -15,9 +19,13 @@ public class ChristmasModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModModelLayers.register();
 
-		EntityRenderers.register(ModEntities.ELF, ElfRenderer::new);
-		EntityRenderers.register(ModEntities.REINDEER, ReindeerRenderer::new);
-		EntityRenderers.register(ModEntities.KRAMPUS, KrampusRenderer::new);
-		EntityRenderers.register(ModEntities.SLEIGH, context -> new BoatRenderer(context, ModModelLayers.SLEIGH));
+		registerRenderer(ModEntities.ELF, ElfRenderer::new);
+		registerRenderer(ModEntities.REINDEER, ReindeerRenderer::new);
+		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
+		registerRenderer(ModEntities.SLEIGH, context -> new BoatRenderer(context, ModModelLayers.SLEIGH));
+	}
+
+	private static <T extends Entity> void registerRenderer(EntityType<? extends T> type, EntityRendererProvider<T> renderer) {
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, EntityType.getKey(type), renderer);
 	}
 }
