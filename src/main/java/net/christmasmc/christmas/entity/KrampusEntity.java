@@ -118,7 +118,7 @@ public class KrampusEntity extends Monster {
 		Vec3 to = this.position().add(0, this.getBbHeight() * 0.6, 0);
 		Vec3 pull = to.subtract(from).normalize().scale(1.4);
 
-		target.setDeltaMovement(pull.x, Math.max(0.35, pull.y), pull.z);
+		target.setDeltaMovement(pull.x, Math.clamp(pull.y, 0.35, 0.45), pull.z);
 		target.syncVelocity = true; // send the new velocity to the client (players move client-side)
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2 * 20, 1), this);
 

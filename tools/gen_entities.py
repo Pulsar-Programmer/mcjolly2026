@@ -464,103 +464,140 @@ write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.c
 
 # ----------------------------------------------------------------------------- krampus
 
-KFUR = hexrgb('3a2a22')
-KFACE = hexrgb('5c2620')
-HORN = hexrgb('2b2622')
-HORN_TIP = hexrgb('8d8072')
-KEYE = hexrgb('ffd54a')
-FANG = hexrgb('efe9da')
-TONGUE = hexrgb('c2185b')
-CHAIN = hexrgb('8e9196')
-CHAIN_DARK = hexrgb('55585d')
-CLAW = hexrgb('1b1714')
+KCOAL = hexrgb('29242b')
+KMANE = hexrgb('47404a')
+KBONE = hexrgb('c8ad86')
+KEYE = hexrgb('ffcb63')
+KIRON = hexrgb('68646e')
+KCLOTH = hexrgb('722837')
+KGOLD = hexrgb('bd8746')
 
-
-def chain_pixel(i, j):
-    """A repeating pattern of chain links."""
-    k = (i + j) % 4
-    return CHAIN if k in (0, 1) else CHAIN_DARK
+krampus_fur = fur(KCOAL, 0.07, 0.18)
+krampus_mane = fur(KMANE, 0.08, 0.19)
 
 
 def krampus_body(face, i, j, w, h, rng):
-    if face == 'front' or face == 'back':
-        # a chain sash running from one shoulder to the opposite hip
-        diag = i - (j * (w - 1)) / (h - 1)
-        if abs(diag) < 1.0:
-            return chain_pixel(i, j)
-    return fur(KFUR, 0.1, 0.15)(face, i, j, w, h, rng)
+    if face in ('front', 'back'):
+        column = j * (w - 2) // (h - 1)
+        if face == 'back':
+            column = w - 2 - column
+        link = i - column
+        if link in (0, 1, 2):
+            if link == 1 and j % 3 == 1:
+                return shade(KIRON, 0.56)
+            return shade(KIRON, 1.35 if j % 3 == 0 else 0.88)
+    return krampus_fur(face, i, j, w, h, rng)
 
 
 def krampus_head(face, i, j, w, h, rng):
+    if face != 'front':
+        return krampus_mane(face, i, j, w, h, rng)
+    # Each letter marks one texel on the 9x8 face.
+    color = (
+        '.........',
+        '..sssSs..',
+        '.sbbSbbs.',
+        '.beESEeb.',
+        '.sSSnSSs.',
+        '..sSnSs..',
+        '..smmms..',
+        '...mmm...',
+    )[j][i]
+    palette = {
+        's': '69515a', 'S': '937078', 'b': '211821', 'e': 'b66c32',
+        'n': '4c3641', 'm': '2e1924',
+    }
+    if color == 'E':
+        return KEYE
+    if color in palette:
+        return jitter(hexrgb(palette[color]), rng, 0.04)
+    return krampus_mane(face, i, j, w, h, rng)
+
+
+def krampus_muzzle(face, i, j, w, h, rng):
     if face == 'front':
-        if j == 3 and i in (1, 2, 5, 6):
-            return KEYE  # glowing eyes
-        if j == 2 and i in (1, 2, 5, 6):
-            return shade(KFACE, 0.6)  # heavy brow
-        if j == 6 and i in (1, 6):
-            return FANG
-        if j == 7 and i in (1, 6):
-            return FANG
-        if j == 6 and 2 <= i <= 5:
-            return hexrgb('1a0d0b')  # open mouth
-        if j >= 1:
-            return jitter(KFACE, rng, 0.06)
-    if face == 'up' or j == 0:
-        return fur(KFUR, 0.1, 0.15)(face, i, j, w, h, rng)
-    if face in ('left', 'right', 'back'):
-        return fur(KFUR, 0.1, 0.15)(face, i, j, w, h, rng)
-    return jitter(KFACE, rng, 0.06)
+        if j == 0:
+            return hexrgb('392530') if i in (1, 3) else hexrgb('74545a')
+        if j == 1:
+            return hexrgb('9e7873')
+        if i in (0, w - 1):
+            return KBONE
+        return hexrgb('301925')
+    return jitter(hexrgb('71535a'), rng, 0.05)
 
 
-def krampus_arm(face, i, j, w, h, rng):
-    if j >= h - 2 or face == 'down':
-        return jitter(CLAW, rng, 0.05)  # claws
-    if j in (h - 5, h - 4):
-        return chain_pixel(i, j)  # shackle
-    return fur(KFUR, 0.1, 0.15)(face, i, j, w, h, rng)
+def krampus_horn(face, i, j, w, h, rng):
+    light = 0.78 if face in ('back', 'down') else 1.0
+    ridge = 0.76 if j % 3 == 1 else 1.0
+    return jitter(shade(KBONE, light * ridge), rng, 0.06)
 
 
-def krampus_leg(face, i, j, w, h, rng):
-    if j >= h - 3 or face == 'down':
-        return jitter(CLAW, rng, 0.05)  # hooves
-    return fur(KFUR, 0.12, 0.18)(face, i, j, w, h, rng)
+def horn_set(sign, side):
+    return Part(side + '_horn', (sign * 3.1, -6.7, 0.6), [
+        Cube(-1.5, -5, -1.5, 3, 6, 3, krampus_horn),
+    ], rot=(-0.3, 0.0, sign * 0.63), children=[
+        Part('curve', (0, -4.6, 0), [
+            Cube(-1.1, -4, -1.1, 2, 5, 2, krampus_horn),
+        ], rot=(-0.39, 0.0, -sign * 0.45), java_name=side + '_horn_curve', children=[
+            Part('tip', (0, -3.7, 0), [
+                Cube(-0.5, -3, -0.5, 1, 4, 1, krampus_horn),
+            ], rot=(-0.46, 0.0, -sign * 0.53)),
+        ]),
+    ])
 
 
-def horn(face, i, j, w, h, rng):
-    return jitter(HORN, rng, 0.08)
+def krampus_arm(sign, side):
+    return Part(side + '_arm', (sign * 7, -8, 1), [
+        Cube(-3, -2, -3, 6, 7, 6, krampus_mane),
+        Cube(-2, 3, -2.4, 4, 10, 5, krampus_fur),
+        Cube(-2.5, 11, -3, 5, 2, 6, bands({0: KIRON}, shade(KIRON, 0.60))),
+        Cube(-2, 13, -2.5, 4, 4, 4, solid(hexrgb('604851'))),
+        Cube(-1.6, 16, -2.8, 1, 2, 1, solid(KBONE)),
+        Cube(0.6, 16, -2.8, 1, 2, 1, solid(KBONE)),
+    ])
 
 
-def horn_tip(face, i, j, w, h, rng):
-    return jitter(HORN_TIP, rng, 0.08)
-
-
-def horn_set(sign):
-    def cx(x, w):
-        return x if sign > 0 else -x - w
-    return [
-        Cube(cx(3, 2), -11, -1, 2, 4, 2, horn),
-        Cube(cx(5, 2), -14, -1, 2, 4, 2, horn),
-        Cube(cx(6, 1), -17, 0, 1, 3, 1, horn_tip),
-    ]
-
-
-def chain_belt(face, i, j, w, h, rng):
-    return chain_pixel(i, j)
+def krampus_leg(sign, side):
+    hoof = solid(hexrgb('29232c'))
+    return Part(side + '_leg', (sign * 3, 8, 0.6), [
+        Cube(-2.5, 0, -2.4, 5, 8, 5, krampus_fur),
+        Cube(-1.5, 7, -0.4, 3, 7, 3, krampus_mane),
+        Cube(-2.25, 13, -2.6, 2, 3, 5, hoof),
+        Cube(0.25, 13, -2.6, 2, 3, 5, hoof),
+    ])
 
 
 krampus_parts = [
-    Part('body', (0, -8, 0), [
-        Cube(-6, 0, -3.5, 12, 16, 7, krampus_body),
-        Cube(-6.5, 12, -4, 13, 2, 8, chain_belt),  # chain belt
+    Part('body', (0, -10, 1), [
+        Cube(-6.5, 0, -4, 13, 12, 9, krampus_body),
+        Cube(-5, 11, -3, 10, 8, 7, krampus_fur),
+        Cube(-5.5, 13, -3.5, 11, 2, 8, bands({0: KCLOTH}, shade(KCLOTH, 0.65))),
+        Cube(-3.5, 15, -3.6, 3, 5, 1, bands({-1: KGOLD}, KCLOTH)),
+        Cube(-4, 4, -4.5, 2, 2, 1, solid(KGOLD)),
+        Cube(-4.5, 5.5, -5, 3, 3, 2, bands({0: KGOLD, -1: shade(KGOLD, 0.66)}, shade(KGOLD, 1.18))),
+        Cube(-6, -2, 0, 12, 6, 6, krampus_mane),
+        Cube(-4.5, 3, 4, 9, 4, 2, krampus_mane),
     ]),
-    Part('head', (0, -8, 0), [
-        Cube(-4, -8, -4, 8, 8, 8, krampus_head),
-        Cube(-1, -2, -5, 2, 5, 1, solid(TONGUE, 0.05)),  # long tongue
-    ] + horn_set(1) + horn_set(-1)),
-    Part('right_arm', (-8, -6, 0), [Cube(-2, -2, -2, 4, 18, 4, krampus_arm)], java_name='rightArm'),
-    Part('left_arm', (8, -6, 0), [Cube(-2, -2, -2, 4, 18, 4, krampus_arm)], java_name='leftArm'),
-    Part('right_leg', (-3, 8, 0), [Cube(-2.5, 0, -2.5, 5, 16, 5, krampus_leg)], java_name='rightLeg'),
-    Part('left_leg', (3, 8, 0), [Cube(-2.5, 0, -2.5, 5, 16, 5, krampus_leg)], java_name='leftLeg'),
+    Part('head', (0, -10, -2.5), [
+        Cube(-4.5, -7, -3.5, 9, 8, 7, krampus_head),
+        Cube(-2.5, -2.5, -5.5, 5, 3, 3, krampus_muzzle),
+        Cube(-2, 0.1, -3.9, 4, 3, 3, krampus_mane),
+        Cube(-1, 2, -3.6, 2, 3, 2, krampus_mane),
+        Cube(-0.65, 0.2, -5.6, 1, 2, 1, solid(hexrgb('9d3f52'))),
+    ], children=[
+        horn_set(-1, 'right'),
+        horn_set(1, 'left'),
+        Part('right_ear', (-3.8, -4.1, 0.4), [
+            Cube(-3, -0.8, -0.9, 4, 2, 2, krampus_mane),
+        ], rot=(0, -0.24, -0.37)),
+        Part('left_ear', (3.8, -4.1, 0.4), [
+            Cube(-1, -0.8, -0.9, 4, 2, 2, krampus_mane),
+        ], rot=(0, 0.24, 0.37)),
+    ]),
+    krampus_arm(-1, 'right'),
+    krampus_arm(1, 'left'),
+    krampus_leg(-1, 'right'),
+    krampus_leg(1, 'left'),
 ]
 
 KRAMPUS_ANIM = '''	@Override
@@ -589,8 +626,8 @@ KRAMPUS_ANIM = '''	@Override
 	}'''
 
 write_model('KrampusModel', 'KrampusRenderState', 'net.christmasmc.christmas.client.state.KrampusRenderState',
-            'Krampus: a towering, horned figure with glowing eyes, a long tongue, and chains wrapped around it.', 'krampus',
-            krampus_parts, 128, 64,
+            'A shaggy Krampus with swept ram horns, split hooves, and a tarnished chain.', 'krampus',
+            krampus_parts, 128, 128,
             [(['head'], 'head'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
              (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
             KRAMPUS_ANIM, seed=33)
