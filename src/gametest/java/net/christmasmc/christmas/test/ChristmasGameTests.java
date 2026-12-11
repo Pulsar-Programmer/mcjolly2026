@@ -1,10 +1,17 @@
 package net.christmasmc.christmas.test;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -12,6 +19,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -108,5 +119,121 @@ public class ChristmasGameTests {
 		}
 
 		helper.succeed();
+	}
+
+	@GameTest
+	public void holidayAdvancements(GameTestHelper helper) {
+		ServerPlayer player = mockPlayer(helper);
+		helper.assertFalse(earned(player, "root"), "An empty inventory should not unlock Christmas");
+		player.getInventory().add(new ItemStack(ModItems.CANDY_CANE));
+		player.containerMenu.broadcastChanges();
+		helper.assertTrue(earned(player, "root"), "A festive item should unlock Christmas");
+
+		ModItems.CANDY_CANE.finishUsingItem(new ItemStack(ModItems.CANDY_CANE), helper.getLevel(), player);
+		helper.assertFalse(earned(player, "holiday_sampler"), "One treat should not complete the sampler");
+		ModItems.HOT_COCOA.finishUsingItem(new ItemStack(ModItems.HOT_COCOA), helper.getLevel(), player);
+		ModItems.GINGERBREAD_COOKIE.finishUsingItem(new ItemStack(ModItems.GINGERBREAD_COOKIE), helper.getLevel(), player);
+		helper.assertTrue(earned(player, "holiday_sampler"), "All three treats should complete the sampler");
+
+		for (Block block : List.of(ModBlocks.GINGERBREAD_BLOCK, ModBlocks.GINGERBREAD_STAIRS, ModBlocks.GINGERBREAD_SLAB,
+				ModBlocks.RED_ORNAMENT, ModBlocks.GREEN_ORNAMENT, ModBlocks.BLUE_ORNAMENT, ModBlocks.GOLD_ORNAMENT)) {
+			helper.setBlock(ORIGIN, Blocks.AIR);
+			placeBlock(helper, player, block, ORIGIN.below(), Direction.UP);
+		}
+		helper.assertTrue(earned(player, "home_sweet_home"), "Placing all gingerbread shapes should count");
+		helper.assertFalse(earned(player, "deck_the_halls"), "Ornaments alone should not complete Deck the Halls");
+		helper.setBlock(ORIGIN, Blocks.AIR);
+		placeBlock(helper, player, ModBlocks.FAIRY_LIGHTS, ORIGIN.west(), Direction.EAST);
+		helper.assertTrue(earned(player, "deck_the_halls"), "Fairy lights should complete Deck the Halls");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void presentAndElfAdvancements(GameTestHelper helper) {
+		ServerPlayer player = mockPlayer(helper);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+
+		BlockPos pos = helper.absolutePos(ORIGIN);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false);
+		helper.setBlock(ORIGIN, Blocks.CHEST);
+		player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+		helper.assertFalse(earned(player, "no_peeking"), "An ordinary chest should not count as a present");
+		player.closeContainer();
+		for (Block present : List.of(ModBlocks.RED_PRESENT, ModBlocks.GREEN_PRESENT, ModBlocks.BLUE_PRESENT)) {
+			helper.setBlock(ORIGIN, present);
+			player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+			helper.assertTrue(earned(player, "no_peeking"), "Every present color should count");
+			player.closeContainer();
+			var advancement = player.level().getServer().getAdvancements().get(ChristmasMod.id("no_peeking"));
+			player.getAdvancements().revoke(advancement, "open_present");
+		}
+
+		var elf = helper.spawn(ModEntities.ELF, ORIGIN.east());
+		var trade = new ServerboundInteractPacket(elf.getId(), InteractionHand.MAIN_HAND, Vec3.ZERO, false);
+		player.connection.handleInteract(trade);
+		helper.assertFalse(earned(player, "workshop_currency"), "An empty-handed click should not count as a trade");
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD));
+		player.connection.handleInteract(trade);
+		helper.assertTrue(earned(player, "workshop_currency"), "A successful elf trade should count");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void reindeerSleighAndKrampusAdvancements(GameTestHelper helper) {
+		ServerPlayer player = mockPlayer(helper);
+		ReindeerEntity first = helper.spawn(ModEntities.REINDEER, ORIGIN);
+		ReindeerEntity second = helper.spawn(ModEntities.REINDEER, ORIGIN.east());
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_CARROT, 4));
+		for (ReindeerEntity reindeer : List.of(first, second)) {
+			player.interactOn(reindeer, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			player.interactOn(reindeer, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		}
+		helper.assertTrue(earned(player, "reindeer_games"), "Taming a reindeer should count");
+		first.spawnChildFromBreeding(helper.getLevel(), second);
+		helper.assertTrue(earned(player, "a_new_recruit"), "Breeding reindeer should count");
+
+		player.startRiding(first);
+		helper.assertTrue(earned(player, "hoofing_it"), "Riding a reindeer should count");
+		helper.assertFalse(earned(player, "sleigh_bells_ring"), "Riding a reindeer should not count as riding a sleigh");
+		player.stopRiding();
+		player.startRiding(helper.spawn(ModEntities.SLEIGH, ORIGIN.south()));
+		helper.assertTrue(earned(player, "sleigh_bells_ring"), "Riding a sleigh should count");
+		player.stopRiding();
+
+		var krampus = helper.spawn(ModEntities.KRAMPUS, ORIGIN.south(2));
+		krampus.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000.0f);
+		helper.assertTrue(earned(player, "coal_for_krampus"), "Defeating Krampus should count");
+		var frostSword = helper.getLevel().recipeAccess().byKey(
+				ResourceKey.create(Registries.RECIPE, ChristmasMod.id("frost_sword"))).orElseThrow();
+		player.triggerRecipeCrafted(frostSword, List.of(new ItemStack(ModItems.KRAMPUS_CHAIN, 2), new ItemStack(Items.STICK)));
+		helper.assertTrue(earned(player, "forged_in_frost"), "Crafting the Frost Sword recipe should count");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	private static ServerPlayer mockPlayer(GameTestHelper helper) {
+		// The in-level mock has the connection needed to open menus and handle interactions.
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 standing = helper.absoluteVec(Vec3.atBottomCenterOf(ORIGIN.south()));
+		player.snapTo(standing.x, standing.y, standing.z, 0, 0);
+		return player;
+	}
+
+	private static void placeBlock(GameTestHelper helper, ServerPlayer player, Block block, BlockPos support, Direction face) {
+		helper.setBlock(support, Blocks.STONE);
+		BlockPos pos = helper.absolutePos(support);
+		ItemStack stack = new ItemStack(block);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		var hit = new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
+		player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, hit);
+		helper.assertBlockPresent(block, support.relative(face));
+	}
+
+	private static boolean earned(ServerPlayer player, String name) {
+		var advancement = player.level().getServer().getAdvancements().get(ChristmasMod.id(name));
+		if (advancement == null) {
+			throw new IllegalArgumentException("Missing advancement christmas:" + name);
+		}
+		return player.getAdvancements().getOrStartProgress(advancement).isDone();
 	}
 }

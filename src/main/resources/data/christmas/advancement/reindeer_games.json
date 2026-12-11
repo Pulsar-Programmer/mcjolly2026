@@ -1,0 +1,29 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_carrot"
+    },
+    "title": {
+      "translate": "advancements.christmas.reindeer_games.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.reindeer_games.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tame_reindeer": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "christmas:reindeer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "christmas:reindeer_games",
+  "display": {
+    "icon": {
+      "id": "christmas:antler"
+    },
+    "title": {
+      "translate": "advancements.christmas.a_new_recruit.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.a_new_recruit.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "breed_reindeer": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "christmas:reindeer"
+          }
+        }
+      }
+    }
+  }
+}

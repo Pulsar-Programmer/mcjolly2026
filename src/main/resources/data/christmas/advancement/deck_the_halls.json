@@ -1,0 +1,63 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "icon": {
+      "id": "christmas:gold_ornament"
+    },
+    "title": {
+      "translate": "advancements.christmas.deck_the_halls.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.deck_the_halls.description"
+    },
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "red_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:red_ornament"
+        }
+      }
+    },
+    "green_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:green_ornament"
+        }
+      }
+    },
+    "blue_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:blue_ornament"
+        }
+      }
+    },
+    "gold_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:gold_ornament"
+        }
+      }
+    },
+    "fairy_lights": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:fairy_lights"
+        }
+      }
+    }
+  }
+}

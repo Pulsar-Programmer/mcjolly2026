@@ -1,0 +1,31 @@
+{
+  "parent": "christmas:hoofing_it",
+  "display": {
+    "icon": {
+      "id": "christmas:sleigh"
+    },
+    "title": {
+      "translate": "advancements.christmas.sleigh_bells_ring.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.sleigh_bells_ring.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ride_sleigh": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "christmas:sleigh"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "christmas:coal_for_krampus",
+  "display": {
+    "icon": {
+      "id": "christmas:frost_sword"
+    },
+    "title": {
+      "translate": "advancements.christmas.forged_in_frost.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.forged_in_frost.description"
+    },
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "craft_frost_sword": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "christmas:frost_sword"
+      }
+    }
+  }
+}

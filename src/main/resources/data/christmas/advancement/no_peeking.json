@@ -1,0 +1,30 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "icon": {
+      "id": "christmas:red_present"
+    },
+    "title": {
+      "translate": "advancements.christmas.no_peeking.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.no_peeking.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "open_present": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": [
+            "christmas:red_present",
+            "christmas:green_present",
+            "christmas:blue_present"
+          ]
+        }
+      }
+    }
+  }
+}

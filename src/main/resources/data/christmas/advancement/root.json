@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "id": "christmas:candy_cane"
+    },
+    "title": {
+      "translate": "advancements.christmas.root.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.root.description"
+    },
+    "announce_to_chat": false,
+    "background": "christmas:block/gingerbread_block",
+    "show_toast": false
+  },
+  "criteria": {
+    "festive_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "christmas:candy_cane",
+              "christmas:hot_cocoa",
+              "christmas:gingerbread_cookie",
+              "christmas:gingerbread_block",
+              "christmas:gingerbread_stairs",
+              "christmas:gingerbread_slab",
+              "christmas:red_ornament",
+              "christmas:green_ornament",
+              "christmas:blue_ornament",
+              "christmas:gold_ornament",
+              "christmas:fairy_lights",
+              "christmas:red_present",
+              "christmas:green_present",
+              "christmas:blue_present",
+              "christmas:antler",
+              "christmas:sleigh",
+              "christmas:krampus_chain",
+              "christmas:frost_sword"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

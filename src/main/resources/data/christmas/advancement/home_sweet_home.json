@@ -1,0 +1,44 @@
+{
+  "parent": "christmas:holiday_sampler",
+  "display": {
+    "icon": {
+      "id": "christmas:gingerbread_block"
+    },
+    "title": {
+      "translate": "advancements.christmas.home_sweet_home.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.home_sweet_home.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "gingerbread_block": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:gingerbread_block"
+        }
+      }
+    },
+    "gingerbread_stairs": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:gingerbread_stairs"
+        }
+      }
+    },
+    "gingerbread_slab": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "christmas:gingerbread_slab"
+        }
+      }
+    }
+  }
+}

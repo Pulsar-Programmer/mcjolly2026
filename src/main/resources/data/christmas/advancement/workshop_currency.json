@@ -1,0 +1,32 @@
+{
+  "parent": "christmas:no_peeking",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.christmas.workshop_currency.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.workshop_currency.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "elf_trade": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "minecraft:emerald"
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "christmas:elf"
+          }
+        }
+      }
+    }
+  }
+}

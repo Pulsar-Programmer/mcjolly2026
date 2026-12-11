@@ -1,0 +1,41 @@
+{
+  "parent": "christmas:root",
+  "display": {
+    "icon": {
+      "id": "christmas:hot_cocoa"
+    },
+    "title": {
+      "translate": "advancements.christmas.holiday_sampler.title"
+    },
+    "description": {
+      "translate": "advancements.christmas.holiday_sampler.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "candy_cane": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "christmas:candy_cane"
+        }
+      }
+    },
+    "hot_cocoa": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "christmas:hot_cocoa"
+        }
+      }
+    },
+    "gingerbread_cookie": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "christmas:gingerbread_cookie"
+        }
+      }
+    }
+  }
+}
