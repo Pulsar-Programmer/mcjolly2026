@@ -7,7 +7,6 @@ Run from anywhere:  python3 tools/gen_assets.py
 import json
 import math
 import os
-import random
 
 from PIL import Image
 
@@ -299,25 +298,38 @@ def ornament_item(color, seed):
 
 # ============================================================================ block textures
 
+def save_block(name, canvas):
+    image = canvas.img.resize((16, 16), Image.Resampling.BOX)
+    # Preserve one-pixel details on the cutout light strands after downsampling.
+    image.putalpha(image.getchannel('A').point([0] * 64 + [255] * 192))
+    image.save(tex_path('block', name))
+
+
 def gingerbread_block():
-    c = Canvas(16, 16, 20)
-    dough, dark, icing = hexrgb('a8652f'), hexrgb('86491f'), hexrgb('fbf6f0')
-    for y in range(16):
-        for x in range(16):
-            col = dough
-            if c.rng.random() < 0.12:
-                col = dark  # baked speckles
-            c.set(x, y, jitter(col, c.rng, 0.06))
-    # Icing piped along the edges as a zigzag, with a dot in the middle of each side.
-    for i in range(16):
-        zig = 1 if i % 4 in (1, 2) else 0
-        c.set(i, 1 + zig, icing)
-        c.set(i, 14 - zig, icing)
-        c.set(1 + zig, i, icing)
-        c.set(14 - zig, i, icing)
-    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
-        c.set(x, y, hexrgb('d62828'))  # a gumdrop in the centre
-    c.set(7, 7, hexrgb('ff6b6b'))
+    c = Canvas(32, 32, 20)
+    crust, dough, crumb = map(hexrgb, ('7f351f', 'b96d37', 'e5a45f'))
+    for y in range(32):
+        for x in range(32):
+            edge = min(x, y, 31 - x, 31 - y)
+            color = crust if edge < 2 else dough
+            glaze = 1.12 if x < 5 or y < 5 else 0.96 if x > 25 or y > 25 else 1
+            c.set(x, y, jitter(shade(color, glaze), c.rng, 0.075))
+    for _ in range(75):
+        x, y = c.rng.randrange(2, 30), c.rng.randrange(2, 30)
+        c.set(x, y, shade(crust, 0.90))
+        c.set(x, y + 1, shade(crumb, 0.91))
+
+    # Each half carries its own piping so slab edges and stair risers keep the pattern.
+    curls = [(x, 1 + (0, 0, 1, 1)[(x - 2) % 4]) for x in range(2, 14)]
+    drops = [(x, 5) for x in (2, 5, 10, 13)]
+    flake = [(7 + dx, 5 + dy) for dx, dy in ((0, -1), (-1, 0), (0, 0), (1, 0), (0, 1))]
+    piping = curls + drops + flake
+    for points in (piping, [(15 - x, 15 - y) for x, y in piping]):
+        for x, y in points:
+            c.rect(x * 2, y * 2 + 1, 2, 2, hexrgb('944528'))
+        for x, y in points:
+            icing = 'fff1cf' if (x, y - 1) not in points else 'dcb688'
+            c.rect(x * 2, y * 2, 2, 2, hexrgb(icing))
     return c
 
 
@@ -327,79 +339,181 @@ PRESENTS = {
     'blue': (hexrgb('1e5fb3'), hexrgb('f4f4f4')),
 }
 
+# Shadow, midtone, highlight and thread colors for each ribbon.
+RIBBONS = {
+    'red': ('955022', 'd78d32', 'ffe193', 'fff0ba'),
+    'green': ('771c39', 'bc3653', 'fa8992', 'ffd1ba'),
+    'blue': ('426385', '89a9c4', 'dfedf3', 'ffffee'),
+}
 
-def present_side(paper, ribbon, seed):
-    c = Canvas(16, 16, seed)
-    for y in range(16):
-        for x in range(16):
-            col = paper
-            if (x + y) % 6 == 0 and (x // 3 + y // 3) % 2 == 0:
-                col = shade(paper, 1.25)  # little pattern on the wrapping paper
-            if x in (7, 8):
-                col = ribbon if x == 7 else shade(ribbon, 0.85)
-            c.set(x, y, jitter(col, c.rng, 0.04))
+WRAPPING = {
+    'red': ('942b3d', 'dc795b'),
+    'green': ('276749', '91b980'),
+    'blue': ('294b83', '769eb9'),
+}
+
+# A repeat of eight pixels keeps the wrapping aligned across the top and sides.
+WRAP_PATTERNS = {
+    'red': (
+        '...*....',
+        '...+....',
+        '...+....',
+        '*++*++*.',
+        '...+....',
+        '...+....',
+        '...*....',
+        '.......+',
+    ),
+    'green': (
+        '++......',
+        '+.+.....',
+        '.+.+....',
+        '..+.***.',
+        '...*++*.',
+        '..***...',
+        '........',
+        '......+.',
+    ),
+    'blue': (
+        '*..+..*.',
+        '.+.+.+..',
+        '..+++...',
+        '+++++++.',
+        '..+++...',
+        '.+.+.+..',
+        '*..+..*.',
+        '.......+',
+    ),
+}
+
+
+def wrap_paper(color, seed):
+    c = Canvas(32, 32, seed)
+    paper, print_ink = map(hexrgb, WRAPPING[color])
+    motif = WRAP_PATTERNS[color]
+    for y in range(32):
+        for x in range(32):
+            mark = motif[y % 8][x % 8]
+            tone = print_ink if mark == '*' else shade(print_ink, 0.78) if mark == '+' else paper
+            edge = 1.22 if min(x, y) == 0 else 0.76 if max(x, y) >= 30 else 1
+            c.set(x, y, jitter(shade(tone, edge), c.rng, 0.045))
     return c
 
 
-def present_top(paper, ribbon, seed):
-    c = present_side(paper, ribbon, seed)
-    for x in range(16):
-        c.set(x, 7, jitter(ribbon, c.rng, 0.04))
-        c.set(x, 8, jitter(shade(ribbon, 0.85), c.rng, 0.04))
+def present_texture(color, side, seed):
+    c = wrap_paper(color, seed)
+    shadow, mid, light, thread = map(hexrgb, RIBBONS[color])
+    if side == 'bottom':
+        for y in range(32):
+            for x in range(32):
+                fold = min(x, 31 - x) - min(y, 31 - y)
+                factor = 0.63 if fold in (-1, 0) else 0.97 if fold == 1 else 0.82 if fold > 1 else 0.90
+                c.set(x, y, shade(c.get(x, y), factor))
+        c.rect(14, 13, 4, 6, shadow)
+        c.rect(14, 13, 3, 5, mid)
+        c.rect(15, 14, 1, 2, light)
+        return c
+
+    trim = (shadow, thread, light, mid, mid, shadow)
+    for y in range(32):
+        glint = 1.0 + 0.13 * math.cos((y - 5) * math.tau / 32)
+        for x, tone in enumerate(trim, 13):
+            c.set(x, y, shade(tone, glint))
+    if side == 'top':
+        for x in range(32):
+            glint = 1.0 + 0.13 * math.cos((x - 5) * math.tau / 32)
+            for y, tone in enumerate(trim, 13):
+                c.set(x, y, shade(tone, glint))
+    else:
+        for y in (2, 29):
+            for x in (*range(13), *range(19, 32)):
+                c.set(x, y, shade(c.get(x, y), 1.20))
     return c
 
 
-def present_bottom(paper, seed):
-    c = Canvas(16, 16, seed)
-    c.rect(0, 0, 16, 16, shade(paper, 0.8), noise=0.05)
-    return c
-
-
-def ribbon_tex(ribbon, seed):
-    c = Canvas(16, 16, seed)
-    for y in range(16):
-        for x in range(16):
-            c.set(x, y, jitter(shade(ribbon, 1.1 if (x + y) % 4 == 0 else 1.0), c.rng, 0.04))
+def ribbon_tex(color, seed):
+    c = Canvas(32, 32, seed)
+    shadow, mid, light, thread = map(hexrgb, RIBBONS[color])
+    for y in range(32):
+        for x in range(32):
+            fold = min(abs(x - 10), abs(x - 21))
+            tone = shadow if y % 16 in (4, 5, 6) or fold == 0 else mid
+            if y % 16 in (2, 15):
+                tone = light
+            if y % 16 == 1 or (y % 16 == 3 and x % 3 == 0):
+                tone = thread
+            c.set(x, y, jitter(tone, c.rng, 0.035))
     return c
 
 
 def fairy_lights_block():
-    c = Canvas(16, 16, 30)
-    wire = hexrgb('2e5e2a')
-    bulbs = [hexrgb('ff5252'), hexrgb('ffe066'), hexrgb('64b5ff'), hexrgb('7dff8a'), hexrgb('ff8ae2')]
-    # Two strands that droop across the block, each with bulbs hanging off it.
-    for strand, base in enumerate((3, 10)):
-        pts = []
-        for x in range(16):
-            y = base + int(round(2.2 * math.sin(math.pi * x / 15)))
-            c.set(x, y, wire)
-            pts.append((x, y))
-        for k, x in enumerate(range(1 + strand, 16, 4)):
-            y = pts[x][1] + 1
-            col = bulbs[(k + strand * 2) % len(bulbs)]
-            c.set(x, y, col)
-            c.set(x, y + 1, shade(col, 0.85))
-            c.set(x, y, shade(col, 1.2))
+    c = Canvas(32, 32, 30)
+    wire, wire_light, socket = map(hexrgb, ('183c36', '568064', '29493b'))
+    bulbs = [
+        ('80223c', 'eb4c5b', 'ffafa1'),
+        ('91602f', 'ffb649', 'ffeda2'),
+        ('2d487d', '569ff1', 'b4edff'),
+        ('22645b', '47c99a', 'c0ffba'),
+        ('753e80', 'd86db3', 'ffc8ea'),
+    ]
+    for strand, base in enumerate((5, 17)):
+        cord = [base + round(4 * math.sin(math.pi * x / 31)) for x in range(32)]
+        for x, y in enumerate(cord):
+            c.set(x, y + 1, wire)
+            c.set(x, y, wire_light if x % 4 in (0, 1) else wire)
+        for n, x in enumerate(range(3 + strand * 2, 30, 8)):
+            y = cord[x] + 2
+            dark, glow, glass = map(hexrgb, bulbs[(n + strand * 3) % len(bulbs)])
+            c.rect(x - 1, y, 3, 1, socket)
+            c.rect(x - 1, y + 1, 3, 1, dark)
+            c.rect(x - 2, y + 2, 5, 2, dark)
+            c.rect(x - 1, y + 1, 3, 4, glow)
+            c.set(x + 1, y + 4, dark)
+            c.set(x - 1, y + 4, dark)
+            c.set(x, y + 5, dark)
+            c.set(x - 1, y + 2, glass)
+            c.set(x, y + 2, hexrgb('fff7dc'))
+            c.set(x - 1, y + 3, glass)
     return c
 
 
-def ornament_block(color, seed):
-    """A radial gradient used on every face of the bauble's cube, so it looks shaded from any side."""
-    c = Canvas(16, 16, seed)
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 6.0, y - 6.0) / 10.0
-            c.set(x, y, shade(color, 1.4 - 0.7 * min(d, 1.0)))
-    c.set(5, 5, hexrgb('ffffff'))
-    c.set(6, 5, shade(hexrgb('ffffff'), 0.9))
+ORNAMENT_GLASS = {
+    'red': ('581b33', '8f2541', 'bc354f', 'e36765', 'ffac90'),
+    'green': ('143b3b', '1c6452', '2c8c69', '5db78b', 'a6e4b0'),
+    'blue': ('203459', '2b5192', '3b73be', '61a1d8', 'a0daed'),
+    'gold': ('6b3b25', 'a7612d', 'd08b34', 'edb950', 'ffe28c'),
+}
+
+
+def ornament_block(color):
+    c = Canvas(32, 32)
+    glass = tuple(map(hexrgb, ORNAMENT_GLASS[color]))
+    for y in range(32):
+        for x in range(32):
+            # The horizontal faces sample rows 10–21. The sides sample rows 20–31.
+            cy = 23 if y >= 20 else 13
+            distance = math.hypot((x - 14) * 0.9, y - cy)
+            index = max(0, 4 - int(distance / 2))
+            rim = y >= 29 and 12 <= x <= 19
+            c.set(x, y, glass[max(index, 1) if rim else index])
+    for x, y in ((12, 12), (12, 22)):
+        c.rect(x, y, 2, 2, hexrgb('fff6de'))
+    # Align the painted star to the final texel grid so it reads on the small side faces.
+    for x, y in ((16, 24), (16, 28), (14, 26), (18, 26)):
+        c.rect(x, y, 2, 2, hexrgb('dca760'))
+    c.rect(16, 26, 2, 2, hexrgb('fff1c4'))
     return c
 
 
 def ornament_cap():
-    c = Canvas(16, 16, 40)
-    for y in range(16):
-        for x in range(16):
-            c.set(x, y, jitter(shade(hexrgb('d4af37'), 1.15 if (x + y) % 3 == 0 else 0.95), c.rng, 0.05))
+    c = Canvas(32, 32, 40)
+    bronze, gold, highlight = map(hexrgb, ('8d552e', 'c88a40', 'ffe6a2'))
+    for y in range(32):
+        for x in range(32):
+            tone = (bronze, gold, highlight, gold)[x % 4]
+            if y == 17 or (y == 18 and x % 2 == 0):
+                tone = highlight
+            c.set(x, y, jitter(tone, c.rng, 0.04))
     return c
 
 
@@ -477,6 +591,11 @@ def present_model(color):
         box((9, 16, 7), (12.5, 18.5, 9), '#ribbon'),
         box((7, 16, 6.5), (9, 17.5, 9.5), '#ribbon'),
     ]
+    # The bow sits above the block, so position-based UVs collapse its vertical faces.
+    for loop in bow:
+        height = loop['to'][1] - loop['from'][1]
+        for side in ('north', 'south', 'east', 'west'):
+            loop['faces'][side]['uv'][3] = height
     block_model(name, {
         'parent': 'minecraft:block/block',
         'textures': {
@@ -777,17 +896,16 @@ def main():
     ornament_colors = {'red': hexrgb('d32f2f'), 'green': hexrgb('2e9d3a'), 'blue': hexrgb('1e6fd9'), 'gold': hexrgb('e8b923')}
     for i, (name, col) in enumerate(ornament_colors.items()):
         ornament_item(col, 70 + i).save(tex_path('item', f'{name}_ornament'))
-        ornament_block(col, 80 + i).save(tex_path('block', f'{name}_ornament'))
-    ornament_cap().save(tex_path('block', 'ornament_cap'))
+        save_block(f'{name}_ornament', ornament_block(name))
+    save_block('ornament_cap', ornament_cap())
 
     # block textures
-    gingerbread_block().save(tex_path('block', 'gingerbread_block'))
-    for i, (color, (paper, ribbon)) in enumerate(PRESENTS.items()):
-        present_side(paper, ribbon, 90 + i).save(tex_path('block', f'present_{color}_side'))
-        present_top(paper, ribbon, 90 + i).save(tex_path('block', f'present_{color}_top'))
-        present_bottom(paper, 95 + i).save(tex_path('block', f'present_{color}_bottom'))
-        ribbon_tex(ribbon, 98 + i).save(tex_path('block', f'present_{color}_ribbon'))
-    fairy_lights_block().save(tex_path('block', 'fairy_lights'))
+    save_block('gingerbread_block', gingerbread_block())
+    for i, color in enumerate(PRESENTS):
+        for side in ('side', 'top', 'bottom'):
+            save_block(f'present_{color}_{side}', present_texture(color, side, 90 + i))
+        save_block(f'present_{color}_ribbon', ribbon_tex(color, 98 + i))
+    save_block('fairy_lights', fairy_lights_block())
     icon()
 
     # models, blockstates, item definitions
