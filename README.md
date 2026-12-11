@@ -37,7 +37,9 @@ Since 26.1 the game ships unobfuscated, so the code uses Mojang's own names and 
 ./gradlew build
 ```
 
-The jar lands in `build/libs/christmas-mod-1.0.0+26.4.jar`. `build` also starts a headless game-test server and runs the tests in `src/gametest` (mobs spawn, presents keep and drop items, hot cocoa thaws, candy cane gives Speed, every recipe loads, reindeer take saddles). The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
+The jar lands in `build/libs/christmas-mod-1.0.0+26.4.jar`. `build` also runs the headless server tests in `src/gametest`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
+
+Run `./gradlew runClientGameTest` on a machine with a display to play through Advent features in the Minecraft client. The test uses its own world and writes screenshots to `build/run/clientGameTest/screenshots`.
 
 To play in a dev client: `./gradlew runClient`.
 

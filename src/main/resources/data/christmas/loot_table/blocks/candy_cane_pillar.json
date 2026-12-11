@@ -9,15 +9,18 @@
           "name": "christmas:candy_cane_pillar"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "christmas:advent_day",
-          "min_day": 2
-        }
-      ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "christmas:advent_day",
+            "min_day": 2
+          }
+        ]
+      }
     }
   ]
 }

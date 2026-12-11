@@ -9,12 +9,10 @@
           "name": "christmas:golden_bell"
         }
       ],
-      "conditions": [
-        {
-          "condition": "christmas:advent_day",
-          "min_day": 13
-        }
-      ]
+      "condition": {
+        "type": "christmas:advent_day",
+        "min_day": 13
+      }
     }
   ]
 }

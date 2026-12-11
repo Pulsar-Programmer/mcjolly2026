@@ -10,11 +10,9 @@
           "name": "christmas:fairy_lights"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "christmas:blocks/fairy_lights"

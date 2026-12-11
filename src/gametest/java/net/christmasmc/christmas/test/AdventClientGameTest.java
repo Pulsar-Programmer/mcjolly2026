@@ -1,0 +1,319 @@
+package net.christmasmc.christmas.test;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventEntities;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventStorage;
+import net.christmasmc.christmas.advent.AdventWorld;
+import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.client.ToymakerScreen;
+import net.christmasmc.christmas.entity.SleighEntity;
+import net.christmasmc.christmas.registry.ModEntities;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+
+public class AdventClientGameTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		TestWorldSave save;
+		try (var world = context.worldBuilder().setUseConsistentSettings(true).create()) {
+			save = world.getWorldSave();
+			var server = world.getServer();
+			var connection = world.getConnection();
+			server.runCommand("fill -8 180 -8 8 180 24 minecraft:snow_block");
+			server.runCommand("tp @a 0.5 181 0.5 0 0");
+			server.runCommand("christmas day 3");
+			server.runCommand("setblock 0 182 3 christmas:toymakers_workbench");
+			connection.waitForChunksRender();
+			context.waitFor(client -> benchLocked(client.player));
+
+			var input = context.getInput();
+			input.lookAt(new BlockPos(0, 182, 3));
+			input.pressKey(options -> options.keyUse);
+			context.waitTicks(5);
+			check(context.computeOnClient(client -> client.gui.screen() == null), "Day 3 must refuse to open the workbench");
+			server.runCommand("christmas day 4");
+			context.waitFor(client -> !benchLocked(client.player));
+			server.runCommand("item replace entity @a hotbar.1 with christmas:permafrost_ore");
+			server.runCommand("item replace entity @a hotbar.2 with christmas:peppermint_shard");
+			context.waitFor(client -> client.player.getInventory().countItem(AdventContent.PEPPERMINT_SHARD) == 1
+					&& client.player.getInventory().countItem(AdventContent.PERMAFROST_ORE.asItem()) == 1);
+			input.pressKey(options -> options.keyUse);
+			context.waitForScreen(ToymakerScreen.class);
+			testWorkbenchCraft(context, world);
+			context.runOnClient(client -> client.gui.toastManager().clear());
+			context.waitTick();
+			context.takeScreenshot("toymaker");
+
+			server.runCommand("christmas day 3");
+			context.waitFor(client -> client.gui.screen() == null && benchLocked(client.player));
+			server.runCommand("setblock 0 182 3 minecraft:air");
+			server.runCommand("christmas day 12");
+			server.runCommand("gamemode survival @a");
+			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
+			server.runCommand("summon christmas:sleigh 0.5 181 3.5");
+			connection.waitForClientboundEntityUpdates(ModEntities.SLEIGH, ModEntities.REINDEER);
+
+			server.runCommand("item replace entity @a hotbar.0 with minecraft:golden_carrot");
+			context.waitFor(client -> client.player.getMainHandItem().is(Items.GOLDEN_CARROT));
+			useOnEntity(context, ModEntities.REINDEER);
+			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
+			server.runCommand("item replace entity @a hotbar.0 with christmas:reindeer_harness");
+			context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.REINDEER_HARNESS));
+			useOnEntity(context, ModEntities.REINDEER);
+			context.waitFor(client -> client.player.getMainHandItem().has(AdventStorage.HARNESS_TARGET));
+			useOnEntity(context, ModEntities.SLEIGH);
+			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
+			server.runCommand("item replace entity @a hotbar.0 with christmas:stardust");
+			context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.STARDUST));
+			useOnEntity(context, ModEntities.SLEIGH);
+			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
+			testGiftSack(context, world);
+			useOnEntity(context, ModEntities.SLEIGH);
+			context.waitFor(client -> client.player.getVehicle() instanceof SleighEntity);
+			input.lookAt(0, 0);
+			double startY = context.computeOnClient(client -> client.player.getVehicle().getY());
+			input.holdKeyFor(options -> options.keyJump, 20);
+			context.waitFor(client -> client.player.getVehicle().getY() > startY + 2);
+			server.waitFor(s -> connection.getServerPlayer().getVehicle() instanceof SleighEntity sleigh && sleigh.getY() > startY + 2);
+			double beforeDescent = context.computeOnClient(client -> client.player.getVehicle().getY());
+			input.holdKeyFor(options -> options.keyDown, 15);
+			context.waitFor(client -> client.player.getVehicle().getY() < beforeDescent - 1);
+			input.holdKeyFor(options -> options.keyShift, 2);
+			context.waitFor(client -> !client.player.isPassenger());
+
+			testCannon(context, world);
+			testSantaArrival(context, world);
+			testSnowyChunk(context, world);
+		}
+		try (var reopened = save.open()) {
+			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == 11),
+					"Reopening the world must retain the Advent override");
+			reopened.getServer().runCommand("christmas day auto");
+			int expected = AdventSchedule.dayForDate(java.time.LocalDate.now(java.time.ZoneId.of(
+					System.getProperty("christmas.timezone", "America/New_York"))), Integer.getInteger("christmas.year", 2026));
+			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == expected),
+					"Auto must restore the configured calendar");
+		}
+	}
+
+	private static void testWorkbenchCraft(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("christmas day 8");
+		clickSlot(context, 38, ContainerInput.PICKUP);
+		clickSlot(context, 1, ContainerInput.PICKUP);
+		context.waitFor(client -> client.player.containerMenu.getSlot(1).getItem().is(AdventContent.PERMAFROST_ORE.asItem()));
+		check(context.computeOnClient(client -> client.player.containerMenu.getSlot(0).getItem().isEmpty()),
+				"An ore in the workbench must wait for the catalyst");
+		clickSlot(context, 39, ContainerInput.QUICK_MOVE);
+		context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().is(AdventContent.CRYO_INGOT));
+		clickSlot(context, 0, ContainerInput.QUICK_MOVE);
+		server.waitFor(s -> {
+			var player = world.getConnection().getServerPlayer();
+			return player.containerMenu instanceof ToymakerMenu bench && !bench.hasCatalyst()
+					&& player.getInventory().countItem(AdventContent.CRYO_INGOT) == 1;
+		});
+	}
+
+	private static void clickSlot(ClientGameTestContext context, int slot, ContainerInput action) {
+		context.runOnClient(client -> client.gameMode.handleContainerInput(
+				client.player.containerMenu.containerId, slot, 0, action, client.player));
+	}
+
+	private static void testGiftSack(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		var connection = world.getConnection();
+		server.runCommand("item replace entity @a hotbar.0 with christmas:gift_sack");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.GIFT_SACK));
+		useOnEntity(context, ModEntities.SLEIGH);
+		context.waitFor(client -> client.player.getMainHandItem().isEmpty());
+
+		server.runCommand("item replace entity @a hotbar.1 with minecraft:diamond 2");
+		context.waitFor(client -> client.player.getInventory().countItem(Items.DIAMOND) == 2);
+		var input = context.getInput();
+		input.holdKey(options -> options.keyShift);
+		server.waitFor(s -> connection.getServerPlayer().isShiftKeyDown());
+		useOnEntity(context, ModEntities.SLEIGH);
+		input.releaseKey(options -> options.keyShift);
+		context.waitFor(client -> client.player.containerMenu instanceof ChestMenu menu && menu.getRowCount() == 3);
+		clickSlot(context, 55, ContainerInput.QUICK_MOVE);
+		server.waitFor(s -> connection.getServerPlayer().containerMenu.getSlot(0).getItem().is(Items.DIAMOND));
+		input.pressKey(InputConstants.KEY_ESCAPE);
+		context.waitFor(client -> client.gui.screen() == null);
+	}
+
+	private static void testCannon(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		var connection = world.getConnection();
+		server.runCommand("tp @a -5.5 181 0.5 0 12");
+		server.runCommand("summon minecraft:pig -5.5 181 5.5 {NoAI:1b}");
+		server.runCommand("item replace entity @a hotbar.0 with christmas:snowball_cannon");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.SNOWBALL_CANNON));
+		context.getInput().lookAt(0, 12);
+		context.getInput().pressKey(options -> options.keyUse);
+		connection.waitForServerboundPackets();
+		check(server.computeOnServer(s -> {
+			var player = connection.getServerPlayer();
+			return !player.getCooldowns().isOnCooldown(player.getMainHandItem());
+		}), "An empty cannon must refuse to shoot in survival");
+		server.runCommand("item replace entity @a hotbar.1 with minecraft:blue_ice 2");
+		context.waitFor(client -> client.player.getInventory().countItem(Items.BLUE_ICE) == 2);
+		context.getInput().pressKey(options -> options.keyUse);
+		server.waitFor(s -> connection.getServerPlayer().getInventory().countItem(Items.BLUE_ICE) == 1);
+		server.waitFor(s -> {
+			var player = connection.getServerPlayer();
+			return player.level().getEntities(EntityTypes.PIG, player.getBoundingBox().inflate(8),
+					pig -> pig.hasEffect(MobEffects.SLOWNESS) && pig.getHealth() < pig.getMaxHealth()).size() == 1;
+		});
+	}
+
+	private static void testSantaArrival(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		var connection = world.getConnection();
+		server.runCommand("difficulty peaceful");
+		server.runCommand("time set midnight");
+		server.runCommand("tp @a 0.5 181 13.5 0 0");
+		server.runCommand("setblock 0 180 16 minecraft:stone");
+		server.runCommand("setblock 2 181 16 christmas:chimney");
+		server.runCommand("setblock -2 181 16 christmas:fireplace_brick");
+		server.runCommand("setblock 1 181 17 minecraft:spruce_leaves[persistent=true]");
+		server.runCommand("setblock 1 182 17 christmas:star_tree_topper");
+		server.runCommand("setblock 0 181 17 christmas:red_ornament");
+		server.runCommand("setblock -1 181 17 minecraft:stone");
+		server.runCommand("setblock -1 181 16 christmas:fairy_lights[facing=north]");
+		server.waitFor(s -> connection.getServerPlayer().hasEffect(AdventContent.COZY));
+		server.runCommand("item replace entity @a hotbar.0 with christmas:milk_and_cookies");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.MILK_AND_COOKIES.asItem()));
+		BlockPos plate = new BlockPos(0, 181, 16);
+		context.getInput().lookAt(0, 28);
+		context.waitFor(client -> client.hitResult instanceof BlockHitResult hit
+				&& hit.getBlockPos().equals(plate.below()) && hit.getDirection() == Direction.UP);
+		context.getInput().pressKey(options -> options.keyUse);
+		server.waitFor(s -> s.overworld().getBlockState(plate).is(AdventContent.MILK_AND_COOKIES));
+		check(server.computeOnServer(s -> s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty()),
+				"Preparing the plate on day 12 must not bring Santa early");
+
+		server.runCommand("christmas day 13");
+		server.waitFor(s -> s.overworld().getBlockState(plate).isAir()
+				&& !s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty());
+		server.runCommand("time set noon");
+		server.runCommand("tp @a 3.5 181 14.5 0 0");
+		server.runCommand("item replace entity @a hotbar.0 with christmas:workshop_coin 16");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.WORKSHOP_COIN));
+		useOnEntity(context, AdventEntities.SANTA);
+		server.waitFor(s -> {
+			var player = connection.getServerPlayer();
+			return AdventSchedule.earned(player, "believe") && player.getInventory().contains(
+					stack -> stack.is(AdventContent.GOLDEN_PRESENT.asItem()));
+		});
+		context.takeScreenshot("santa");
+	}
+
+	private static void testSnowyChunk(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		var connection = world.getConnection();
+		// Pick the predetermined outpost chunk in an unexplored region of the flat test world.
+		var random = RandomSource.create(server.computeOnServer(s -> s.overworld().getSeed())
+				+ 3 * 341873128712L + 3 * 132897987541L);
+		var chunk = new ChunkPos(24 + random.nextInt(8), 24 + random.nextInt(8));
+		int x = chunk.getMinBlockX();
+		int z = chunk.getMinBlockZ();
+		var center = new BlockPos(chunk.getMiddleBlockX(), 56, chunk.getMiddleBlockZ());
+		var water = center.offset(7, -1, 0);
+		server.runCommand("christmas day 0");
+		server.runCommand("tp @a " + (x + 1.5) + " 56 " + (z + 1.5));
+		server.waitFor(s -> s.overworld().isLoaded(center));
+		server.runCommand("fill " + x + " -24 " + z + " " + (x + 15) + " 55 " + (z + 15) + " minecraft:stone");
+		server.runCommand("fillbiome " + x + " -24 " + z + " " + (x + 15) + " 64 " + (z + 15) + " minecraft:ice_spikes");
+		check(!hasOre(world, chunk, AdventContent.PEPPERMINT_ORE), "Pre-event chunks must not contain Peppermint Ore");
+		server.runCommand("christmas day 1");
+		server.waitFor(s -> hasOre(s.overworld(), chunk, AdventContent.PEPPERMINT_ORE));
+		check(!hasOre(world, chunk, AdventContent.PERMAFROST_ORE), "Permafrost must remain locked on day 1");
+		server.runCommand("christmas day 8");
+		server.waitFor(s -> hasOre(s.overworld(), chunk, AdventContent.PERMAFROST_ORE));
+		check(server.computeOnServer(s -> s.overworld().getBlockState(center).isAir()), "Outpost must remain locked on day 8");
+
+		server.runCommand("time set 1000");
+		server.runCommand("christmas day 9");
+		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState()));
+		server.runCommand("tp @a " + (x + 13.5) + " 56 " + (z + 8.5));
+		server.waitFor(s -> AdventWorld.blizzard(s.overworld(), water) && s.overworld().getBlockState(water).is(Blocks.ICE));
+		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.STONE.defaultBlockState()));
+		server.runCommand("time set noon");
+		server.runCommand("christmas day 11");
+		server.waitFor(s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
+		server.waitFor(s -> AdventSchedule.earned(connection.getServerPlayer(), "secret_of_the_north"));
+
+		server.runCommand("item replace entity @a hotbar.0 with christmas:north_pole_compass");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.NORTH_POLE_COMPASS));
+		context.getInput().lookAt(0, -80);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitFor(client -> {
+			var tracker = client.player.getMainHandItem().get(DataComponents.LODESTONE_TRACKER);
+			return tracker != null && tracker.target().orElseThrow().pos().equals(center);
+		});
+	}
+
+	private static boolean hasOre(TestSingleplayerContext world, ChunkPos chunk, Block ore) {
+		return world.getServer().computeOnServer(s -> hasOre(s.overworld(), chunk, ore));
+	}
+
+	private static boolean hasOre(ServerLevel level, ChunkPos chunk, Block ore) {
+		var loaded = level.getChunkSource().getChunkNow(chunk.x(), chunk.z());
+		if (loaded == null) return false;
+		var min = new BlockPos(chunk.getMinBlockX(), -24, chunk.getMinBlockZ());
+		var max = new BlockPos(chunk.getMaxBlockX(), 55, chunk.getMaxBlockZ());
+		for (var pos : BlockPos.betweenClosed(min, max)) {
+			if (loaded.getBlockState(pos).is(ore)) return true;
+		}
+		return false;
+	}
+
+	private static void useOnEntity(ClientGameTestContext context, EntityType<?> type) {
+		// Aim at the hitbox, including low hulls with block centers above them.
+		float[] rotation = context.computeOnClient(client -> {
+			for (var candidate : client.level.entitiesForRendering()) {
+				if (candidate.getType() != type) continue;
+				var delta = candidate.getBoundingBox().getCenter().subtract(client.player.getEyePosition());
+				float yaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
+				float pitch = (float) Math.toDegrees(Math.atan2(-delta.y, delta.horizontalDistance()));
+				return new float[]{yaw, pitch};
+			}
+			throw new AssertionError("Client did not receive " + type);
+		});
+		context.getInput().lookAt(rotation[0], rotation[1]);
+		context.waitFor(client -> client.hitResult instanceof EntityHitResult hit && hit.getEntity().getType() == type);
+		context.getInput().pressKey(options -> options.keyUse);
+	}
+
+	private static boolean benchLocked(net.minecraft.world.entity.player.Player player) {
+		return new ItemStack(AdventContent.WORKBENCH).getTooltipLines(Item.TooltipContext.EMPTY, player, TooltipFlag.NORMAL)
+				.stream().anyMatch(line -> line.getString().contains("Unlocks Dec 16"));
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) throw new AssertionError(message);
+	}
+}

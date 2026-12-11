@@ -30,9 +30,8 @@ fabricApi {
 		createSourceSet = true
 		modId = "christmas-test"
 		enableGameTests = true
-		// Server game tests run as part of `check` (and so `build`). Client game tests are off,
-		// since they need a display.
-		enableClientGameTests = false
+		// Server tests run with check. Run the display-based suite with runClientGameTest.
+		enableClientGameTests = true
 	}
 }
 

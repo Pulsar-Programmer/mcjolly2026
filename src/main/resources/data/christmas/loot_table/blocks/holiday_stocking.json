@@ -9,15 +9,18 @@
           "name": "christmas:holiday_stocking"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "christmas:advent_day",
-          "min_day": 5
-        }
-      ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "christmas:advent_day",
+            "min_day": 5
+          }
+        ]
+      }
     }
   ]
 }

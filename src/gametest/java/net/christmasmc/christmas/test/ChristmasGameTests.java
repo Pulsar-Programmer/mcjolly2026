@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.block.PresentBlockEntity;
 import net.christmasmc.christmas.entity.ReindeerEntity;
 import net.christmasmc.christmas.registry.ModBlocks;
@@ -35,8 +37,9 @@ import net.christmasmc.christmas.registry.ModItems;
 
 public class ChristmasGameTests {
 	static {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(
-				server -> net.christmasmc.christmas.advent.AdventSchedule.setOverride(server, 13));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			if (server instanceof GameTestServer) AdventSchedule.setOverride(server, 13);
+		});
 	}
 
 	private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
@@ -121,6 +124,18 @@ public class ChristmasGameTests {
 		for (String name : recipes) {
 			var key = ResourceKey.create(Registries.RECIPE, ChristmasMod.id(name));
 			helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), "Missing recipe christmas:" + name);
+		}
+
+		var server = helper.getLevel().getServer();
+		var christmasRecipes = server.getResourceManager().listResources("recipe",
+				id -> id.getNamespace().equals(ChristmasMod.MOD_ID) && id.getPath().endsWith(".json"));
+		for (var id : christmasRecipes.keySet()) {
+			var path = id.getPath();
+			var recipeId = id.withPath(path.substring("recipe/".length(), path.length() - ".json".length()));
+			var key = ResourceKey.create(Registries.RECIPE, recipeId);
+			helper.assertTrue(server.getRecipeManager().byKey(key).isPresent(), "Failed to load " + recipeId);
+			helper.assertTrue(AdventSchedule.itemDay(recipeId) > 0,
+					recipeId + " must be assigned an Advent day");
 		}
 
 		helper.succeed();

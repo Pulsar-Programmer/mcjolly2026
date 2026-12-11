@@ -8,23 +8,20 @@
         {
           "type": "minecraft:item",
           "name": "christmas:gingerbread_slab",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "add": false,
+              "type": "minecraft:set_count",
               "count": 2,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "christmas:gingerbread_slab",
-                  "properties": {
-                    "type": "double"
-                  }
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "christmas:gingerbread_slab",
+                "state": {
+                  "type": "double"
                 }
-              ]
+              }
             },
             {
-              "function": "minecraft:explosion_decay"
+              "type": "minecraft:explosion_decay"
             }
           ]
         }

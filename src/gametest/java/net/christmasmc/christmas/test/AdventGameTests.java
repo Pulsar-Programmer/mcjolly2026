@@ -21,12 +21,38 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public class AdventGameTests {
 	private static final BlockPos POS = new BlockPos(2, 1, 2);
+
+	@GameTest
+	public void peppermintMiningAndSmeltingRespectOpeningDay(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		var ore = AdventContent.PEPPERMINT_ORE.defaultBlockState();
+		var pos = helper.absolutePos(POS);
+		var pickaxe = new ItemStack(Items.IRON_PICKAXE);
+		var crystal = new SingleRecipeInput(new ItemStack(AdventContent.PEPPERMINT_CRYSTAL));
+		try {
+			AdventSchedule.setOverride(server, 0);
+			helper.assertTrue(Block.getDrops(ore, level, pos, null, null, pickaxe).isEmpty(), "Peppermint loot should be locked before day 1");
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.SMELTING, crystal, level).isEmpty(), "Peppermint smelting should be locked before day 1");
+			AdventSchedule.setOverride(server, 1);
+			var loot = Block.getDrops(ore, level, pos, null, null, pickaxe);
+			helper.assertTrue(loot.size() == 1 && loot.getFirst().is(AdventContent.PEPPERMINT_CRYSTAL), "Pickaxe should yield a crystal on day 1");
+			helper.assertTrue(Block.getDrops(ore, level, pos, null, null, ItemStack.EMPTY).isEmpty(), "Bare hands should not yield crystals");
+			var smelting = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, crystal, level).orElseThrow();
+			helper.assertTrue(smelting.value().assemble(crystal).is(AdventContent.PEPPERMINT_SHARD), "Crystal should smelt into a shard");
+		} finally {
+			AdventSchedule.setOverride(server, 13);
+		}
+		helper.succeed();
+	}
 
 	@GameTest
 	public void calendarAndRecipeGate(GameTestHelper helper) {

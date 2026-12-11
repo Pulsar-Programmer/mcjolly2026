@@ -13,10 +13,11 @@ public final class ToymakerScreen extends CraftingScreen {
 
 	@Override public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		int x = leftPos + 122;
+		int x = leftPos + 128;
 		int y = topPos + 56;
 		graphics.fill(x, y, x + 18, y + 18, 0xff373737);
 		graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xff8b8b8b);
-		graphics.text(font, Component.translatable("gui.christmas.catalyst"), x - 13, y - 9, 0xff404040, false);
+		var label = Component.translatable("gui.christmas.catalyst");
+		graphics.text(font, label, x - font.width(label) - 3, y + 5, 0xff404040, false);
 	}
 }

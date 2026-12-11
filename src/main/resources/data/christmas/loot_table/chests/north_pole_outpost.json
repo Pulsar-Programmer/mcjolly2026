@@ -26,16 +26,19 @@
           "name": "christmas:stardust"
         }
       ],
-      "conditions": [
-        {
-          "condition": "christmas:advent_day",
-          "min_day": 12
-        },
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.45
-        }
-      ]
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "christmas:advent_day",
+            "min_day": 12
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.45
+          }
+        ]
+      }
     }
   ]
 }

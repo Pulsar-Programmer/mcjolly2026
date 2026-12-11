@@ -1,0 +1,255 @@
+package net.christmasmc.christmas.test;
+
+import java.util.List;
+
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventDecor;
+import net.christmasmc.christmas.advent.AdventEntities;
+import net.christmasmc.christmas.advent.AdventEvents;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.block.PresentBlockEntity;
+import net.christmasmc.christmas.registry.ModBlocks;
+import net.christmasmc.christmas.registry.ModEntities;
+import net.christmasmc.christmas.registry.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+public class AdventInteractionGameTests {
+	private static final BlockPos POS = new BlockPos(3, 1, 3);
+	private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
+
+	@GameTest
+	public void gingerbreadDropsMatchDoorAndSlabStates(GameTestHelper helper) {
+		var tool = new ItemStack(Items.IRON_AXE);
+		var level = helper.getLevel();
+		var slab = ModBlocks.GINGERBREAD_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE);
+		var drops = Block.getDrops(slab, level, helper.absolutePos(POS), null, null, tool);
+		helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ModBlocks.GINGERBREAD_SLAB.asItem())
+				&& drops.getFirst().getCount() == 2, "A double slab should drop two slabs");
+		var door = AdventContent.GINGERBREAD_DOOR.defaultBlockState();
+		helper.assertTrue(Block.getDrops(door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER),
+				level, helper.absolutePos(POS), null, null, tool).isEmpty(), "A door should drop only from its lower half");
+		helper.assertValueEqual(Block.getDrops(door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER),
+				level, helper.absolutePos(POS), null, null, tool).size(), 1, "Lower door half drop");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void bossesDropTheirAdventRewards(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		var attacker = player(helper);
+		try {
+			AdventSchedule.setOverride(server, 9);
+			var early = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS.west());
+			early.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
+			helper.assertItemEntityNotPresent(ModItems.KRAMPUS_CHAIN, POS.west(), 1);
+			AdventSchedule.setOverride(server, 10);
+			var krampus = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS);
+			krampus.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
+			int chains = helper.getEntities(EntityTypes.ITEM).stream()
+					.filter(drop -> drop.getItem().is(ModItems.KRAMPUS_CHAIN))
+					.mapToInt(drop -> drop.getItem().getCount()).sum();
+			helper.assertTrue(chains >= 2 && chains <= 3, "Krampus should drop two or three chains, got " + chains);
+			helper.assertItemEntityPresent(AdventContent.CURSED_COAL, POS, 1);
+			AdventSchedule.setOverride(server, 13);
+			var rex = helper.spawnWithNoFreeWill(AdventEntities.REX, POS.east());
+			rex.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
+			helper.assertItemEntityPresent(AdventContent.GOLDEN_BELL, POS.east(), 1);
+		} finally {
+			AdventSchedule.setOverride(server, 13);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void icingAndGumdrop(GameTestHelper helper) {
+		var player = player(helper);
+		helper.setBlock(POS, ModBlocks.GINGERBREAD_BLOCK);
+		hold(player, AdventContent.PIPING_BAG, 1);
+		for (int icing : List.of(1, 2, 0)) {
+			click(helper, player, POS, Direction.UP);
+			helper.assertBlockProperty(POS, AdventDecor.ICING, icing);
+		}
+		helper.setBlock(POS.east(), AdventContent.GUMDROP);
+		float health = player.getHealth();
+		AdventContent.GUMDROP.fallOn(helper.getLevel(), helper.getBlockState(POS.east()),
+				helper.absolutePos(POS.east()), player, 10);
+		helper.assertValueEqual(player.getHealth(), health, "Gumdrop fall damage");
+		helper.assertTrue(AdventSchedule.earned(player, "sugarcoated_fortress"), "Icing and bouncing should complete the advancement");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void elfDeliveryAndProfessionTrade(GameTestHelper helper) {
+		var player = player(helper);
+		var elf = helper.spawnWithNoFreeWill(ModEntities.ELF, POS);
+		elf.setTinker(false);
+		hold(player, ModItems.GINGERBREAD_COOKIE, 8);
+		player.interactOn(elf, HAND, Vec3.ZERO);
+		helper.assertValueEqual(player.getItemInHand(HAND).getCount(), 4, "Delivery consumes four cookies");
+		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WORKSHOP_COIN), 4, "Delivery awards coins");
+		player.interactOn(elf, HAND, Vec3.ZERO);
+		helper.assertValueEqual(player.getItemInHand(HAND).getCount(), 4, "A second delivery must wait until dawn");
+		hold(player, AdventContent.WORKSHOP_COIN, 2);
+		player.interactOn(elf, HAND, Vec3.ZERO);
+		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WORKSHOP_COIN), 4, "The Baker charges two coins");
+		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WINTER_SPICE), 2, "Baker trade reward");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void stockingFillsAndOpens(GameTestHelper helper) {
+		var player = player(helper);
+		helper.setBlock(POS.north(), Blocks.STONE);
+		helper.setBlock(POS, AdventContent.STOCKING.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+		var stocking = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		helper.succeedWhen(() -> {
+			helper.assertFalse(stocking.isEmpty(), "Stocking should fill on a real block-entity tick");
+			click(helper, player, POS, Direction.SOUTH);
+			helper.assertTrue(player.containerMenu != player.inventoryMenu, "Stocking should open a menu");
+			helper.assertTrue(AdventSchedule.earned(player, "signed_sealed_delivered"), "Opening a filled stocking should count");
+			player.closeContainer();
+			stocking.clearContent();
+			stocking.tickAdventStorage(helper.getLevel());
+			helper.assertTrue(stocking.isEmpty(), "The stocking fills only once per Minecraft day");
+		});
+	}
+
+	@GameTest
+	public void starlightCarrotImprovesTamedReindeerOnce(GameTestHelper helper) {
+		var player = player(helper);
+		var deer = helper.spawnWithNoFreeWill(ModEntities.REINDEER, POS);
+		hold(player, Items.GOLDEN_CARROT, 1);
+		player.interactOn(deer, HAND, Vec3.ZERO);
+		helper.assertTrue(deer.getOwner() == player, "Golden carrot should tame the reindeer");
+		double speed = deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+		double jump = deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH);
+		hold(player, AdventContent.STARLIGHT_CARROT, 2);
+		player.interactOn(deer, HAND, Vec3.ZERO);
+		helper.assertTrue(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > speed, "Carrot should increase speed");
+		helper.assertTrue(deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH) > jump, "Carrot should increase jump height");
+		speed = deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+		player.interactOn(deer, HAND, Vec3.ZERO);
+		helper.assertValueEqual(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), speed, "Repeat feed must not add a permanent upgrade");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void cryoArmorReducesFreezeDamageAndFrostSwordChills(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = player(helper);
+		var bare = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north());
+		var armored = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.east());
+		armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(AdventContent.CRYO_HELMET));
+		armored.setItemSlot(EquipmentSlot.CHEST, new ItemStack(AdventContent.CRYO_CHESTPLATE));
+		armored.setItemSlot(EquipmentSlot.LEGS, new ItemStack(AdventContent.CRYO_LEGGINGS));
+		armored.setItemSlot(EquipmentSlot.FEET, new ItemStack(AdventContent.CRYO_BOOTS));
+		bare.hurtServer(level, level.damageSources().freeze(), 8);
+		armored.hurtServer(level, level.damageSources().freeze(), 8);
+		float bareDamage = bare.getMaxHealth() - bare.getHealth();
+		float armoredDamage = armored.getMaxHealth() - armored.getHealth();
+		helper.assertTrue(armoredDamage > 0 && armoredDamage <= bareDamage * .25f, "Full Cryo armor should reduce freezing damage by at least 75%");
+
+		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
+		hold(player, ModItems.FROST_SWORD, 1);
+		player.attack(target);
+		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.getTicksFrozen() > 0,
+				"A Frost Sword melee hit should slow and chill its target");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void helperKitsActInTheWorld(GameTestHelper helper) {
+		var player = player(helper);
+		helper.setBlock(POS.east(), Blocks.CHEST);
+		var crop = POS.north();
+		helper.setBlock(crop.below(), Blocks.FARMLAND);
+		var wheat = (CropBlock) Blocks.WHEAT;
+		helper.setBlock(crop, wheat.getStateForAge(wheat.getMaxAge()));
+		hold(player, AdventContent.GINGERBREAD_GOLEM_KIT, 1);
+		click(helper, player, POS.below(), Direction.UP);
+		helper.assertTrue(player.getItemInHand(HAND).isEmpty(), "Successful kit placement should consume the kit");
+		helper.assertEntityPresent(AdventEntities.GINGERBREAD_GOLEM);
+		var sentinel = POS.south(2);
+		hold(player, AdventContent.NUTCRACKER_KIT, 1);
+		click(helper, player, sentinel.below(), Direction.UP);
+		helper.assertEntityPresent(AdventEntities.NUTCRACKER);
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, sentinel.west(3));
+		zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+		helper.succeedWhen(() -> {
+			helper.assertBlockProperty(crop, CropBlock.AGE, 0);
+			helper.assertContainerContains(POS.east(), Items.WHEAT);
+			helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "Sentinel should shoot a hostile mob");
+		});
+	}
+
+	@GameTest
+	public void wishListAndMiracleBell(GameTestHelper helper) {
+		var player = player(helper);
+		var santa = helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS);
+		var book = new ItemStack(Items.WRITTEN_BOOK);
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
+				"AnotherPlayer", 0, List.of(), true));
+		player.setItemInHand(HAND, book);
+		player.interactOn(santa, HAND, Vec3.ZERO);
+		helper.assertFalse(book.isEmpty(), "Santa should reject a book signed by another player");
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
+				player.getGameProfile().name(), 0, List.of(), true));
+		player.interactOn(santa, HAND, Vec3.ZERO);
+		helper.assertTrue(book.isEmpty(), "Santa should accept the player's own Wish List");
+		helper.assertValueEqual(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()), 1, "Wish List reward");
+
+		player.setHealth(8);
+		AdventEvents.reputation(player, 20);
+		hold(player, AdventContent.MIRACLE_BELL, 1);
+		player.gameMode.useItem(player, helper.getLevel(), player.getItemInHand(HAND), HAND);
+		helper.assertValueEqual(player.getHealth(), 18f, "Miracle Bell should heal its user");
+		helper.assertValueEqual(AdventEvents.naughtiness(player), 0, "Miracle Bell should clear reputation");
+		helper.assertTrue(player.getCooldowns().isOnCooldown(player.getItemInHand(HAND)), "Miracle Bell should have a cooldown");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	private static ServerPlayer player(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(POS.south())), 0, 0);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		return player;
+	}
+
+	private static void hold(ServerPlayer player, Item item, int count) {
+		player.setItemInHand(HAND, new ItemStack(item, count));
+	}
+
+	private static void click(GameTestHelper helper, ServerPlayer player, BlockPos local, Direction face) {
+		BlockPos pos = helper.absolutePos(local);
+		var hit = new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
+		player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(HAND), HAND, hit);
+	}
+}

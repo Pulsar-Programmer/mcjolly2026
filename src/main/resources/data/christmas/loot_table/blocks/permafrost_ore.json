@@ -9,21 +9,24 @@
           "name": "christmas:permafrost_ore"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "christmas:advent_day",
-          "min_day": 8
-        },
-        {
-          "condition": "minecraft:match_tool",
-          "predicate": {
-            "items": "#minecraft:pickaxes"
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "christmas:advent_day",
+            "min_day": 8
+          },
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#minecraft:pickaxes"
+            }
           }
-        }
-      ]
+        ]
+      }
     }
   ]
 }

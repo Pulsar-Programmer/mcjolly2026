@@ -10,11 +10,9 @@
           "name": "christmas:green_present"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "christmas:blocks/green_present"

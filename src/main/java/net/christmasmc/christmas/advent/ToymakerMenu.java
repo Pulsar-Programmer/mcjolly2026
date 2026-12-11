@@ -40,7 +40,7 @@ public final class ToymakerMenu extends CraftingMenu {
 	public ToymakerMenu(int id, Inventory inventory, ContainerLevelAccess access) {
 		super(id, inventory, access);
 		this.access = access;
-		addSlot(new Slot(catalyst, 0, 123, 57, Slot.Section.SECOND_INPUT) {
+		addSlot(new Slot(catalyst, 0, 129, 57, Slot.Section.SECOND_INPUT) {
 			@Override public boolean mayPlace(ItemStack stack) { return stack.is(AdventContent.PEPPERMINT_SHARD); }
 			@Override public void setChanged() {
 				super.setChanged();

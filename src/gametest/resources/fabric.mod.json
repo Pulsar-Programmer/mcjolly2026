@@ -5,9 +5,13 @@
 	"name": "Christmas game tests",
 	"environment": "*",
 	"entrypoints": {
+		"fabric-client-gametest": [
+			"net.christmasmc.christmas.test.AdventClientGameTest"
+		],
 		"fabric-gametest": [
 			"net.christmasmc.christmas.test.ChristmasGameTests",
 			"net.christmasmc.christmas.test.AdventGameTests",
+			"net.christmasmc.christmas.test.AdventInteractionGameTests",
 			"net.christmasmc.christmas.test.KrampusGameTests",
 			"net.christmasmc.christmas.test.SleighGameTests"
 		]

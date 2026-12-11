@@ -97,11 +97,11 @@ SHAPED = {
 
 def loot(name, result, day, tool=False):
     entry = {'type': 'minecraft:item', 'name': christmas(result)}
-    conditions = [{'condition': 'minecraft:survives_explosion'}, {'condition': 'christmas:advent_day', 'min_day': day}]
+    conditions = [{'type': 'minecraft:survives_explosion'}, {'type': 'christmas:advent_day', 'min_day': day}]
     if tool:
-        conditions.append({'condition': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})
+        conditions.append({'type': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})
     write(DATA, f'loot_table/blocks/{name}', {'type': 'minecraft:block',
-          'pools': [{'rolls': 1, 'entries': [entry], 'conditions': conditions}]})
+          'pools': [{'rolls': 1, 'entries': [entry], 'condition': {'type': 'minecraft:all_of', 'terms': conditions}}]})
 
 
 def icon(name):
@@ -351,8 +351,8 @@ def structure(version):
     ]:
         block(x, y, z, name, {'hanging': 'true', 'waterlogged': 'false'} if name == 'lantern' else None)
     palette = list(dict.fromkeys(positions.values()))
-    encoded_palette = [compound(tag(8, 'Name', string(name)),
-                                *( [tag(10, 'Properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
+    encoded_palette = [compound(tag(8, 'id', string(name)),
+                                *( [tag(10, 'properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
                        for name, props in palette]
     entities = {'minecraft:chest': 'minecraft:chest', 'minecraft:barrel': 'minecraft:barrel',
                 'christmas:golden_present': 'christmas:present', 'christmas:gift_wrapper': 'christmas:present'}
@@ -385,10 +385,7 @@ def entities(calendar):
                                      for pool in table['pools'] for entry in pool['entries']):
             table['pools'].append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('cursed_coal')}]})
         for pool in table['pools']:
-            condition = {'condition': 'christmas:advent_day', 'min_day': days[name]}
-            rules = pool.setdefault('conditions', [])
-            if condition not in rules:
-                rules.append(condition)
+            pool['condition'] = {'type': 'christmas:advent_day', 'min_day': days[name]}
         write(DATA, path, table)
 
 
@@ -448,8 +445,8 @@ def main():
     for name, day in block_days.items():
         loot(name, 'peppermint_crystal' if name == 'peppermint_ore' else name, day, name.endswith('_ore'))
     door = read(DATA, 'loot_table/blocks/gingerbread_door')
-    door['pools'][0]['conditions'].append({'condition': 'minecraft:block_state_property',
-                                         'block': christmas('gingerbread_door'), 'properties': {'half': 'lower'}})
+    door['pools'][0]['condition']['terms'].append({'type': 'minecraft:match_block',
+                                                 'blocks': christmas('gingerbread_door'), 'state': {'half': 'lower'}})
     write(DATA, 'loot_table/blocks/gingerbread_door', door)
 
     for tag, additions in {
@@ -474,8 +471,9 @@ def main():
         {'rolls': 2, 'entries': [{'type': 'minecraft:item', 'name': christmas(name)}
                                 for name in ['cryo_ingot', 'workshop_coin', 'golden_present']]},
         {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('stardust')}],
-         'conditions': [{'condition': 'christmas:advent_day', 'min_day': 12},
-                        {'condition': 'minecraft:random_chance', 'chance': .45}]},
+         'condition': {'type': 'minecraft:all_of', 'terms': [
+             {'type': 'christmas:advent_day', 'min_day': 12},
+             {'type': 'minecraft:random_chance', 'chance': .45}]}},
     ]})
     lang = read(ASSET, 'lang/en_us')
     labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper Hopper',
