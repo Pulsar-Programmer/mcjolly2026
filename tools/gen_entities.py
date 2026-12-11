@@ -347,89 +347,143 @@ write_model('ElfModel', 'ElfRenderState', 'net.christmasmc.christmas.client.stat
 
 # ----------------------------------------------------------------------------- reindeer
 
-DEER = hexrgb('8a5a32')
-DEER_DARK = hexrgb('5e3b20')
-DEER_LIGHT = hexrgb('cfae84')
-ANTLER = hexrgb('d8c39a')
-NOSE = hexrgb('ff2a2a')
-HOOF = hexrgb('2c221c')
-COLLAR = hexrgb('c62828')
+DEER = hexrgb('99623c')
+DEER_DARK = hexrgb('6f4431')
+DEER_LIGHT = hexrgb('bd8555')
+DEER_CREAM = hexrgb('dfbb8e')
+DEER_EYE = hexrgb('23191b')
+HOOF = hexrgb('392a28')
+COLLAR = hexrgb('9e2831')
+
+deer_fur = fur(DEER, 0.035, 0.08)
+deer_cream = fur(DEER_CREAM, 0.035, 0.05)
 
 
 def deer_body(face, i, j, w, h, rng):
     if face == 'down':
-        return jitter(DEER_LIGHT, rng, 0.05)
-    if face == 'up':
-        # darker stripe down the spine
-        return jitter(DEER_DARK if abs(i - (w - 1) / 2) < 2 else DEER, rng, 0.07)
-    if face in ('left', 'right', 'front', 'back') and j >= h - 3:
-        return jitter(DEER_LIGHT, rng, 0.05)  # pale belly
-    return fur(DEER, 0.08, 0.1)(face, i, j, w, h, rng)
+        return deer_cream(face, i, j, w, h, rng)
+    if face == 'up' and 2 <= i <= w - 3:
+        return jitter(shade(DEER, 0.88), rng, 0.045)
+    if face in ('right', 'left'):
+        flank = w - 1 - i if face == 'right' else i
+        if j == h - 1 or (j == h - 2 and 4 <= flank <= w - 4):
+            return deer_cream(face, i, j, w, h, rng)
+        if (flank, j) in {(3, 2), (4, 2), (7, 1), (8, 1), (8, 2), (11, 2), (12, 2)}:
+            return jitter(DEER_LIGHT, rng, 0.03)
+    return deer_fur(face, i, j, w, h, rng)
 
 
 def deer_neck(face, i, j, w, h, rng):
-    if j in (h - 3, h - 2):
-        if face == 'front' and j == h - 2 and i in (w // 2 - 1, w // 2):
-            return GOLD  # bell
-        return jitter(COLLAR, rng, 0.04)
-    if face == 'front' and j < h - 3:
-        return jitter(DEER_LIGHT, rng, 0.05)  # pale throat
-    return fur(DEER, 0.08, 0.1)(face, i, j, w, h, rng)
+    if face in ('up', 'down'):
+        return deer_fur(face, i, j, w, h, rng)
+    if j == 3:
+        return jitter(hexrgb('bf4541'), rng, 0.035)
+    if j == 4:
+        return jitter(COLLAR, rng, 0.045)
+    if face == 'front' or (face == 'right' and i == w - 1) or (face == 'left' and i == 0):
+        return deer_cream(face, i, j, w, h, rng)
+    return deer_fur(face, i, j, w, h, rng)
 
 
 def deer_head(face, i, j, w, h, rng):
-    # The side faces wrap around the front face, so "near the front" is the high end of the
-    # first side strip and the low end of the second one.
-    if j == 1 and ((face == 'right' and i in (w - 2, w - 3)) or (face == 'left' and i in (1, 2))):
-        return EYE  # eyes on the sides of the head, near the front
+    if face in ('right', 'left'):
+        muzzle = w - 1 - i if face == 'right' else i
+        if (muzzle, j) == (0, 2):
+            return hexrgb('fff0cf')
+        if muzzle <= 1 and j in (2, 3):
+            return DEER_EYE
+        if (muzzle, j) in {(0, 1), (1, 1), (2, 2), (2, 3)}:
+            return DEER_LIGHT
+        if j >= h - 1:
+            return deer_cream(face, i, j, w, h, rng)
+    if face == 'front' and i in (0, w - 1) and j in (2, 3):
+        return DEER_EYE
     if face == 'down':
-        return jitter(DEER_LIGHT, rng, 0.05)
-    return fur(DEER, 0.07, 0.08)(face, i, j, w, h, rng)
+        return deer_cream(face, i, j, w, h, rng)
+    return deer_fur(face, i, j, w, h, rng)
 
 
-def deer_leg(face, i, j, w, h, rng):
-    if j >= h - 2 or face == 'down':
-        return jitter(HOOF, rng, 0.05)
-    if j >= h - 4:
-        return jitter(DEER_LIGHT, rng, 0.05)  # pale "socks" above the hooves
-    return fur(DEER, 0.07, 0.08)(face, i, j, w, h, rng)
+def deer_muzzle(face, i, j, w, h, rng):
+    snout = w - 1 - i if face == 'right' else i
+    if face in ('right', 'left') and j == h - 1 and snout < 2:
+        return DEER_DARK
+    if face == 'up' or j == 0:
+        return jitter(DEER_LIGHT, rng, 0.045)
+    return deer_cream(face, i, j, w, h, rng)
 
 
-def nose(face, i, j, w, h, rng):
-    if face == 'front' and i == 0 and j == 0:
-        return hexrgb('ffb3b3')  # shine
-    return jitter(NOSE, rng, 0.04)
+def deer_ear(sign):
+    def paint(face, i, j, w, h, rng):
+        if face == 'front':
+            if j == 1:
+                return hexrgb('c48779')
+            if j == 2 and i == (1 if sign > 0 else 0):
+                return hexrgb('9e6057')
+        return deer_fur(face, i, j, w, h, rng)
+    return Part('left_ear' if sign > 0 else 'right_ear', (sign * 2.75, -2.6, 0.55), [
+        Cube(-1, -4, -0.5, 2, 4, 1, paint),
+    ], rot=(-0.28, sign * 0.20, sign * 1.12))
+
+
+def deer_nose(face, i, j, w, h, rng):
+    if face == 'front' and (i, j) == (0, 0):
+        return hexrgb('ffb8a2')
+    color = 'e9514b' if face == 'up' or j == 0 else 'b92e36'
+    return jitter(hexrgb(color), rng, 0.035)
+
+
+def deer_bell(face, i, j, w, h, rng):
+    if face in ('front', 'right', 'left') and j == 0:
+        return hexrgb('ffe098')
+    if face == 'down':
+        return hexrgb('92602f')
+    return jitter(hexrgb('d79940'), rng, 0.04)
 
 
 def antler_set(sign):
-    """Cubes for one antler; sign = 1 for the left (+x) side, -1 for the right."""
-    def cx(x, w):
-        return x if sign > 0 else -x - w
-    a = solid(ANTLER, 0.08)
-    return [
-        Cube(cx(1.5, 1), -14, -5, 1, 4, 1, a),  # stem
-        Cube(cx(2.5, 3), -13, -5, 3, 1, 1, a),  # branch out
-        Cube(cx(4.5, 1), -16, -5, 1, 3, 1, a),  # outer tine
-        Cube(cx(1.5, 1), -17, -5, 1, 3, 1, a),  # top
-        Cube(cx(1.5, 1), -15, -7, 1, 1, 2, a),  # front tine
-    ]
+    name = 'left' if sign > 0 else 'right'
+    base = bands({-1: hexrgb('a6835d'), 'down': hexrgb('99734e')}, hexrgb('ccb08a'), 0.035)
+    beam = bands({0: hexrgb('f3dfb7'), 'up': hexrgb('f3dfb7')}, hexrgb('dfc39a'), 0.035)
+    return Part(name + '_antler', (sign * 1.8, -4.55, -0.1), [
+        Cube(-1, -4, -1, 2, 4, 2, base),
+    ], children=[
+        Part('beam', (0, -3.5, 0), [Cube(-0.5, -6, -0.5, 1, 6, 1, beam)], children=[
+            Part('outer_tine', (0, -2.0, 0), [Cube(-0.5, -4, -0.5, 1, 4, 1, beam)],
+                 rot=(-0.22, 0, sign * 0.73)),
+            Part('brow_tine', (0, -3.8, 0), [Cube(-0.5, -4, -0.5, 1, 4, 1, beam)],
+                 rot=(0.97, 0, -sign * 0.47)),
+        ], rot=(-0.16, 0, sign * 0.22), java_name=name + 'Beam'),
+    ], rot=(-0.35, 0, sign * 0.32), java_name=name + 'Antler')
+
+
+def deer_leg(name, java_name, x, z, hind=False):
+    width = 4 if hind else 3
+    shin_z = 0.45 if hind else -0.2
+    return Part(name, (x, 11, z), [
+        Cube(-width / 2, -1.25, -width / 2, width, 7, width, deer_fur),
+        Cube(-1, 4.5, shin_z - 1, 2, 7, 2, fur(DEER_DARK, 0.035, 0.06)),
+        Cube(-1.5, 11, shin_z - 1.7, 3, 2, 3, solid(HOOF, 0.04)),
+    ], java_name=java_name)
 
 
 reindeer_parts = [
-    Part('body', (0, 9, 0), [Cube(-5, -5, -9, 10, 10, 18, deer_body)]),
-    Part('head', (0, 7, -7), [
-        Cube(-2, -7, -3, 4, 9, 5, deer_neck),
-        Cube(-3, -10, -9, 6, 5, 7, deer_head),
-        Cube(-2, -8.5, -12, 4, 3, 3, solid(DEER_LIGHT, 0.05)),  # snout
-        Cube(-1, -8, -13, 2, 2, 1, nose),                      # glowing red nose
-        Cube(3, -10, -4, 2, 1, 1, solid(DEER_DARK, 0.05)),      # left ear
-        Cube(-5, -10, -4, 2, 1, 1, solid(DEER_DARK, 0.05)),     # right ear
-    ] + antler_set(1) + antler_set(-1)),
-    Part('right_front_leg', (-3, 14, -6), [Cube(-1.5, 0, -1.5, 3, 10, 3, deer_leg)], java_name='rightFrontLeg'),
-    Part('left_front_leg', (3, 14, -6), [Cube(-1.5, 0, -1.5, 3, 10, 3, deer_leg)], java_name='leftFrontLeg'),
-    Part('right_hind_leg', (-3, 14, 6), [Cube(-1.5, 0, -1.5, 3, 10, 3, deer_leg)], java_name='rightHindLeg'),
-    Part('left_hind_leg', (3, 14, 6), [Cube(-1.5, 0, -1.5, 3, 10, 3, deer_leg)], java_name='leftHindLeg'),
-    Part('tail', (0, 5, 9), [Cube(-1.5, 0, 0, 3, 3, 2, solid(WHITE, 0.04))], rot=(0.5, 0.0, 0.0)),
+    Part('body', (0, 8, 0), [Cube(-4.5, -4, -8, 9, 8, 17, deer_body)]),
+    Part('neck', (0, 2, -7.2), [
+        Cube(-2.5, -2, -3.2, 5, 13, 6, deer_neck),
+        Cube(-1, 3.75, -4.1, 2, 2, 1, deer_bell),
+    ], rot=(0.33, 0, 0)),
+    Part('head', (0, 1.5, -8), [
+        Cube(-3.5, -5, -4, 7, 6, 6, deer_head),
+        Cube(-2.5, -2.8, -7.5, 5, 4, 4, deer_muzzle),
+        Cube(-1.5, -2.65, -8.35, 3, 2, 1, deer_nose),
+    ], children=[deer_ear(-1), deer_ear(1), antler_set(-1), antler_set(1)]),
+    deer_leg('right_front_leg', 'rightFrontLeg', -2.8, -6),
+    deer_leg('left_front_leg', 'leftFrontLeg', 2.8, -6),
+    deer_leg('right_hind_leg', 'rightHindLeg', -2.55, 6.3, hind=True),
+    deer_leg('left_hind_leg', 'leftHindLeg', 2.55, 6.3, hind=True),
+    Part('tail', (0, 6.2, 8.5), [
+        Cube(-1.5, -1, 0, 3, 2, 3, bands({'down': DEER_CREAM, -1: DEER_CREAM}, DEER, 0.035)),
+    ], rot=(0.55, 0, 0)),
 ]
 
 REINDEER_ANIM = '''	@Override
@@ -456,7 +510,7 @@ REINDEER_ANIM = '''	@Override
 	}'''
 
 write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.client.state.ReindeerRenderState',
-            'A reindeer with branching antlers, a red collar with a bell, and a glowing red nose.', 'reindeer',
+            'A reindeer with swept antlers, a brass bell, and a red nose.', 'reindeer',
             reindeer_parts, 128, 64,
             [(['head'], 'head'), (['right_front_leg'], 'rightFrontLeg'), (['left_front_leg'], 'leftFrontLeg'),
              (['right_hind_leg'], 'rightHindLeg'), (['left_hind_leg'], 'leftHindLeg')],
