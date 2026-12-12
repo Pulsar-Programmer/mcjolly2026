@@ -178,15 +178,65 @@ def cube(name, image, translucent=False, top=None):
         model(name, 'cube_bottom_top', side=texture, bottom=texture, top=top)
     else:
         model(name, 'cube_all', all=texture)
+    block_variants_and_item(name)
+
+
+def block_variants_and_item(name):
     write(ASSET, f'blockstates/{name}', {'variants': {'': {'model': christmas(f'block/{name}')}}})
     item_model(name, f'block/{name}')
+
+
+def snowglobe():
+    textures = {'particle': '#glass'}
+    for key, suffix in [('glass', ''), ('top', '_top'), ('scene', '_scene')]:
+        name = 'snowglobe' + suffix
+        block_art(name).save(ASSET / f'textures/block/{name}.png')
+        sprite_id = christmas(f'block/{name}')
+        textures[key] = sprite_id if key == 'scene' else {'sprite': sprite_id, 'force_translucent': True}
+
+    elements = []
+    snow = [0, 8, 8, 16]
+    wood = [12, 12, 16, 16]
+    gold = [8, 8, 12, 12]
+
+    def box(start, end, side, top=None, bottom=None):
+        faces = {direction: {'texture': '#scene', 'uv': side}
+                 for direction in ('north', 'south', 'east', 'west')}
+        if top:
+            faces['up'] = {'texture': '#scene', 'uv': top}
+        if bottom:
+            faces['down'] = {'texture': '#scene', 'uv': bottom}
+        elements.append({'from': start, 'to': end, 'faces': faces})
+
+    box([0, 0, 0], [16, 3, 16], [0, 0, 16, 4], snow, [12, 8, 16, 12])
+    box([7, 3, 7], [9, 5, 9], wood)
+    for inset, y, width in [(3, 5, 16), (4.5, 7.5, 12), (6, 10, 8)]:
+        box([inset, y, inset], [16 - inset, y + 2.5, 16 - inset],
+            [0, 4, width, 8], snow, [0, 7, 8, 8])
+    box([7.5, 12.5, 7.5], [8.5, 15.5, 8.5], gold, gold)
+    for axis in (0, 2):
+        for offset in (6.5, 8.5):
+            start, end = [7.5, 13.5, 7.5], [8.5, 14.5, 8.5]
+            start[axis], end[axis] = offset, offset + 1
+            box(start, end, gold, gold, gold)
+
+    glass = {direction: {'texture': '#glass', 'uv': [0, 0, 16, 16]}
+             for direction in ('north', 'south', 'east', 'west')}
+    glass['up'] = {'texture': '#top', 'uv': [0, 0, 16, 16]}
+    elements.append({'from': [0, 3, 0], 'to': [16, 16, 16], 'faces': glass})
+    write(ASSET, 'models/block/snowglobe', {'parent': 'minecraft:block/block',
+          'textures': textures, 'elements': elements})
+    block_variants_and_item('snowglobe')
 
 
 def blocks(vanilla):
     extra = {'peppermint_ore': 1, 'permafrost_ore': 8, 'snowglobe': 1,
              'candy_cane_pillar': 2, 'gumdrop_block': 2}
     for name in extra:
-        cube(name, block_art(name, vanilla), translucent=name in ('snowglobe', 'gumdrop_block'))
+        if name == 'snowglobe':
+            snowglobe()
+        else:
+            cube(name, block_art(name, vanilla), translucent=name == 'gumdrop_block')
 
     def template(name):
         return json.loads(vanilla.read(f'assets/minecraft/{name}.json'))

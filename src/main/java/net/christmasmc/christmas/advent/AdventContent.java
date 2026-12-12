@@ -24,7 +24,7 @@ public final class AdventContent {
 	public static final Block PEPPERMINT_ORE = block("peppermint_ore", Block::new, Blocks.COAL_ORE);
 	public static final Block PERMAFROST_ORE = block("permafrost_ore", Block::new, Blocks.DIAMOND_ORE);
 	public static final Block SNOWGLOBE = ModBlocks.register("snowglobe",
-			p -> new AdventDecor.ParticleBlock(p, ParticleTypes.SNOWFLAKE, 6), Properties.ofFullCopy(Blocks.GLASS).noOcclusion());
+			AdventDecor.SnowglobeBlock::new, Properties.ofFullCopy(Blocks.GLASS).noOcclusion());
 	public static final Block GINGERBREAD_DOOR = block("gingerbread_door", AdventDecor.FrostedDoor::new, Blocks.OAK_DOOR);
 	public static final Block GINGERBREAD_TRAPDOOR = block("gingerbread_trapdoor", AdventDecor.FrostedTrapdoor::new, Blocks.OAK_TRAPDOOR);
 	public static final Block GINGERBREAD_FENCE = block("gingerbread_fence", AdventDecor.FrostedFence::new, Blocks.OAK_FENCE);
@@ -39,7 +39,7 @@ public final class AdventContent {
 	public static final Block WORKBENCH = block("toymakers_workbench", AdventDecor.WorkbenchBlock::new, Blocks.CRAFTING_TABLE);
 	public static final Block GOLDEN_PRESENT = block("golden_present", PresentBlock::new, ModBlocks.RED_PRESENT);
 	public static final Block STOCKING = block("holiday_stocking", AdventStorage.StockingBlock::new, ModBlocks.FAIRY_LIGHTS);
-	public static final Block CHIMNEY = block("chimney", p -> new AdventDecor.ParticleBlock(p, ParticleTypes.CAMPFIRE_COSY_SMOKE, 0), Blocks.BRICKS);
+	public static final Block CHIMNEY = block("chimney", AdventDecor.ChimneyBlock::new, Blocks.BRICKS);
 	public static final Block FIREPLACE = ModBlocks.register("fireplace_brick", Block::new,
 			Properties.ofFullCopy(Blocks.BRICKS).lightLevel(state -> 12));
 	public static final Block WRAPPER = block("gift_wrapper", AdventStorage.WrapperBlock::new, Blocks.BARREL);
