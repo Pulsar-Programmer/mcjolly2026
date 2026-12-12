@@ -166,6 +166,27 @@ def model(name, parent, **textures):
                        for key, value in textures.items()}})
 
 
+def garland_model():
+    elements = []
+    for start, end, sides in (
+        ([3.5, 0, 8], [12.5, 16, 8], ('north', 'south')),
+        ([8, 0, 3.5], [8, 16, 12.5], ('west', 'east')),
+    ):
+        elements.append({
+            'from': start,
+            'to': end,
+            'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45},
+            'shade_direction_override': 'up',
+            'faces': {side: {'uv': [3, 0, 12, 16], 'texture': '#texture'} for side in sides},
+        })
+    return {
+        'parent': 'minecraft:block/block',
+        'ambientocclusion': False,
+        'textures': {'texture': christmas('block/garland'), 'particle': '#texture'},
+        'elements': elements,
+    }
+
+
 def item_model(name, reference):
     write(ASSET, f'items/{name}', {'model': {'type': 'minecraft:model', 'model': christmas(reference)}})
 
@@ -323,7 +344,7 @@ def blocks(vanilla):
 
     icon('garland')
     block_art('garland').save(ASSET / 'textures/block/garland.png')
-    model('garland', 'template_chain', texture='garland')
+    write(ASSET, 'models/block/garland', garland_model())
     variants = template('blockstates/iron_chain')
     for variant in variants['variants'].values():
         variant['model'] = christmas('block/garland')
