@@ -379,12 +379,6 @@ def deer_body(face, i, j, w, h, rng):
 def deer_neck(face, i, j, w, h, rng):
     if face in ('up', 'down'):
         return deer_fur(face, i, j, w, h, rng)
-    if j in (3, 4) and i in (1, w - 2):
-        return hexrgb('dbab65' if j == 3 else 'aa7347')
-    if j == 3:
-        return jitter(hexrgb('bf4541'), rng, 0.035)
-    if j == 4:
-        return jitter(COLLAR, rng, 0.045)
     if face == 'front' or (face == 'right' and i == w - 1) or (face == 'left' and i == 0):
         return deer_cream(face, i, j, w, h, rng)
     return deer_fur(face, i, j, w, h, rng)
@@ -438,6 +432,14 @@ def deer_nose(face, i, j, w, h, rng, rudolph=True):
     return jitter(bright if j == 0 or face == 'up' else dark, rng, .04)
 
 
+def deer_collar(face, i, j, w, h, rng):
+    if face in ('up', 'down'):
+        return jitter(COLLAR, rng, 0.045)
+    if i in (1, w - 2) and j == 1:
+        return hexrgb('ffcf63')
+    return jitter(hexrgb('d83b39') if j == 0 else COLLAR, rng, 0.045)
+
+
 def deer_bell(face, i, j, w, h, rng):
     if face in ('front', 'right', 'left') and j == 0:
         return hexrgb('ffe098')
@@ -476,7 +478,11 @@ reindeer_parts = [
     Part('body', (0, 8, 0), [Cube(-4.5, -4, -8, 9, 8, 17, deer_body)]),
     Part('neck', (0, 2, -7.2), [
         Cube(-2.5, -2, -3.2, 5, 13, 6, deer_neck),
-        Cube(-1, 3.75, -4.1, 2, 2, 1, deer_bell),
+    ], children=[
+        Part('collar', (0, 2, -0.2), [
+            Cube(-3, 0, -3.5, 6, 2, 7, deer_collar),
+            Cube(-1, 1.5, -4.75, 2, 2, 2, deer_bell),
+        ]),
     ], rot=(0.33, 0, 0)),
     Part('head', (0, 1.5, -8), [
         Cube(-3.5, -5, -4, 7, 6, 6, deer_head),
@@ -495,6 +501,7 @@ reindeer_parts = [
 REINDEER_ANIM = '''	@Override
 	public void setupAnim(ReindeerRenderState state) {
 		super.setupAnim(state);
+		this.collar.visible = state.tamed;
 		this.head.xRot = state.xRot * Mth.DEG_TO_RAD;
 		this.head.yRot = state.yRot * Mth.DEG_TO_RAD * 0.75f;
 
@@ -517,9 +524,10 @@ REINDEER_ANIM = '''	@Override
 
 if __name__ == '__main__':
     write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.client.state.ReindeerRenderState',
-                'A reindeer with swept antlers, a brass bell, and a red nose.', 'reindeer',
+                'A reindeer with swept antlers that wears a red collar and brass bell when tamed.', 'reindeer',
                 reindeer_parts, 128, 64,
-                [(['head'], 'head'), (['right_front_leg'], 'rightFrontLeg'), (['left_front_leg'], 'leftFrontLeg'),
+                [(['head'], 'head'), (['neck', 'collar'], 'collar'),
+                 (['right_front_leg'], 'rightFrontLeg'), (['left_front_leg'], 'leftFrontLeg'),
                  (['right_hind_leg'], 'rightHindLeg'), (['left_hind_leg'], 'leftHindLeg')],
                 REINDEER_ANIM, seed=22)
 
