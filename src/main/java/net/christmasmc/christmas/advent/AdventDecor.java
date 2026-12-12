@@ -45,7 +45,7 @@ public final class AdventDecor {
 	}
 
 	public static class FrostedDoor extends DoorBlock {
-		public FrostedDoor(Properties p) { super(BlockSetType.DEFAULT_WOOD, p); }
+		public FrostedDoor(Properties p) { super(BlockSetType.OAK, p); }
 		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 			super.createBlockStateDefinition(builder);
 			builder.add(ICING);
@@ -53,7 +53,7 @@ public final class AdventDecor {
 	}
 
 	public static class FrostedTrapdoor extends TrapDoorBlock {
-		public FrostedTrapdoor(Properties p) { super(BlockSetType.DEFAULT_WOOD, p); }
+		public FrostedTrapdoor(Properties p) { super(BlockSetType.OAK, p); }
 		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 			super.createBlockStateDefinition(builder);
 			builder.add(ICING);

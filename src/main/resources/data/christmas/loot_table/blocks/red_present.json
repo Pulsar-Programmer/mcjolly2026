@@ -10,9 +10,11 @@
           "name": "christmas:red_present"
         }
       ],
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      }
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ],
   "random_sequence": "christmas:blocks/red_present"

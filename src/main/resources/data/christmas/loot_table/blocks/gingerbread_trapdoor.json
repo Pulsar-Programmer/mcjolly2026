@@ -9,18 +9,20 @@
           "name": "christmas:gingerbread_trapdoor"
         }
       ],
-      "condition": {
-        "type": "minecraft:all_of",
-        "terms": [
-          {
-            "type": "minecraft:survives_explosion"
-          },
-          {
-            "type": "christmas:advent_day",
-            "min_day": 2
-          }
-        ]
-      }
+      "conditions": [
+        {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:survives_explosion"
+            },
+            {
+              "condition": "christmas:advent_day",
+              "min_day": 2
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -90,7 +90,7 @@ public class SleighGameTests {
 		var driver = helper.makeMockServerPlayerInLevel();
 		driver.setGameMode(GameType.SURVIVAL);
 		driver.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.JINGLE_BELL_BUMPER));
-		sleigh.interact(driver, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		sleigh.interact(driver, InteractionHand.MAIN_HAND);
 		helper.assertTrue(sleigh.showsBumper(), "Installing the bumper should enable it on the sleigh");
 		helper.assertTrue(driver.startRiding(sleigh), "The driver should mount the sleigh");
 
@@ -131,12 +131,12 @@ public class SleighGameTests {
 		helper.getLevel().addFreshEntity(deer);
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.REINDEER_HARNESS));
-		sleigh.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		sleigh.interact(player, InteractionHand.MAIN_HAND);
 		sleigh.tick();
 		helper.assertTrue(deer.isHitchedToSleigh(), "Hitched reindeer should sync its hitched state");
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.JINGLE_BELL_BUMPER));
-		sleigh.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		sleigh.interact(player, InteractionHand.MAIN_HAND);
 		helper.assertTrue(sleigh.showsBumper(), "Bumper should be installed before breaking");
 
 		sleigh.destroy(helper.getLevel(), ModItems.SLEIGH);

@@ -46,16 +46,16 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 		this.inventory = inventory;
 		for (int i = 0; i < SIZE; i++) {
 			if (i == OUTPUT) {
-				addSlot(new Slot(wrapper, i, 175, 35, Slot.Section.RESULT) {
+				addSlot(new Slot(wrapper, i, 175, 35) {
 					@Override public boolean mayPlace(ItemStack stack) { return false; }
 				});
 			} else if (i == PAPER) {
-				addSlot(new Slot(wrapper, i, 122, 35, Slot.Section.SECOND_INPUT) {
+				addSlot(new Slot(wrapper, i, 122, 35) {
 					@Override public boolean mayPlace(ItemStack stack) { return stack.is(AdventContent.WRAPPING_PAPER); }
 				});
 			} else {
 				int cell = i == 0 ? 0 : i - 2;
-				addSlot(new Slot(wrapper, i, 11 + cell % 5 * 18, 35 + cell / 5 * 18, Slot.Section.INPUT) {
+				addSlot(new Slot(wrapper, i, 11 + cell % 5 * 18, 35 + cell / 5 * 18) {
 					@Override public boolean mayPlace(ItemStack stack) { return acceptsGift(stack); }
 				});
 			}

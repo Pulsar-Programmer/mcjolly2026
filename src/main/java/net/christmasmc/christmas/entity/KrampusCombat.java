@@ -218,7 +218,7 @@ final class KrampusCombat {
 		}
 		Vec3 pull = from.subtract(target.getBoundingBox().getCenter()).normalize().scale(1.4);
 		target.setDeltaMovement(pull.x, Math.clamp(pull.y, .35, .45), pull.z);
-		target.syncVelocity = true;
+		target.hurtMarked = true;
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), boss);
 		begin(RECOVER, target);
 	}
@@ -298,7 +298,7 @@ final class KrampusCombat {
 	private void hit(ServerLevel level, LivingEntity victim, float damage, Vec3 direction, double push) {
 		if (victim.hurtServer(level, level.damageSources().mobAttack(boss), damage) && push > 0) {
 			victim.push(direction.x * push, .22, direction.z * push);
-			victim.syncVelocity = true;
+			victim.hurtMarked = true;
 		}
 	}
 }

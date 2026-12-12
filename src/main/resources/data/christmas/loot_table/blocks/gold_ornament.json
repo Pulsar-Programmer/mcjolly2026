@@ -10,9 +10,11 @@
           "name": "christmas:gold_ornament"
         }
       ],
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      }
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ],
   "random_sequence": "christmas:blocks/gold_ornament"

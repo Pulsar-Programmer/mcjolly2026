@@ -20,11 +20,7 @@
           "items": "minecraft:emerald"
         },
         "entity": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:entity_type": "christmas:elf"
-          }
+          "type": "christmas:elf"
         }
       }
     },

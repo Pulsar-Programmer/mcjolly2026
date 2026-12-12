@@ -9,28 +9,50 @@
     "announce_to_chat": false
   },
   "criteria": {
-    "forge": {
-      "trigger": "minecraft:recipe_crafted",
-      "conditions": {
-        "recipes": [
-          "christmas:cryo_helmet",
-          "christmas:cryo_chestplate",
-          "christmas:cryo_leggings",
-          "christmas:cryo_boots",
-          "christmas:icicle_bow"
-        ]
-      }
-    },
     "advent_day": {
       "trigger": "christmas:advent_day",
       "conditions": {
         "min_day": 8
       }
+    },
+    "cryo_helmet": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "christmas:cryo_helmet"
+      }
+    },
+    "cryo_chestplate": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "christmas:cryo_chestplate"
+      }
+    },
+    "cryo_leggings": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "christmas:cryo_leggings"
+      }
+    },
+    "cryo_boots": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "christmas:cryo_boots"
+      }
+    },
+    "icicle_bow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "christmas:icicle_bow"
+      }
     }
   },
   "requirements": [
     [
-      "forge"
+      "cryo_helmet",
+      "cryo_chestplate",
+      "cryo_leggings",
+      "cryo_boots",
+      "icicle_bow"
     ],
     [
       "advent_day"

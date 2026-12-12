@@ -99,11 +99,11 @@ SHAPED = {
 
 def loot(name, result, day, tool=False):
     entry = {'type': 'minecraft:item', 'name': christmas(result)}
-    conditions = [{'type': 'minecraft:survives_explosion'}, {'type': 'christmas:advent_day', 'min_day': day}]
+    conditions = [{'condition': 'minecraft:survives_explosion'}, {'condition': 'christmas:advent_day', 'min_day': day}]
     if tool:
-        conditions.append({'type': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})
+        conditions.append({'condition': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})
     write(DATA, f'loot_table/blocks/{name}', {'type': 'minecraft:block',
-          'pools': [{'rolls': 1, 'entries': [entry], 'condition': {'type': 'minecraft:all_of', 'terms': conditions}}]})
+          'pools': [{'rolls': 1, 'entries': [entry], 'conditions': conditions}]})
 
 
 def bow_models():
@@ -191,14 +191,13 @@ def item_model(name, reference):
     write(ASSET, f'items/{name}', {'model': {'type': 'minecraft:model', 'model': christmas(reference)}})
 
 
-def cube(name, image, translucent=False, top=None):
+def cube(name, image, top=None):
     image.save(ASSET / f'textures/block/{name}.png')
-    texture = {'sprite': christmas(f'block/{name}'), 'force_translucent': True} if translucent else name
     if top:
         block_art(top).save(ASSET / f'textures/block/{top}.png')
-        model(name, 'cube_bottom_top', side=texture, bottom=texture, top=top)
+        model(name, 'cube_bottom_top', side=name, bottom=name, top=top)
     else:
-        model(name, 'cube_all', all=texture)
+        model(name, 'cube_all', all=name)
     block_variants_and_item(name)
 
 
@@ -212,8 +211,7 @@ def snowglobe():
     for key, suffix in [('glass', ''), ('top', '_top'), ('scene', '_scene')]:
         name = 'snowglobe' + suffix
         block_art(name).save(ASSET / f'textures/block/{name}.png')
-        sprite_id = christmas(f'block/{name}')
-        textures[key] = sprite_id if key == 'scene' else {'sprite': sprite_id, 'force_translucent': True}
+        textures[key] = christmas(f'block/{name}')
 
     elements = []
     snow = [0, 8, 8, 16]
@@ -257,7 +255,7 @@ def blocks(vanilla):
         if name == 'snowglobe':
             snowglobe()
         else:
-            cube(name, block_art(name, vanilla), translucent=name == 'gumdrop_block')
+            cube(name, block_art(name, vanilla))
 
     def template(name):
         return json.loads(vanilla.read(f'assets/minecraft/{name}.json'))
@@ -403,12 +401,19 @@ def advancements(calendar):
                        'display': {'title': title, 'description': desc, 'icon': {'id': christmas(row['icon'])},
                                    'announce_to_chat': name in ('believe', 'christmas_miracle')},
                        'criteria': {}}
+                groups = []
                 for key, recipes in goals:
-                    adv['criteria'][key] = {'trigger': 'minecraft:impossible'} if not recipes else {
-                        'trigger': 'minecraft:recipe_crafted',
-                        'conditions': {'recipes': [christmas(r) for r in recipes] if len(recipes) > 1 else christmas(recipes[0])}}
-                if name in ('signed_sealed_delivered', 'on_the_naughty_list'):
-                    adv['requirements'] = [list(adv['criteria'])]
+                    if not recipes:
+                        adv['criteria'][key] = {'trigger': 'minecraft:impossible'}
+                        groups.append([key])
+                        continue
+                    names = [key] if len(recipes) == 1 else recipes
+                    for criterion, recipe_id in zip(names, recipes):
+                        adv['criteria'][criterion] = {'trigger': 'minecraft:recipe_crafted',
+                                                      'conditions': {'recipe_id': christmas(recipe_id)}}
+                    groups.append(names)
+                adv['requirements'] = [list(adv['criteria'])] if name in (
+                    'signed_sealed_delivered', 'on_the_naughty_list') else groups
             else:
                 adv = read(DATA, f'advancement/{name}')
             if name == 'root':
@@ -493,7 +498,7 @@ def entities(calendar):
                                      for pool in table['pools'] for entry in pool['entries']):
             table['pools'].append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('cursed_coal')}]})
         for pool in table['pools']:
-            pool['condition'] = {'type': 'christmas:advent_day', 'min_day': days[name]}
+            pool['conditions'] = [{'condition': 'christmas:advent_day', 'min_day': days[name]}]
         write(DATA, path, table)
 
 
@@ -546,15 +551,12 @@ def main():
           'values': [christmas('krampus_chain'), christmas('cryo_ingot')]})
     write(DATA, 'recipe/peppermint_shard', {'type': 'minecraft:smelting', 'experience': .2, 'cookingtime': 120,
           'ingredient': christmas('peppermint_crystal'), 'result': {'id': christmas('peppermint_shard')}})
-    write(DATA, 'recipe/frostbite_potion', {'type': 'minecraft:brewing', 'input': {'item': 'minecraft:potion',
-          'potion_contents': {'potions': 'minecraft:awkward'}}, 'reagent': {'item': christmas('cursed_coal')},
-          'output': {'id': christmas('frostbite_potion')}})
 
     for name, day in block_days.items():
         loot(name, 'peppermint_crystal' if name == 'peppermint_ore' else name, day, name.endswith('_ore'))
     door = read(DATA, 'loot_table/blocks/gingerbread_door')
-    door['pools'][0]['condition']['terms'].append({'type': 'minecraft:match_block',
-                                                 'blocks': christmas('gingerbread_door'), 'state': {'half': 'lower'}})
+    door['pools'][0]['conditions'].append({'condition': 'minecraft:block_state_property',
+                                          'block': christmas('gingerbread_door'), 'properties': {'half': 'lower'}})
     write(DATA, 'loot_table/blocks/gingerbread_door', door)
 
     for tag, additions in {
@@ -579,9 +581,8 @@ def main():
         {'rolls': 2, 'entries': [{'type': 'minecraft:item', 'name': christmas(name)}
                                 for name in ['cryo_ingot', 'workshop_coin', 'golden_present']]},
         {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('stardust')}],
-         'condition': {'type': 'minecraft:all_of', 'terms': [
-             {'type': 'christmas:advent_day', 'min_day': 12},
-             {'type': 'minecraft:random_chance', 'chance': .45}]}},
+         'conditions': [{'condition': 'christmas:advent_day', 'min_day': 12},
+                        {'condition': 'minecraft:random_chance', 'chance': .45}]},
     ]})
     lang = read(ASSET, 'lang/en_us')
     labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper',

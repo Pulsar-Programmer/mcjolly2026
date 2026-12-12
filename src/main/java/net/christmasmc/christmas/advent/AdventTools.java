@@ -16,7 +16,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Monster;
@@ -93,7 +92,7 @@ public final class AdventTools {
 			if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
 			if (stack.is(AdventContent.CHAIN_GRAPPLE)) {
 				Vec3 origin = player.getEyePosition();
-				Vec3 aim = Entity.calculateViewVector(player.getXRot(), player.getYRot());
+				Vec3 aim = player.getLookAngle();
 				BlockHitResult block = level.clip(new ClipContext(origin, origin.add(aim.scale(22)),
 						ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 				Vec3 end = block.getLocation();
@@ -107,12 +106,12 @@ public final class AdventTools {
 				if (hit != null && hit.getEntity() instanceof LivingEntity mob) {
 					Vec3 pull = player.position().subtract(mob.position()).normalize().scale(1.15);
 					mob.push(pull.x, Math.max(.24, pull.y), pull.z);
-					mob.syncVelocity = true;
+					mob.hurtMarked = true;
 					chill(mob, 100);
 				} else {
 					Vec3 pull = end.subtract(origin).normalize().scale(1.30);
 					player.push(pull.x, Math.max(.28, pull.y), pull.z);
-					player.syncVelocity = true;
+					player.hurtMarked = true;
 				}
 				GrapplePayload.broadcast(serverPlayer, hand, hit, end);
 				player.getCooldowns().addCooldown(stack, 30);
@@ -170,12 +169,12 @@ public final class AdventTools {
 
 	public static void chill(LivingEntity target, int ticks) {
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1));
-		if (target.canFreeze()) target.freezeForTicks(ticks);
+		if (target.canFreeze()) target.setTicksFrozen(Math.max(target.getTicksFrozen(), ticks));
 	}
 
 	public static void impact(Projectile projectile, HitResult hit) {
 		if (!(projectile.level() instanceof ServerLevel level)) return;
-		var tags = projectile.entityTags();
+		var tags = projectile.getTags();
 		boolean icicle = tags.contains("christmas.icicle");
 		if (projectile instanceof ThrownSplashPotion potion && potion.getItem().is(AdventContent.FROSTBITE_POTION)) {
 			FrostbitePotion.splash(level, projectile, hit.getLocation());

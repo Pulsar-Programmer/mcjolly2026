@@ -23,15 +23,15 @@ abstract class AdventProjectileMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void christmas$home(CallbackInfo callback) {
 		Projectile shot = (Projectile) (Object) this;
-		if (!shot.entityTags().contains("christmas.starlight") || !(shot.level() instanceof ServerLevel level)) return;
+		if (!shot.getTags().contains("christmas.starlight") || !(shot.level() instanceof ServerLevel level)) return;
 		level.sendParticles(ParticleTypes.END_ROD, shot.getX(), shot.getY(), shot.getZ(), 2, .08, .08, .08, .015);
 		if (shot.tickCount > 60) { shot.discard(); return; }
-		for (String tag : shot.entityTags()) {
+		for (String tag : shot.getTags()) {
 			if (tag.startsWith("christmas.target.") && level.getEntity(UUID.fromString(tag.substring(17))) instanceof LivingEntity target
 					&& target.isAlive()) {
 				var aim = target.getBoundingBox().getCenter().subtract(shot.position()).normalize().scale(1.35);
 				shot.setDeltaMovement(shot.getDeltaMovement().lerp(aim, 0.24));
-				shot.syncVelocity = true;
+				shot.hurtMarked = true;
 				return;
 			}
 		}

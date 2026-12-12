@@ -5,10 +5,10 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -48,8 +48,8 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 	}
 
 	@Override
-	protected AABB getBoundingBoxForCulling(KrampusEntity entity, float tickProgress) {
-		AABB box = super.getBoundingBoxForCulling(entity, tickProgress);
+	protected AABB getBoundingBoxForCulling(KrampusEntity entity) {
+		AABB box = super.getBoundingBoxForCulling(entity);
 		return switch (entity.move()) {
 			case COAL, CHAIN -> box.minmax(AABB.ofSize(entity.aim().add(0, 3, 0), 11, 7, 11));
 			case TOLL_IN, TOLL_OUT, RITUAL -> box.inflate(2);
@@ -60,7 +60,7 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 	@Override
 	public void extractRenderState(KrampusEntity entity, KrampusRenderState state, float tickProgress) {
 		super.extractRenderState(entity, state, tickProgress);
-		state.swing = entity.getSwingAnimation(tickProgress);
+		state.swing = entity.getAttackAnim(tickProgress);
 		state.move = entity.isAlive() ? entity.move() : KrampusMove.IDLE;
 		state.moveAge = entity.moveAge() + tickProgress;
 		state.cross = rex || entity.phase() > 0;
@@ -118,10 +118,10 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 			CameraRenderState camera, Vec3 pos, float scale, float roll) {
 		poses.pushPose();
 		poses.translate(pos.x, pos.y, pos.z);
-		poses.rotate(camera.orientation);
-		poses.rotate(Axis.ZP, roll);
+		poses.mulPose(camera.orientation);
+		poses.mulPose(Axis.ZP.rotation(roll));
 		poses.scale(scale, scale, scale);
-		state.prop.submit(poses, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+		state.prop.submit(poses, collector, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 		poses.popPose();
 	}
 

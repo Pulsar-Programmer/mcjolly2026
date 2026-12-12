@@ -146,7 +146,7 @@ public final class WishMenu extends AbstractContainerMenu {
 		}
 		var missing = WishMaps.prepare(player, gifts);
 		if (!missing.isEmpty()) {
-			draft.missingMap(draft.find(BuiltInRegistries.ITEM.getKey(missing.getItem()).toString()));
+			draft.missingMap(draft.selected().get(gifts.indexOf(missing)));
 			return;
 		}
 		player.setAttached(CLAIMED, true);

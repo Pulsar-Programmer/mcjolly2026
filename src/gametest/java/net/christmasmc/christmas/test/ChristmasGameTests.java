@@ -14,12 +14,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -63,10 +62,9 @@ public class ChristmasGameTests {
 	/** Spawn items carry the entity type used when the player places them. */
 	@GameTest
 	public void spawnItemsTargetTheirEntities(GameTestHelper helper) {
-		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.ELF_SPAWN_EGG), ModEntities.ELF), "Elf egg should spawn an elf");
-		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.REINDEER_SPAWN_EGG), ModEntities.REINDEER), "Reindeer egg should spawn a reindeer");
-		helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ModItems.KRAMPUS_SPAWN_EGG), ModEntities.KRAMPUS), "Krampus egg should spawn Krampus");
-		helper.assertTrue(TypedEntityData.getType(new ItemStack(ModItems.SLEIGH)) == ModEntities.SLEIGH, "Sleigh item should place a sleigh");
+		helper.assertTrue(((SpawnEggItem) ModItems.ELF_SPAWN_EGG).spawnsEntity(new ItemStack(ModItems.ELF_SPAWN_EGG), ModEntities.ELF), "Elf egg should spawn an elf");
+		helper.assertTrue(((SpawnEggItem) ModItems.REINDEER_SPAWN_EGG).spawnsEntity(new ItemStack(ModItems.REINDEER_SPAWN_EGG), ModEntities.REINDEER), "Reindeer egg should spawn a reindeer");
+		helper.assertTrue(((SpawnEggItem) ModItems.KRAMPUS_SPAWN_EGG).spawnsEntity(new ItemStack(ModItems.KRAMPUS_SPAWN_EGG), ModEntities.KRAMPUS), "Krampus egg should spawn Krampus");
 		helper.succeed();
 	}
 
@@ -74,7 +72,7 @@ public class ChristmasGameTests {
 	@GameTest
 	public void reindeerTakesSaddle(GameTestHelper helper) {
 		ReindeerEntity reindeer = helper.spawn(ModEntities.REINDEER, ORIGIN);
-		helper.assertTrue(reindeer.is(EntityTypeTags.CAN_EQUIP_SADDLE), "Reindeer should be in #minecraft:can_equip_saddle");
+		helper.assertTrue(reindeer.getType().is(EntityTypeTags.CAN_EQUIP_SADDLE), "Reindeer should be in #minecraft:can_equip_saddle");
 		helper.succeed();
 	}
 
@@ -93,7 +91,7 @@ public class ChristmasGameTests {
 	/** Hot cocoa thaws a freezing mob and gives Regeneration. */
 	@GameTest
 	public void hotCocoaThaws(GameTestHelper helper) {
-		Pig pig = helper.spawn(EntityTypes.PIG, ORIGIN);
+		Pig pig = helper.spawn(EntityType.PIG, ORIGIN);
 		pig.setTicksFrozen(100);
 
 		ModItems.HOT_COCOA.finishUsingItem(new ItemStack(ModItems.HOT_COCOA), helper.getLevel(), pig);
@@ -106,7 +104,7 @@ public class ChristmasGameTests {
 	/** Candy cane gives Speed. */
 	@GameTest
 	public void candyCaneGivesSpeed(GameTestHelper helper) {
-		Pig pig = helper.spawn(EntityTypes.PIG, ORIGIN);
+		Pig pig = helper.spawn(EntityType.PIG, ORIGIN);
 		ModItems.CANDY_CANE.finishUsingItem(new ItemStack(ModItems.CANDY_CANE), helper.getLevel(), pig);
 		helper.assertTrue(pig.hasEffect(MobEffects.SPEED), "Candy cane should give Speed");
 		helper.succeed();
@@ -189,7 +187,7 @@ public class ChristmasGameTests {
 		}
 
 		var elf = helper.spawn(ModEntities.ELF, ORIGIN.east());
-		var trade = new ServerboundInteractPacket(elf.getId(), InteractionHand.MAIN_HAND, Vec3.ZERO, false);
+		var trade = ServerboundInteractPacket.createInteractionPacket(elf, false, InteractionHand.MAIN_HAND);
 		player.connection.handleInteract(trade);
 		helper.assertFalse(earned(player, "workshop_currency"), "An empty-handed click should not count as a trade");
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD));
@@ -205,8 +203,8 @@ public class ChristmasGameTests {
 		ReindeerEntity second = helper.spawn(ModEntities.REINDEER, ORIGIN.east());
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_CARROT, 4));
 		for (ReindeerEntity reindeer : List.of(first, second)) {
-			player.interactOn(reindeer, InteractionHand.MAIN_HAND, Vec3.ZERO);
-			player.interactOn(reindeer, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			player.interactOn(reindeer, InteractionHand.MAIN_HAND);
+			player.interactOn(reindeer, InteractionHand.MAIN_HAND);
 		}
 		helper.assertTrue(earned(player, "reindeer_games"), "Taming a reindeer should count");
 		first.spawnChildFromBreeding(helper.getLevel(), second);

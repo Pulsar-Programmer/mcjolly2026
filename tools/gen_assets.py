@@ -698,17 +698,17 @@ def self_drop(name):
     return {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'bonus_rolls': 0,
         'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}'}],
-        'condition': {'type': 'minecraft:survives_explosion'},
+        'conditions': [{'condition': 'minecraft:survives_explosion'}],
     }], 'random_sequence': f'{NS}:blocks/{name}'}
 
 
 def slab_drop(name):
     return {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'bonus_rolls': 0,
-        'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}', 'modifier': [
-            {'type': 'minecraft:set_count', 'count': 2, 'condition': {
-                'type': 'minecraft:match_block', 'blocks': f'{NS}:{name}', 'state': {'type': 'double'}}},
-            {'type': 'minecraft:explosion_decay'},
+        'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}', 'functions': [
+            {'function': 'minecraft:set_count', 'count': 2, 'conditions': [{
+                'condition': 'minecraft:block_state_property', 'block': f'{NS}:{name}', 'properties': {'type': 'double'}}]},
+            {'function': 'minecraft:explosion_decay'},
         ]}],
     }], 'random_sequence': f'{NS}:blocks/{name}'}
 
@@ -719,11 +719,11 @@ def entity_loot(name, pools):
 
 
 def count_pool(item, lo, hi, looting=True):
-    modifiers = [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
+    modifiers = [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
     if looting:
-        modifiers.append({'type': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting',
+        modifiers.append({'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting',
                           'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}})
-    return {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': item, 'modifier': modifiers}]}
+    return {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': item, 'functions': modifiers}]}
 
 
 BLOCKS = ['red_present', 'green_present', 'blue_present', 'gingerbread_block', 'gingerbread_stairs',

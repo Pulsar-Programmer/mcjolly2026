@@ -61,7 +61,7 @@ public final class AdventWorld {
 	}
 
 	public static void initialize() {
-		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+		ServerTickEvents.END_WORLD_TICK.register(level -> {
 			if (!level.dimension().equals(Level.OVERWORLD) || level.getGameTime() % 20 != 0) return;
 			int day = AdventSchedule.day(level.getServer());
 			if (day == 0) return;
@@ -70,7 +70,7 @@ public final class AdventWorld {
 				if (player.isSpectator()) continue;
 				var center = player.chunkPosition();
 				for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-					var pos = new ChunkPos(center.x() + dx, center.z() + dz);
+					var pos = new ChunkPos(center.x + dx, center.z + dz);
 					if (visited.add(pos)) decorateChunk(level, pos, day);
 				}
 				if (day >= 9 && blizzard(level, player.blockPosition())) storm(level, player, day);
@@ -85,7 +85,7 @@ public final class AdventWorld {
 			if (day == 13) {
 				for (var player : level.players()) {
 					for (var gift : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(64),
-							item -> item.entityTags().contains("christmas.airdrop"))) {
+							item -> item.getTags().contains("christmas.airdrop"))) {
 						if (gift.onGround()) {
 							gift.setNoGravity(false);
 							gift.removeTag("christmas.airdrop");
@@ -112,7 +112,7 @@ public final class AdventWorld {
 	}
 
 	private static void decorateChunk(ServerLevel world, ChunkPos pos, int day) {
-		LevelChunk chunk = world.getChunkSource().getChunkNow(pos.x(), pos.z());
+		LevelChunk chunk = world.getChunkSource().getChunkNow(pos.x, pos.z);
 		if (chunk == null) return;
 		int milestones = chunk.getAttachedOrElse(DECORATED, 0);
 		int target = day >= 11 ? 7 : day >= 8 ? 3 : 1;
@@ -120,13 +120,13 @@ public final class AdventWorld {
 		BlockPos surface = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				new BlockPos(pos.getMiddleBlockX(), world.getSeaLevel(), pos.getMiddleBlockZ()));
 		var biome = world.getBiome(surface);
-		long seed = world.getSeed() ^ pos.pack() * 0x6e17207dL;
+		long seed = world.getSeed() ^ pos.toLong() * 0x6e17207dL;
 		if ((milestones & 1) == 0 && biome.is(ConventionalBiomeTags.IS_SNOWY))
 			veins(world, pos, RandomSource.create(seed ^ 13), AdventContent.PEPPERMINT_ORE, 9, 8, 55);
 		if (day >= 8 && (milestones & 2) == 0 && (biome.is(Biomes.FROZEN_PEAKS) || biome.is(Biomes.ICE_SPIKES)))
 			veins(world, pos, RandomSource.create(seed ^ 20), AdventContent.PERMAFROST_ORE, 5, -22, 35);
 		if (day >= 11 && (milestones & 4) == 0 && (biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.ICE_SPIKES))
-				&& workshopChunk(Math.floorDiv(pos.x(), 8), Math.floorDiv(pos.z(), 8), world.getSeed()).equals(pos)) placeWorkshop(world, surface);
+				&& workshopChunk(Math.floorDiv(pos.x, 8), Math.floorDiv(pos.z, 8), world.getSeed()).equals(pos)) placeWorkshop(world, surface);
 		chunk.setAttached(DECORATED, milestones | target);
 	}
 
@@ -156,7 +156,7 @@ public final class AdventWorld {
 						|| state.is(Blocks.PACKED_ICE) || state.is(Blocks.SNOW) || state.is(Blocks.STONE))) return;
 			} else if (!(state.isAir() || state.is(Blocks.SNOW) || state.is(Blocks.SHORT_GRASS))) return;
 		}
-		var template = level.getServer().getStructureTemplateManager().get(ChristmasMod.id("north_pole_outpost"));
+		var template = level.getStructureManager().get(ChristmasMod.id("north_pole_outpost"));
 		var origin = center.offset(-6, -1, -6);
 		if (template.isEmpty() || !template.get().placeInWorld(level, origin, origin,
 				new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), Block.UPDATE_ALL)) return;
@@ -191,8 +191,8 @@ public final class AdventWorld {
 	}
 
 	private static BlockPos findWorkshopSite(ServerLevel level, BlockPos origin) {
-		var chunk = ChunkPos.containing(origin);
-		int regionX = Math.floorDiv(chunk.x(), 8), regionZ = Math.floorDiv(chunk.z(), 8);
+		var chunk = new ChunkPos(origin);
+		int regionX = Math.floorDiv(chunk.x, 8), regionZ = Math.floorDiv(chunk.z, 8);
 		List<ChunkPos> candidates = new ArrayList<>();
 		for (int x = regionX - 6; x <= regionX + 6; x++) {
 			for (int z = regionZ - 6; z <= regionZ + 6; z++) {
@@ -202,13 +202,13 @@ public final class AdventWorld {
 		candidates.sort(Comparator.comparingInt(chunk::distanceSquared));
 		var source = level.getChunkSource();
 		for (ChunkPos candidate : candidates) {
-			var loaded = source.getChunkNow(candidate.x(), candidate.z());
+			var loaded = source.getChunkNow(candidate.x, candidate.z);
 			if (loaded != null && (loaded.getAttachedOrElse(DECORATED, 0) & 4) != 0) continue;
 			int x = candidate.getMiddleBlockX(), z = candidate.getMiddleBlockZ();
-			var approx = level.getUncachedBiome(x >> 2, (level.getSeaLevel() + 4) >> 2, z >> 2);
+			var approx = level.getUncachedNoiseBiome(x >> 2, (level.getSeaLevel() + 4) >> 2, z >> 2);
 			if (!approx.is(Biomes.SNOWY_PLAINS) && !approx.is(Biomes.ICE_SPIKES)) continue;
 			int y = source.getGenerator().getFirstFreeHeight(x, z, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level, source.randomState());
-			var biome = level.getUncachedBiome(x >> 2, y >> 2, z >> 2);
+			var biome = level.getUncachedNoiseBiome(x >> 2, y >> 2, z >> 2);
 			if (biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.ICE_SPIKES)) return new BlockPos(x, y, z);
 		}
 		return null;
@@ -217,7 +217,7 @@ public final class AdventWorld {
 	public static boolean blizzard(ServerLevel level, BlockPos pos) {
 		return AdventSchedule.unlocked(level, 9) && level.dimension().equals(Level.OVERWORLD)
 				&& level.getGameTime() >= level.getAttachedOrElse(CALMED, 0L)
-				&& Math.floorMod(level.getOverworldClockTime(), 24_000) < 6_000
+				&& Math.floorMod(level.getDayTime(), 24_000) < 6_000
 				&& level.getBiome(pos).is(ConventionalBiomeTags.IS_SNOWY);
 	}
 
@@ -234,7 +234,7 @@ public final class AdventWorld {
 		if (level.getRandom().nextInt(5) == 0 && level.getDifficulty() != Difficulty.PEACEFUL
 				&& level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, player.getBoundingBox().inflate(20)).size() < 5) {
 			var spot = spawnSpot(level, pos.offset(level.getRandom().nextBoolean() ? 18 : -18, 0, level.getRandom().nextInt(17) - 8));
-			if (spot != null) net.minecraft.world.entity.EntityTypes.STRAY.spawn(level, spot, EntitySpawnReason.EVENT);
+			if (spot != null) net.minecraft.world.entity.EntityType.STRAY.spawn(level, spot, EntitySpawnReason.EVENT);
 		}
 		if (day >= 12 && level.getRandom().nextInt(70) == 0) player.spawnAtLocation(level, new ItemStack(AdventContent.STARDUST));
 	}

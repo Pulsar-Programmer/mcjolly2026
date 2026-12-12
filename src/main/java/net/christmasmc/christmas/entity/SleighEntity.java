@@ -146,7 +146,7 @@ public class SleighEntity extends Boat {
 
 	private boolean has(int upgrade) { return (entityData.get(UPGRADES) & upgrade) != 0; }
 
-	@Override public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+	@Override public InteractionResult interact(Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		int flag = stack.is(AdventContent.JINGLE_BELL_BUMPER) ? BUMPER : stack.is(AdventContent.GIFT_SACK) ? SACK
 				: stack.is(AdventContent.STARDUST) ? FLIGHT : 0;
@@ -224,7 +224,7 @@ public class SleighEntity extends Boat {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		return super.interact(player, hand, location);
+		return super.interact(player, hand);
 	}
 
 	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<UUID> HITCHED_TO =
@@ -283,7 +283,7 @@ public class SleighEntity extends Boat {
 						? new Vec3(delta.x, 0, delta.z).normalize()
 						: Vec3.directionFromRotation(0, getYRot());
 				mob.push(dir.x * .85, .32, dir.z * .85);
-				mob.syncVelocity = true;
+				mob.hurtMarked = true;
 				bumperCooldown = 12;
 			}
 			if (bumperCooldown != 0) playSound(ModSounds.JINGLE, 1, 1.3f);

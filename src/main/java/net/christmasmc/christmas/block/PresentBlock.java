@@ -20,7 +20,6 @@ import net.christmasmc.christmas.advent.AdventEvents;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,6 +31,9 @@ import net.minecraft.world.item.ItemStack;
  * and bursts into confetti with a jingle every time someone opens it.
  */
 public class PresentBlock extends BaseEntityBlock {
+	private static final com.mojang.serialization.MapCodec<PresentBlock> CODEC = simpleCodec(PresentBlock::new);
+
+	@Override protected com.mojang.serialization.MapCodec<PresentBlock> codec() { return CODEC; }
 	private static final int[] CONFETTI_COLORS = {0xE53935, 0x43A047, 0x1E88E5, 0xFDD835, 0xFFFFFF, 0xD81B60};
 
 	public PresentBlock(Properties properties) {

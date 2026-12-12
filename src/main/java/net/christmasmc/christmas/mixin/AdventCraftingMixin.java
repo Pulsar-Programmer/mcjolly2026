@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractContainerMenu.class)
 abstract class AdventCraftingMixin {
 	@Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
-	private void christmas$checkResult(int slot, int button, ContainerInput input, Player player, CallbackInfo callback) {
+	private void christmas$checkResult(int slot, int button, ClickType input, Player player, CallbackInfo callback) {
 		if (!(player.level() instanceof ServerLevel level) || !((Object) this instanceof AbstractCraftingMenu menu)
 				|| slot != menu.getResultSlot().index || !(menu.getResultSlot().container instanceof ResultContainer result)) return;
 		var recipe = result.getRecipeUsed();

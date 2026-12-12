@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -52,7 +51,7 @@ public class KrampusEntity extends Monster {
 	private static final EntityDataAccessor<Vector3fc> ORIGIN = SynchedEntityData.defineId(KrampusEntity.class, EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Vector3fc> AIM = SynchedEntityData.defineId(KrampusEntity.class, EntityDataSerializers.VECTOR3);
 
-	private final ServerBossEvent bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), getName(),
+	private final ServerBossEvent bossEvent = new ServerBossEvent(getName(),
 			BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 	private final KrampusCombat combat = new KrampusCombat(this, bossEvent);
 

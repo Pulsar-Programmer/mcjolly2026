@@ -2,7 +2,7 @@ package net.christmasmc.christmas.client;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.client.model.ElfModel;
@@ -28,11 +28,11 @@ public final class ModModelLayers {
 	}
 
 	static void register() {
-		ModelLayerRegistry.registerModelLayer(ELF, ElfModel::createBodyLayer);
-		ModelLayerRegistry.registerModelLayer(SANTA, SantaModel::createBodyLayer);
-		ModelLayerRegistry.registerModelLayer(NUTCRACKER, NutcrackerLayer::createBodyLayer);
-		ModelLayerRegistry.registerModelLayer(REINDEER, ReindeerModel::createBodyLayer);
-		ModelLayerRegistry.registerModelLayer(KRAMPUS, KrampusModel::createBodyLayer);
-		ModelLayerRegistry.registerModelLayer(SLEIGH, SleighModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(ELF, ElfModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(SANTA, SantaModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(NUTCRACKER, NutcrackerLayer::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(REINDEER, ReindeerModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(KRAMPUS, KrampusModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(SLEIGH, SleighModel::createBodyLayer);
 	}
 }

@@ -2,14 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "#glass",
-    "glass": {
-      "sprite": "christmas:block/snowglobe",
-      "force_translucent": true
-    },
-    "top": {
-      "sprite": "christmas:block/snowglobe_top",
-      "force_translucent": true
-    },
+    "glass": "christmas:block/snowglobe",
+    "top": "christmas:block/snowglobe_top",
     "scene": "christmas:block/snowglobe_scene"
   },
   "elements": [

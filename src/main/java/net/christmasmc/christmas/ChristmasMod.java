@@ -26,7 +26,7 @@ public class ChristmasMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		AdventSchedule.initialize();
-		PayloadTypeRegistry.clientboundPlay().register(GrapplePayload.TYPE, GrapplePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(GrapplePayload.TYPE, GrapplePayload.CODEC);
 		ModSounds.initialize();
 		ModEntities.initialize();
 		ModBlocks.initialize();

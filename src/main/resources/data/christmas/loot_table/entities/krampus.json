@@ -8,9 +8,9 @@
         {
           "type": "minecraft:item",
           "name": "christmas:krampus_chain",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
@@ -18,7 +18,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "type": "minecraft:uniform",
@@ -29,10 +29,12 @@
           ]
         }
       ],
-      "condition": {
-        "type": "christmas:advent_day",
-        "min_day": 10
-      }
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
+        }
+      ]
     },
     {
       "rolls": 1,
@@ -41,9 +43,9 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:coal",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 3,
@@ -51,7 +53,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "type": "minecraft:uniform",
@@ -62,10 +64,12 @@
           ]
         }
       ],
-      "condition": {
-        "type": "christmas:advent_day",
-        "min_day": 10
-      }
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
+        }
+      ]
     },
     {
       "rolls": 1,
@@ -75,10 +79,12 @@
           "name": "christmas:cursed_coal"
         }
       ],
-      "condition": {
-        "type": "christmas:advent_day",
-        "min_day": 10
-      }
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 10
+        }
+      ]
     }
   ],
   "random_sequence": "christmas:entities/krampus"

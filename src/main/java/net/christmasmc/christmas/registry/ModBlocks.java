@@ -4,13 +4,12 @@ import java.util.function.Function;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.references.BlockItemId;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -36,7 +35,7 @@ public final class ModBlocks {
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.COLOR_YELLOW)
 					.strength(0.2f)
-					.sound(BlockSoundSets.WOOL)
+					.sound(SoundType.WOOL)
 					.lightLevel(state -> 10)
 					.noOcclusion());
 
@@ -53,32 +52,33 @@ public final class ModBlocks {
 		return BlockBehaviour.Properties.of()
 				.mapColor(color)
 				.strength(0.8f)
-				.sound(BlockSoundSets.WOOL);
+				.sound(SoundType.WOOL);
 	}
 
 	private static BlockBehaviour.Properties gingerbreadProperties() {
 		return BlockBehaviour.Properties.of()
 				.mapColor(MapColor.COLOR_BROWN)
 				.strength(1.0f, 2.0f)
-				.sound(BlockSoundSets.WOOD);
+				.sound(SoundType.WOOD);
 	}
 
 	private static BlockBehaviour.Properties ornamentProperties(MapColor color) {
 		return BlockBehaviour.Properties.of()
 				.mapColor(color)
 				.strength(0.3f)
-				.sound(BlockSoundSets.GLASS)
+				.sound(SoundType.GLASS)
 				.lightLevel(state -> 6)
 				.noOcclusion();
 	}
 
 	public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-		BlockItemId id = BlockItemId.create(ChristmasMod.id(name), ChristmasMod.id(name));
-		Block block = factory.apply(properties.setId(id.block()));
-		Registry.register(BuiltInRegistries.BLOCK, id.block(), block);
+		var blockKey = ResourceKey.create(Registries.BLOCK, ChristmasMod.id(name));
+		var itemKey = ResourceKey.create(Registries.ITEM, ChristmasMod.id(name));
+		Block block = factory.apply(properties.setId(blockKey));
+		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 
-		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(id.item()));
-		Registry.register(BuiltInRegistries.ITEM, id.item(), item);
+		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey));
+		Registry.register(BuiltInRegistries.ITEM, itemKey, item);
 		return block;
 	}
 

@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -36,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -56,15 +57,23 @@ public class AdventInteractionGameTests {
 		var player = player(helper);
 		player.setXRot(90);
 		helper.setBlock(POS.south().below(), Blocks.STONE);
-		var nearby = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
-		var distant = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north(2).west(2));
-		var bottle = AdventContent.FROSTBITE_POTION.getDefaultInstance();
+		var nearby = helper.spawnWithNoFreeWill(EntityType.PIG, POS);
+		var distant = helper.spawnWithNoFreeWill(EntityType.PIG, POS.north(2).west(2));
+		var brewing = helper.getLevel().potionBrewing();
+		var coal = AdventContent.CURSED_COAL.getDefaultInstance();
+		var awkward = PotionContents.createItemStack(Items.POTION, Potions.AWKWARD);
+		var water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+		helper.assertTrue(brewing.isIngredient(coal) && brewing.hasMix(awkward, coal),
+				"Cursed Coal should brew with an Awkward Potion");
+		helper.assertFalse(brewing.hasMix(water, coal), "Water should not brew Frostbite");
+		var bottle = brewing.mix(coal, awkward);
+		helper.assertTrue(bottle.is(AdventContent.FROSTBITE_POTION), "Brewing should yield a Frostbite Potion");
 		bottle.set(DataComponents.CUSTOM_NAME, Component.literal("Deep Freeze"));
 		var expected = bottle.copy();
 		player.setItemInHand(HAND, bottle);
 		player.gameMode.useItem(player, helper.getLevel(), bottle, HAND);
 		helper.assertTrue(player.getMainHandItem().isEmpty(), "Survival should consume the bottle");
-		var shots = helper.getEntities(EntityTypes.SPLASH_POTION);
+		var shots = helper.getEntities(EntityType.SPLASH_POTION);
 		helper.assertValueEqual(shots.size(), 1, "Thrown splash potions");
 		var shot = shots.getFirst();
 		helper.assertTrue(ItemStack.matches(expected, shot.getItem()), "Flight should preserve the named Frostbite bottle");
@@ -80,7 +89,7 @@ public class AdventInteractionGameTests {
 	@GameTest
 	public void chainGrapplePullsMobAfterTurning(GameTestHelper helper) {
 		var player = player(helper);
-		var cow = helper.spawnWithNoFreeWill(EntityTypes.COW, POS.north(2));
+		var cow = helper.spawnWithNoFreeWill(EntityType.COW, POS.north(2));
 		double startDistance = cow.distanceToSqr(player);
 		hold(player, AdventContent.CHAIN_GRAPPLE, 1);
 		player.setOldPosAndRot();
@@ -104,11 +113,11 @@ public class AdventInteractionGameTests {
 			helper.assertTrue(player.isUsingItem(), "Drawing the Icicle Bow should start item use");
 			bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - ticks);
 			player.stopUsingItem();
-			var arrows = helper.getEntities(EntityTypes.ARROW);
+			var arrows = helper.getEntities(EntityType.ARROW);
 			helper.assertValueEqual(arrows.size(), 1, "Arrows released");
 			var arrow = arrows.getFirst();
 			helper.assertTrue(arrow.isCritArrow() == (ticks == 20), "Only full draw should be critical");
-			helper.assertTrue(arrow.entityTags().contains("christmas.icicle"), "Arrow should retain frost effects");
+			helper.assertTrue(arrow.getTags().contains("christmas.icicle"), "Arrow should retain frost effects");
 			arrow.discard();
 		}
 		helper.assertTrue(player.getOffhandItem().isEmpty(), "Each shot should consume one arrow");
@@ -144,7 +153,7 @@ public class AdventInteractionGameTests {
 			AdventSchedule.setOverride(server, 10);
 			var krampus = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS);
 			krampus.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
-			int chains = helper.getEntities(EntityTypes.ITEM).stream()
+			int chains = helper.getEntities(EntityType.ITEM).stream()
 					.filter(drop -> drop.getItem().is(ModItems.KRAMPUS_CHAIN))
 					.mapToInt(drop -> drop.getItem().getCount()).sum();
 			helper.assertTrue(chains >= 2 && chains <= 3, "Krampus should drop two or three chains, got " + chains);
@@ -183,13 +192,13 @@ public class AdventInteractionGameTests {
 		var elf = helper.spawnWithNoFreeWill(ModEntities.ELF, POS);
 		elf.setTinker(false);
 		hold(player, ModItems.GINGERBREAD_COOKIE, 8);
-		player.interactOn(elf, HAND, Vec3.ZERO);
+		player.interactOn(elf, HAND);
 		helper.assertValueEqual(player.getItemInHand(HAND).getCount(), 4, "Delivery consumes four cookies");
 		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WORKSHOP_COIN), 4, "Delivery awards coins");
-		player.interactOn(elf, HAND, Vec3.ZERO);
+		player.interactOn(elf, HAND);
 		helper.assertValueEqual(player.getItemInHand(HAND).getCount(), 4, "A second delivery must wait until dawn");
 		hold(player, AdventContent.WORKSHOP_COIN, 2);
-		player.interactOn(elf, HAND, Vec3.ZERO);
+		player.interactOn(elf, HAND);
 		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WORKSHOP_COIN), 4, "The Baker charges two coins");
 		helper.assertValueEqual(player.getInventory().countItem(AdventContent.WINTER_SPICE), 2, "Baker trade reward");
 		helper.succeed();
@@ -218,16 +227,16 @@ public class AdventInteractionGameTests {
 		var player = player(helper);
 		var deer = helper.spawnWithNoFreeWill(ModEntities.REINDEER, POS);
 		hold(player, Items.GOLDEN_CARROT, 1);
-		player.interactOn(deer, HAND, Vec3.ZERO);
+		player.interactOn(deer, HAND);
 		helper.assertTrue(deer.getOwner() == player, "Golden carrot should tame the reindeer");
 		double speed = deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
 		double jump = deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH);
 		hold(player, AdventContent.STARLIGHT_CARROT, 2);
-		player.interactOn(deer, HAND, Vec3.ZERO);
+		player.interactOn(deer, HAND);
 		helper.assertTrue(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > speed, "Carrot should increase speed");
 		helper.assertTrue(deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH) > jump, "Carrot should increase jump height");
 		speed = deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
-		player.interactOn(deer, HAND, Vec3.ZERO);
+		player.interactOn(deer, HAND);
 		helper.assertValueEqual(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), speed, "Repeat feed must not add a permanent upgrade");
 		helper.succeed();
 	}
@@ -236,8 +245,8 @@ public class AdventInteractionGameTests {
 	public void cryoArmorReducesFreezeDamageAndFrostSwordChills(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var player = player(helper);
-		var bare = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north());
-		var armored = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.east());
+		var bare = helper.spawnWithNoFreeWill(EntityType.PIG, POS.north());
+		var armored = helper.spawnWithNoFreeWill(EntityType.PIG, POS.east());
 		armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(AdventContent.CRYO_HELMET));
 		armored.setItemSlot(EquipmentSlot.CHEST, new ItemStack(AdventContent.CRYO_CHESTPLATE));
 		armored.setItemSlot(EquipmentSlot.LEGS, new ItemStack(AdventContent.CRYO_LEGGINGS));
@@ -248,7 +257,7 @@ public class AdventInteractionGameTests {
 		float armoredDamage = armored.getMaxHealth() - armored.getHealth();
 		helper.assertTrue(armoredDamage > 0 && armoredDamage <= bareDamage * .25f, "Full Cryo armor should reduce freezing damage by at least 75%");
 
-		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
+		var target = helper.spawnWithNoFreeWill(EntityType.PIG, POS);
 		hold(player, ModItems.FROST_SWORD, 1);
 		player.attack(target);
 		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.getTicksFrozen() > 0,
@@ -272,7 +281,7 @@ public class AdventInteractionGameTests {
 		hold(player, AdventContent.NUTCRACKER_KIT, 1);
 		click(helper, player, sentinel.below(), Direction.UP);
 		helper.assertEntityPresent(AdventEntities.NUTCRACKER);
-		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, sentinel.west(3));
+		var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, sentinel.west(3));
 		zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
 		helper.succeedWhen(() -> {
 			helper.assertBlockProperty(crop, CropBlock.AGE, 0);
@@ -289,7 +298,7 @@ public class AdventInteractionGameTests {
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
 				"AnotherPlayer", 0, List.of(), true));
 		player.setItemInHand(HAND, book);
-		player.interactOn(santa, HAND, Vec3.ZERO);
+		player.interactOn(santa, HAND);
 		helper.assertFalse(book.isEmpty(), "Santa should reject a book signed by another player");
 		helper.assertTrue(player.containerMenu == player.inventoryMenu, "Wrong author cannot open a draft");
 		for (String invalid : List.of("33 diamonds", "20 diamonds\n13 diamonds", "32 diamonds\n11 iron ingots",
@@ -298,14 +307,14 @@ public class AdventInteractionGameTests {
 				"christmas:elf_spawn_egg", "minecraft:barrier", "minecraft:spawner", "infested_stone", "potion of luck")) {
 			book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
 					player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal(invalid))), true));
-			player.interactOn(santa, HAND, Vec3.ZERO);
+			player.interactOn(santa, HAND);
 			helper.assertTrue(player.containerMenu == player.inventoryMenu && !book.isEmpty() && !WishMenu.claimed(player),
 					"Reject the entire invalid wish " + invalid);
 		}
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
 				player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal("31 diamonds\n10 iron ingots")),
 				Filterable.passThrough(Component.literal("1x minecraft:diamond"))), true));
-		player.interactOn(santa, HAND, Vec3.ZERO);
+		player.interactOn(santa, HAND);
 		var menu = (WishMenu) player.containerMenu;
 		helper.assertValueEqual(menu.draft.remaining(), 0, "All pages share one budget");
 		helper.assertFalse(menu.clickMenuButton(player, WishMenu.CONFIRM), "Require review");
@@ -318,7 +327,7 @@ public class AdventInteractionGameTests {
 		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 10, "Deliver the requested iron");
 		helper.assertFalse(menu.clickMenuButton(player, WishMenu.CONFIRM), "A closed menu cannot deliver again");
 		player.setItemInHand(HAND, ItemStack.EMPTY);
-		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS.east()), HAND, Vec3.ZERO);
+		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS.east()), HAND);
 		helper.assertTrue(player.containerMenu == player.inventoryMenu, "Another Santa cannot grant another wish");
 
 		player.setHealth(8);
@@ -340,7 +349,7 @@ public class AdventInteractionGameTests {
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
 				player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal(requests))), true));
 		player.setItemInHand(HAND, book);
-		player.interactOn(santa, HAND, Vec3.ZERO);
+		player.interactOn(santa, HAND);
 		var menu = (WishMenu) player.containerMenu;
 		helper.assertValueEqual(menu.draft.selected().size(), 8, "Eight gifts on one list");
 		helper.assertFalse(menu.clickMenuButton(player, WishMenu.ADD + menu.draft.find("cactus")), "A ninth gift cannot fit");
@@ -365,7 +374,7 @@ public class AdventInteractionGameTests {
 	@GameTest
 	public void wishMapsNeedDestinations(GameTestHelper helper) {
 		var player = player(helper);
-		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS), HAND, Vec3.ZERO);
+		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS), HAND);
 		var menu = (WishMenu) player.containerMenu;
 		int mansion = menu.draft.find("woodland mansion map");
 		menu.clickMenuButton(player, WishMenu.ADD + menu.draft.find("filled map"));
@@ -381,7 +390,7 @@ public class AdventInteractionGameTests {
 			menu.clickMenuButton(player, WishMenu.REVIEW);
 			menu.clickMenuButton(player, WishMenu.CONFIRM);
 		} else {
-			helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.WOODLAND_MANSION_MAP)
+			helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.FILLED_MAP) && stack.has(DataComponents.MAP_DECORATIONS)
 					&& stack.has(DataComponents.MAP_ID)), "Explorer map has a real target");
 		}
 		helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.FILLED_MAP)
@@ -415,12 +424,12 @@ public class AdventInteractionGameTests {
 		var server = helper.getLevel().getServer();
 		try {
 			AdventSchedule.setOverride(server, 12);
-			player.interactOn(santa, HAND, Vec3.ZERO);
+			player.interactOn(santa, HAND);
 			helper.assertTrue(player.containerMenu == player.inventoryMenu, "No early wish");
 		} finally {
 			AdventSchedule.setOverride(server, 13);
 		}
-		player.interactOn(santa, HAND, Vec3.ZERO);
+		player.interactOn(santa, HAND);
 		var menu = (WishMenu) player.containerMenu;
 		helper.assertFalse(menu.clickMenuButton(player, WishMenu.REVIEW), "No empty orders");
 		helper.assertFalse(menu.clickMenuButton(player, -1), "No invalid button ids");
@@ -429,7 +438,7 @@ public class AdventInteractionGameTests {
 		helper.assertValueEqual(menu.draft.count(diamond), 32, "Maximum diamonds");
 		player.closeContainer();
 		helper.assertFalse(WishMenu.claimed(player), "Cancelling is free");
-		player.interactOn(santa, HAND, Vec3.ZERO);
+		player.interactOn(santa, HAND);
 		menu = (WishMenu) player.containerMenu;
 		menu.clickMenuButton(player, WishMenu.MAX + emerald);
 		helper.assertValueEqual(menu.draft.count(emerald), 64, "Emerald cap applies even with stars left");

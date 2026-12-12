@@ -9,25 +9,27 @@
           "name": "christmas:gingerbread_door"
         }
       ],
-      "condition": {
-        "type": "minecraft:all_of",
-        "terms": [
-          {
-            "type": "minecraft:survives_explosion"
-          },
-          {
-            "type": "christmas:advent_day",
-            "min_day": 2
-          },
-          {
-            "type": "minecraft:match_block",
-            "blocks": "christmas:gingerbread_door",
-            "state": {
-              "half": "lower"
+      "conditions": [
+        {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:survives_explosion"
+            },
+            {
+              "condition": "christmas:advent_day",
+              "min_day": 2
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "christmas:gingerbread_door",
+              "properties": {
+                "half": "lower"
+              }
             }
-          }
-        ]
-      }
+          ]
+        }
+      ]
     }
   ]
 }

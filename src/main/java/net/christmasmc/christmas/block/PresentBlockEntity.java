@@ -119,7 +119,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 
 	public void tickAdventStorage(ServerLevel level) {
 		if (getBlockState().is(AdventContent.STOCKING)) {
-			long day = Math.floorDiv(level.getOverworldClockTime(), 24_000);
+			long day = Math.floorDiv(level.getDayTime(), 24_000);
 			if (day > lastStocked && isEmpty()) {
 				var loot = new ItemStack(level.getRandom().nextBoolean() ? AdventContent.WORKSHOP_COIN : Items.COOKIE, 2);
 				setItem(0, loot);

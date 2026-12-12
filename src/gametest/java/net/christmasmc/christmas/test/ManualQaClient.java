@@ -42,13 +42,13 @@ public final class ManualQaClient implements ClientModInitializer {
 		String name = "Christmas QA " + number + " - " + scene.title;
 		lockClient(FabricLoader.getInstance().getGameDir());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			Screen screen = client.gui.screen();
-			if (openedWorld || client.gui.overlay() != null
+			Screen screen = client.screen;
+			if (openedWorld || client.getOverlay() != null
 					|| (!(screen instanceof TitleScreen) && !(screen instanceof AccessibilityOnboardingScreen))) return;
 			openedWorld = true;
 			LevelSettings settings = new LevelSettings(
-					name, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false),
-					true, WorldDataConfiguration.DEFAULT);
+					name, GameType.SURVIVAL, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.gamerules.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS), WorldDataConfiguration.DEFAULT);
 			client.createWorldOpenFlows().createFreshLevel(
 					"qa-" + number + "-" + UUID.randomUUID(), settings, new WorldOptions(SEED, false, false),
 					registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)

@@ -100,7 +100,7 @@ public final class AdventEntities {
 			}
 			airborneTicks--;
 			sleigh.setDeltaMovement(.28, airborneTicks > 30 ? -.035 : -.30, 0);
-			sleigh.syncVelocity = true;
+			sleigh.hurtMarked = true;
 			world.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 3, .5, .2, .5, .04);
 			if (airborneTicks % 40 == 0) {
 				var gift = spawnAtLocation(world, new ItemStack(AdventContent.GOLDEN_PRESENT));

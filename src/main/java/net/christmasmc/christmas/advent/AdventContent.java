@@ -4,7 +4,6 @@ import java.util.function.Function;
 
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.block.FairyLightsBlock;
-import net.christmasmc.christmas.block.OrnamentBlock;
 import net.christmasmc.christmas.block.PresentBlock;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.registry.ModItems;
@@ -74,10 +73,7 @@ public final class AdventContent {
 	public static final Item NUTCRACKER_KIT = item("nutcracker_kit");
 	public static final Item GINGERBREAD_GOLEM_KIT = item("gingerbread_golem_kit");
 	public static final Item CHAIN_GRAPPLE = tool("chain_grapple");
-	public static final Item CURSED_COAL = item("cursed_coal", new Item.Properties().component(
-			net.minecraft.core.component.DataComponents.COOKING_FUEL, new net.minecraft.world.item.component.CookingFuel(
-					new net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.Constant(6400),
-					new net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat.Constant(1))));
+	public static final Item CURSED_COAL = item("cursed_coal");
 	public static final Item FROSTBITE_POTION = ModItems.register("frostbite_potion",
 			AdventTools.FrostbitePotion::new, new Item.Properties().stacksTo(1));
 	public static final Item NORTH_POLE_COMPASS = tool("north_pole_compass");
@@ -108,7 +104,9 @@ public final class AdventContent {
 	}
 
 	private AdventContent() {}
-	public static void initialize() {}
+	public static void initialize() {
+		net.fabricmc.fabric.api.registry.FuelRegistryEvents.BUILD.register((builder, context) -> builder.add(CURSED_COAL, 6400));
+	}
 
 	public static boolean is(ItemStack stack, String id) {
 		return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ChristmasMod.id(id));

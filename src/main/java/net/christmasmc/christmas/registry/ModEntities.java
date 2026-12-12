@@ -26,7 +26,7 @@ import net.christmasmc.christmas.entity.SleighEntity;
 public final class ModEntities {
 	public static final EntityType<ElfEntity> ELF = register("elf",
 			FabricEntityType.Builder.createMob(ElfEntity::new, MobCategory.CREATURE, mob -> mob
-					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ElfEntity::checkElfSpawnRules)
+					.spawnRestriction(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ElfEntity::checkElfSpawnRules)
 					.defaultAttributes(ElfEntity::createElfAttributes))
 					.sized(0.5f, 1.2f)
 					.eyeHeight(1.0f)
@@ -34,7 +34,7 @@ public final class ModEntities {
 
 	public static final EntityType<ReindeerEntity> REINDEER = register("reindeer",
 			FabricEntityType.Builder.createMob(ReindeerEntity::new, MobCategory.CREATURE, mob -> mob
-					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
+					.spawnRestriction(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
 							net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 6)
 									&& Animal.checkAnimalSpawnRules(type, level, reason, pos, random))
 					.defaultAttributes(ReindeerEntity::createReindeerAttributes))
@@ -45,7 +45,7 @@ public final class ModEntities {
 
 	public static final EntityType<KrampusEntity> KRAMPUS = register("krampus",
 			FabricEntityType.Builder.createMob(KrampusEntity::new, MobCategory.MONSTER, mob -> mob
-					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, KrampusEntity::checkKrampusSpawnRules)
+					.spawnRestriction(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, KrampusEntity::checkKrampusSpawnRules)
 					.defaultAttributes(KrampusEntity::createKrampusAttributes))
 					.sized(1.0f, 2.7f)
 					.eyeHeight(2.4f)

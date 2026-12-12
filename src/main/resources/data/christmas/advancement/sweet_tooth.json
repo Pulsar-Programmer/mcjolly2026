@@ -15,7 +15,7 @@
     "sugar": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipes": "christmas:frosted_sugar"
+        "recipe_id": "christmas:frosted_sugar"
       }
     },
     "advent_day": {

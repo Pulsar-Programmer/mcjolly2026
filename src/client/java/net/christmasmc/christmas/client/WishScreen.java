@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 import net.christmasmc.christmas.advent.WishMenu;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -42,7 +42,9 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 	private int revision;
 
 	public WishScreen(WishMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 308, 220);
+		super(menu, inventory, title);
+		this.imageWidth = 308;
+		this.imageHeight = 220;
 		for (var gift : menu.draft.gifts) {
 			terms.add((gift.sample().getHoverName().getString() + " " + gift.name() + " " + gift.key()).toLowerCase(Locale.ROOT));
 		}
@@ -130,9 +132,9 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 		minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action);
 	}
 
-	@Override public void extractContents(GuiGraphicsExtractor graphics) {
+	@Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		if (revision != menu.draft.revision()) updateButtons();
-		super.extractContents(graphics);
+		super.render(graphics, mouseX, mouseY, partialTick);
 	}
 
 	private void updateButtons() {
@@ -140,18 +142,18 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 		revision = draft.revision();
 		boolean reviewing = draft.reviewing();
 		selected = draft.selected();
-		search.setVisible(!reviewing);
-		clear.setVisible(!reviewing);
+		search.visible = !reviewing;
+		clear.visible = !reviewing;
 		clear.active = !search.getValue().isEmpty();
-		previous.setVisible(!reviewing);
+		previous.visible = !reviewing;
 		previous.active = page > 0;
-		next.setVisible(!reviewing);
+		next.visible = !reviewing;
 		next.active = (page + 1) * PAGE_SIZE < results.size();
 		for (int i = 0; i < tiles.size(); i++) {
 			var tile = tiles.get(i);
 			int slot = page * PAGE_SIZE + i;
-			tile.setVisible(!reviewing && slot < results.size());
-			if (!tile.isVisible()) continue;
+			tile.visible = !reviewing && slot < results.size();
+			if (!tile.visible) continue;
 			int index = results.get(slot);
 			var gift = draft.gifts.get(index);
 			tile.stack = gift.sample();
@@ -167,7 +169,7 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 		for (int i = 0; i < adjust.size(); i++) {
 			var button = adjust.get(i);
 			boolean show = !reviewing && i / 2 < selected.size();
-			button.setVisible(show);
+			button.visible = show;
 			if (!show) continue;
 			int index = selected.get(i / 2);
 			boolean plus = i % 2 != 0;
@@ -176,14 +178,14 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 					.append("\n" + draft.count(index) * draft.gifts.get(index).price() + " stars"
 							+ (plus ? "\nShift-click for maximum" : "\nShift-click to remove all"))));
 		}
-		review.setVisible(!reviewing);
+		review.visible = !reviewing;
 		review.active = !selected.isEmpty();
-		edit.setVisible(reviewing);
-		confirm.setVisible(reviewing);
+		edit.visible = reviewing;
+		confirm.visible = reviewing;
 		confirm.active = !draft.full() && !draft.noDestination();
 	}
 
-	@Override public void extractBackground(GuiGraphicsExtractor g) {
+	@Override public void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
 		g.fill(0, 0, width, height, 0x80091919);
 		int x = leftPos, y = topPos;
 		g.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, INK);
@@ -194,42 +196,42 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 		if (!menu.draft.reviewing()) g.fill(x + 154, y + 33, x + 155, y + 184, SHADE);
 	}
 
-	@Override protected void extractLabels(GuiGraphicsExtractor g) {
+	@Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
 		var draft = menu.draft;
-		g.item(Items.WRITABLE_BOOK.getDefaultInstance(), 9, 5);
-		g.text(font, title, 30, 10, WHITE, false);
+		g.renderItem(Items.WRITABLE_BOOK.getDefaultInstance(), 9, 5);
+		g.drawString(font, title, 30, 10, WHITE, false);
 		String stars = draft.remaining() + " / " + BUDGET + " stars left";
-		g.text(font, stars, 297 - font.width(stars), 10, GOLD, false);
+		g.drawString(font, stars, 297 - font.width(stars), 10, GOLD, false);
 		if (draft.reviewing()) {
-			g.text(font, "Dear Santa, for Christmas I would like…", 24, 33, RED, false);
+			g.drawString(font, "Dear Santa, for Christmas I would like…", 24, 33, RED, false);
 			String note = draft.full() ? "Make room in your inventory and try again."
 					: draft.noDestination() ? "No destination nearby. Remove the marked map."
 					: "Sending uses your one Christmas wish.";
-			g.text(font, note, 24, 174, RED, false);
+			g.drawString(font, note, 24, 174, RED, false);
 		} else {
-			g.text(font, "My list  " + selected.size() + " / " + MAX_LINES, 161, 35, RED, false);
+			g.drawString(font, "My list  " + selected.size() + " / " + MAX_LINES, 161, 35, RED, false);
 			if (selected.isEmpty()) {
-				g.text(font, "Choose up to eight gifts.", 161, 53, INK, false);
-				g.text(font, "Hover to see limits.", 161, 70, INK, false);
-				g.text(font, "One wish per player.", 161, 87, INK, false);
+				g.drawString(font, "Choose up to eight gifts.", 161, 53, INK, false);
+				g.drawString(font, "Hover to see limits.", 161, 70, INK, false);
+				g.drawString(font, "One wish per player.", 161, 87, INK, false);
 			}
 			String pages = results.isEmpty() ? "No matches" : (page + 1) + " / " + Math.ceilDiv(results.size(), PAGE_SIZE);
-			g.text(font, pages, 78 - font.width(pages) / 2, 184, PINE, false);
-			g.text(font, "Click to add • Shift-click for max", 11, 202, PINE, false);
+			g.drawString(font, pages, 78 - font.width(pages) / 2, 184, PINE, false);
+			g.drawString(font, "Click to add • Shift-click for max", 11, 202, PINE, false);
 		}
 		for (int row = 0; row < selected.size(); row++) {
 			int index = selected.get(row);
 			var gift = draft.gifts.get(index);
 			int x = draft.reviewing() ? 24 : 161;
 			int y = draft.reviewing() ? 44 + row * 16 : 48 + row * 17;
-			g.item(gift.sample(), x, y);
+			g.renderItem(gift.sample(), x, y);
 			String name = (draft.count(index) == 1 && !draft.reviewing() ? "" : draft.count(index) + "× ") + gift.label().getString();
 			int width = draft.reviewing() ? 191 : 84;
 			String label = font.width(name) <= width ? name : font.plainSubstrByWidth(name, width - 7) + "…";
-			g.text(font, label, x + 18, y + 4, draft.missingIndex() == index ? RED : INK, false);
+			g.drawString(font, label, x + 18, y + 4, draft.missingIndex() == index ? RED : INK, false);
 			if (draft.reviewing()) {
 				String cost = draft.count(index) * gift.price() + " stars";
-				g.text(font, cost, 282 - font.width(cost), y + 4, PINE, false);
+				g.drawString(font, cost, 282 - font.width(cost), y + 4, PINE, false);
 			}
 		}
 	}
@@ -247,17 +249,17 @@ public final class WishScreen extends AbstractContainerScreen<WishMenu> {
 
 		@Override public void onPress(InputWithModifiers input) { action.accept(input); }
 
-		@Override protected void extractContents(GuiGraphicsExtractor g) {
+		@Override protected void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-			g.fill(x, y, x + w, y + h, isHighlighted() ? RED : stack.isEmpty() ? INK : SHADE);
-			g.fill(x + 1, y + 1, x + w - 1, y + h - 1, !active ? SHADE : isHighlighted() ? GOLD : color);
+			g.fill(x, y, x + w, y + h, isHoveredOrFocused() ? RED : stack.isEmpty() ? INK : SHADE);
+			g.fill(x + 1, y + 1, x + w - 1, y + h - 1, !active ? SHADE : isHoveredOrFocused() ? GOLD : color);
 			if (!stack.isEmpty()) {
-				g.item(stack, x + 5, y + 2);
+				g.renderItem(stack, x + 5, y + 2);
 				String label = Integer.toString(price);
-				g.text(font, label, x + (w - font.width(label)) / 2, y + 19, INK, false);
+				g.drawString(font, label, x + (w - font.width(label)) / 2, y + 19, INK, false);
 			} else {
-				g.text(font, getMessage(), x + (w - font.width(getMessage())) / 2, y + (h - 8) / 2,
-						!active || isHighlighted() ? INK : WHITE, false);
+				g.drawString(font, getMessage(), x + (w - font.width(getMessage())) / 2, y + (h - 8) / 2,
+						!active || isHoveredOrFocused() ? INK : WHITE, false);
 			}
 		}
 	}

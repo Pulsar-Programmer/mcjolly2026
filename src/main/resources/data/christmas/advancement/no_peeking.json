@@ -16,14 +16,20 @@
     "open_present": {
       "trigger": "minecraft:default_block_use",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": [
-            "christmas:red_present",
-            "christmas:green_present",
-            "christmas:blue_present"
-          ]
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "christmas:red_present",
+                  "christmas:green_present",
+                  "christmas:blue_present"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "advent_day": {

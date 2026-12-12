@@ -16,28 +16,46 @@
     "gingerbread_block": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:gingerbread_block"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:gingerbread_block"
+              }
+            }
+          }
+        ]
       }
     },
     "gingerbread_stairs": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:gingerbread_stairs"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:gingerbread_stairs"
+              }
+            }
+          }
+        ]
       }
     },
     "gingerbread_slab": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:gingerbread_slab"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:gingerbread_slab"
+              }
+            }
+          }
+        ]
       }
     },
     "advent_day": {

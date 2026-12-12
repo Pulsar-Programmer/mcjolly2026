@@ -151,6 +151,11 @@ public final class WishCatalog {
 					new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(0xb02e26), IntList.of(), false, false));
 			gifts.add(gift(sample, id.toString(), price(sample, path)));
 		}
+		WishMaps.DESTINATIONS.keySet().stream().sorted().forEach(path -> {
+			var map = new ItemStack(Items.FILLED_MAP);
+			map.set(DataComponents.ITEM_NAME, WishMaps.name(path));
+			gifts.add(gift(map, "minecraft:" + path, 30));
+		});
 		var nest = new ItemStack(Items.BEE_NEST);
 		nest.set(DataComponents.BEES, new Bees(List.of(Occupant.create(0), Occupant.create(100), Occupant.create(200))));
 		gifts.add(new Gift(nest, "minecraft:bee_nest_with_bees", 20, 1));

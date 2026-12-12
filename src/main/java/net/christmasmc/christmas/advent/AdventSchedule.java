@@ -42,7 +42,7 @@ public final class AdventSchedule extends SavedData {
 	private static final Map<String, Integer> ITEMS = new HashMap<>();
 	private static final Map<String, Integer> ADVANCEMENTS = new HashMap<>();
 	private static final String[] TITLES = new String[LAST_DAY + 1];
-	private static final SavedDataType<AdventSchedule> DATA = new SavedDataType<>(ChristmasMod.id("advent_schedule"),
+	private static final SavedDataType<AdventSchedule> DATA = new SavedDataType<>("christmas_advent_schedule",
 			() -> new AdventSchedule(AUTO), Codec.intRange(AUTO, LAST_DAY).fieldOf("override").codec()
 					.xmap(AdventSchedule::new, state -> state.override), DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 	public static final AdventDayTrigger DAY_TRIGGER = new AdventDayTrigger();
@@ -71,7 +71,7 @@ public final class AdventSchedule extends SavedData {
 	}
 
 	private static AdventSchedule state(MinecraftServer server) {
-		return server.getDataStorage().computeIfAbsent(DATA);
+		return server.overworld().getDataStorage().computeIfAbsent(DATA);
 	}
 
 	public static int dayForDate(LocalDate date, int year) {
@@ -123,8 +123,8 @@ public final class AdventSchedule extends SavedData {
 
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.TRIGGER_TYPES, ChristmasMod.id("advent_day"), DAY_TRIGGER);
-		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ChristmasMod.id("advent_day"), AdventLootCondition.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(DayPayload.TYPE, DayPayload.CODEC);
+		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ChristmasMod.id("advent_day"), AdventLootCondition.TYPE);
+		PayloadTypeRegistry.playS2C().register(DayPayload.TYPE, DayPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			int day = day(server);
 			sync(handler.player, day);
@@ -153,7 +153,7 @@ public final class AdventSchedule extends SavedData {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
 			var command = Commands.literal("day").executes(context -> report(context.getSource()));
-			var operator = Commands.<net.minecraft.commands.CommandSourceStack>hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
+			var operator = Commands.<net.minecraft.commands.CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS);
 			command.then(Commands.literal("auto").requires(operator)
 					.executes(context -> { setOverride(context.getSource().getServer(), AUTO); return report(context.getSource()); }));
 			for (int day = 0; day <= LAST_DAY; day++) {
@@ -175,7 +175,7 @@ public final class AdventSchedule extends SavedData {
 	}
 
 	private static void sync(ServerPlayer player, int day) {
-		var recipes = player.level().getServer().getRecipeManager().getLearnableRecipes();
+		var recipes = player.level().getServer().getRecipeManager().getRecipes();
 		List<RecipeHolder<?>> locked = recipes.stream().filter(recipe -> itemDay(recipe.id().identifier()) > day).toList();
 		List<RecipeHolder<?>> open = recipes.stream().filter(recipe -> {
 			int required = itemDay(recipe.id().identifier());

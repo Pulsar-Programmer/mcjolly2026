@@ -1,8 +1,10 @@
 package net.christmasmc.christmas.client;
 
 import net.minecraft.client.Minecraft;
-import net.christmasmc.christmas.ChristmasMod;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.christmasmc.christmas.advent.AdventEntities;
+import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
@@ -14,10 +16,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -44,6 +44,7 @@ public class ChristmasModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModModelLayers.register();
 		FestiveHeadwear.register();
+		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.TRANSLUCENT, AdventContent.GUMDROP, AdventContent.SNOWGLOBE);
 		GrappleRenderer.register();
 
 		registerRenderer(ModEntities.ELF, ElfRenderer::new);
@@ -54,19 +55,15 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", .95f, ModModelLayers.NUTCRACKER));
 		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
-		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
-		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("toymakers_workbench"), toymaker);
-		MenuScreens.ScreenConstructor<WishMenu, WishScreen> wishes = WishScreen::new;
-		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("wish_list"), wishes);
-
-		MenuScreens.ScreenConstructor<GiftWrapperMenu, GiftWrapperScreen> wrapper = GiftWrapperScreen::new;
-		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("gift_wrapper"), wrapper);
+		MenuScreens.<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen>register(ToymakerMenu.TYPE, (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title));
+		MenuScreens.register(WishMenu.TYPE, WishScreen::new);
+		MenuScreens.register(GiftWrapperMenu.TYPE, GiftWrapperScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(AdventSchedule.DayPayload.TYPE, (payload, context) -> {
 			int previous = adventDay;
 			adventDay = payload.day();
 			if (previous >= 0 && adventDay > previous) {
-				SystemToast.add(context.client().gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+				SystemToast.add(context.client().getToastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
 						Component.literal("December " + (adventDay + 12)), Component.literal(AdventSchedule.title(adventDay)));
 			}
 		});
@@ -88,7 +85,7 @@ public class ChristmasModClient implements ClientModInitializer {
 		});
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> sleighs.remove(entity));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sleighs.clear());
-		ClientTickEvents.END_LEVEL_TICK.register(level -> {
+		ClientTickEvents.END_WORLD_TICK.register(level -> {
 			for (SleighEntity sleigh : sleighs) {
 				if (sleigh.level() == level && !sleigh.isRemoved()) sleigh.positionClientTeam();
 			}
@@ -103,15 +100,15 @@ public class ChristmasModClient implements ClientModInitializer {
 		}
 		sleigh.setDriverInput(player.input.keyPresses);
 		if (this.drivenSleigh != sleigh) {
-			player.sendOverlayMessage(Component.translatable("entity.christmas.sleigh.controls",
+			player.displayClientMessage(Component.translatable("entity.christmas.sleigh.controls",
 					client.options.keyUp.getTranslatedKeyMessage(), client.options.keyLeft.getTranslatedKeyMessage(),
 					client.options.keyRight.getTranslatedKeyMessage(), client.options.keyDown.getTranslatedKeyMessage(),
-					client.options.keyJump.getTranslatedKeyMessage(), client.options.keyShift.getTranslatedKeyMessage()));
+					client.options.keyJump.getTranslatedKeyMessage(), client.options.keyShift.getTranslatedKeyMessage()), true);
 			this.drivenSleigh = sleigh;
 		}
 	}
 
 	private static <T extends Entity> void registerRenderer(EntityType<? extends T> type, EntityRendererProvider<T> renderer) {
-		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, EntityType.getKey(type), renderer);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, renderer);
 	}
 }

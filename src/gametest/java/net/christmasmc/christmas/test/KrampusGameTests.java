@@ -3,11 +3,12 @@ package net.christmasmc.christmas.test;
 import static net.christmasmc.christmas.entity.KrampusMove.*;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
@@ -27,7 +28,7 @@ public class KrampusGameTests {
 
 		Boss(GameTestHelper helper, boolean rex) {
 			super(rex ? AdventEntities.REX : ModEntities.KRAMPUS, helper.getLevel());
-			helper.moveTo(this, START);
+			this.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START)));
 		}
 
 		@Override public boolean hasLineOfSight(Entity target) { return visible; }
@@ -45,15 +46,15 @@ public class KrampusGameTests {
 	@GameTest
 	public void krampusChainPullLimitsVerticalLaunch(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
-		helper.moveTo(boss, START.above(12));
+		boss.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.above(12))));
 		BlockPos midrange = START.offset(6, 6, 0);
 		var creative = helper.makeMockPlayer(GameType.CREATIVE);
-		helper.moveTo(creative, midrange);
+		creative.setPos(Vec3.atBottomCenterOf(helper.absolutePos(midrange)));
 		boss.setTarget(creative);
 		boss.advance(161);
 		helper.assertTrue(boss.move() == IDLE && !creative.hasEffect(MobEffects.SLOWNESS), "Leave creative players alone");
 
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, midrange);
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, midrange);
 		boss.setTarget(pig);
 		boss.await(helper, CHAIN);
 		boss.advance(CHAIN.windup - 1);
@@ -72,10 +73,10 @@ public class KrampusGameTests {
 	@GameTest
 	public void dodgingChainsStaggersKrampus(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(5));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(5));
 		boss.setTarget(pig);
 		boss.await(helper, CHAIN);
-		helper.moveTo(pig, START.east(5).south(3));
+		pig.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.east(5).south(3))));
 		boss.advance(CHAIN.windup);
 		helper.assertTrue(boss.move() == STAGGER && !pig.hasEffect(MobEffects.SLOWNESS), "Dodge should break the chain");
 		boss.advance(STAGGER.windup - 1);
@@ -86,7 +87,7 @@ public class KrampusGameTests {
 	@GameTest
 	public void furyWaveCanBeJumpedButEchoes(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(3));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(3));
 		boss.setTarget(pig);
 		boss.setHealth(boss.getMaxHealth() / 2);
 		boss.await(helper, QUAKE);
@@ -104,12 +105,12 @@ public class KrampusGameTests {
 	@GameTest
 	public void chargeCommitsAndStunsOnCollision(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(3));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(3));
 		boss.setTarget(pig);
 		boss.await(helper, CHARGE);
 		helper.setBlock(START.east().below(), Blocks.STONE);
 		var direction = boss.aim().subtract(boss.origin()).normalize();
-		helper.moveTo(pig, START.south(3));
+		pig.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.south(3))));
 		boss.advance(CHARGE.windup);
 		helper.assertTrue(boss.getDeltaMovement().dot(direction) > .8, "Rush must stay in the warned lane");
 		boss.horizontalCollision = true;
@@ -122,11 +123,11 @@ public class KrampusGameTests {
 	@GameTest
 	public void coalRainLocksMarksAndRespectsCover(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(3));
-		helper.moveTo(boss, START.above(17));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(3));
+		boss.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.above(17))));
 		boss.setTarget(pig);
 		boss.await(helper, COAL);
-		helper.moveTo(pig, START.east(3).south(3));
+		pig.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.east(3).south(3))));
 		boss.advance(COAL.windup);
 		helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), "Moving clear of the locked marks must dodge the blast");
 		boss.await(helper, COAL);
@@ -143,7 +144,7 @@ public class KrampusGameTests {
 	@GameTest
 	public void rexReversesTheSafeRing(GameTestHelper helper) {
 		Boss rex = new Boss(helper, true);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(6));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(6));
 		rex.setTarget(pig);
 		rex.await(helper, TOLL_OUT);
 		rex.advance(TOLL_OUT.windup);
@@ -156,7 +157,7 @@ public class KrampusGameTests {
 	@GameTest
 	public void rexRitualCanBeBrokenOrCancelled(GameTestHelper helper) {
 		Boss rex = new Boss(helper, true);
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(3));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(3));
 		rex.setTarget(pig);
 		rex.setHealth(210);
 		rex.await(helper, RITUAL);
@@ -176,10 +177,10 @@ public class KrampusGameTests {
 	@GameTest
 	public void rexRitualHitsThePartyButSparesBystanders(GameTestHelper helper) {
 		Boss rex = new Boss(helper, true);
-		var target = helper.spawnWithNoFreeWill(EntityTypes.COW, START.east(3));
-		var bystander = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.south(2));
+		var target = helper.spawnWithNoFreeWill(EntityType.COW, START.east(3));
+		var bystander = helper.spawnWithNoFreeWill(EntityType.PIG, START.south(2));
 		var ally = helper.makeMockPlayer(GameType.SURVIVAL);
-		helper.moveTo(ally, START.south(4));
+		ally.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.south(4))));
 		helper.getLevel().addFreshEntity(ally);
 		rex.setHealth(200);
 		rex.setTarget(target);
@@ -197,15 +198,15 @@ public class KrampusGameTests {
 	@GameTest
 	public void midnightRetargetsSecondCoalVolley(GameTestHelper helper) {
 		Boss rex = new Boss(helper, true);
-		helper.moveTo(rex, START.above(24));
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(3));
+		rex.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.above(24))));
+		var pig = helper.spawnWithNoFreeWill(EntityType.PIG, START.east(3));
 		rex.setHealth(100);
 		rex.setTarget(pig);
 		rex.await(helper, RITUAL);
 		rex.advance(RITUAL.windup);
 		helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), "A target outside the arena is safe");
 		rex.await(helper, COAL);
-		helper.moveTo(pig, START.east(6).south(3));
+		pig.setPos(Vec3.atBottomCenterOf(helper.absolutePos(START.east(6).south(3))));
 		rex.advance(COAL.windup);
 		helper.assertTrue(rex.move() == COAL && rex.aim().closerThan(pig.position(), .01)
 				&& pig.getHealth() == pig.getMaxHealth(), "Dodging diagonally should lead to a newly aimed warning");

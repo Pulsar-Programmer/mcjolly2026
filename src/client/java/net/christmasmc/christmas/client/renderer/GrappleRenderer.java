@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -46,13 +46,13 @@ public final class GrappleRenderer {
 			if (!client.isPaused()) active.removeIf(shot -> shot.tick(client.level));
 		});
 
-		LevelRenderEvents.END_EXTRACTION.register(context -> {
+		WorldRenderEvents.END_EXTRACTION.register(context -> {
 			if (active.isEmpty()) return;
-			float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
+			float partial = context.tickCounter().getGameTimeDeltaPartialTick(false);
 			boolean minimal = Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL;
 			List<Chain> chains = new ArrayList<>();
 			for (Shot shot : active) {
-				if (shot.owner.level() != context.level()) continue;
+				if (shot.owner.level() != context.world()) continue;
 				Vec3 start = shot.hand(context.camera(), partial);
 				Vec3 span = shot.anchor(partial).subtract(start);
 				if (span.lengthSqr() > 32 * 32) continue; // Teleport during the pull.
@@ -62,12 +62,12 @@ public final class GrappleRenderer {
 				double pulse = minimal ? -1 : (age - LATCH) / (RELEASE - LATCH);
 				chains.add(new Chain(start.subtract(context.camera().position()), span.scale(extension), pulse));
 			}
-			context.levelState().setData(CHAINS, chains);
+			context.worldState().setData(CHAINS, chains);
 		});
-		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
-			var chains = context.levelState().getData(CHAINS);
+		WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
+			var chains = context.worldState().getData(CHAINS);
 			if (chains == null) return;
-			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(),
+			context.commandQueue().submitCustomGeometry(context.matrices(), RenderTypes.debugQuads(),
 					(pose, vertices) -> {
 						var mesh = new GrappleMesh(pose, vertices);
 						for (Chain chain : chains) mesh.draw(chain.start, chain.span, chain.pulse);
@@ -96,7 +96,7 @@ public final class GrappleRenderer {
 		Vec3 hand(Camera camera, float partial) {
 			int side = (owner.getMainArm() == HumanoidArm.RIGHT) != shot.offHand() ? 1 : -1;
 			if (camera.entity() == owner && !camera.isDetached()) {
-				return camera.position().add(camera.getNearPlane(camera.getFov())
+				return camera.position().add(camera.getNearPlane()
 						.getPointOnPlane(.56f * side, -.57f).scale(12));
 			}
 			float yaw = (float) Math.toRadians(owner.getPreciseBodyRotation(partial));

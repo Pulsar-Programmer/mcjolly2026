@@ -22,15 +22,21 @@ import net.christmasmc.christmas.client.ModModelLayers;
 import net.christmasmc.christmas.client.model.SleighModel;
 
 public class SleighRenderer extends AbstractBoatRenderer {
+	private static final net.minecraft.resources.Identifier TEXTURE = ChristmasMod.id("textures/entity/sleigh.png");
 	private final SleighModel model;
 	private final Model.Simple waterMask;
 
 	public SleighRenderer(EntityRendererProvider.Context context) {
-		super(context, ChristmasMod.id("textures/entity/sleigh.png"));
+		super(context);
 		this.model = new SleighModel(context.bakeLayer(ModModelLayers.SLEIGH));
 		MeshDefinition mask = new MeshDefinition();
 		mask.getRoot().addOrReplaceChild("mask", CubeListBuilder.create().addBox(-12, 0, -6, 22, 0, 12), PartPose.ZERO);
 		this.waterMask = new Model.Simple(LayerDefinition.create(mask, 128, 128).bakeRoot(), texture -> RenderTypes.waterMask());
+	}
+
+	@Override
+	protected net.minecraft.client.renderer.rendertype.RenderType renderType() {
+		return RenderTypes.entityCutoutNoCull(TEXTURE);
 	}
 
 	@Override
@@ -58,8 +64,8 @@ public class SleighRenderer extends AbstractBoatRenderer {
 	@Override
 	protected void submitTypeAdditions(BoatRenderState state, PoseStack poses, SubmitNodeCollector collector, int light) {
 		if (!state.isUnderWater) {
-			collector.submitModel(this.waterMask, Unit.INSTANCE, poses, this.texture, light,
-					OverlayTexture.NO_OVERLAY, state.outlineColor);
+			collector.submitModel(this.waterMask, Unit.INSTANCE, poses, RenderTypes.waterMask(), light,
+					OverlayTexture.NO_OVERLAY, state.outlineColor, null);
 		}
 	}
 

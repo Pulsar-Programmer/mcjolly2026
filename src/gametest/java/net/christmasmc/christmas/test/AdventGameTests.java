@@ -48,7 +48,7 @@ public class AdventGameTests {
 			helper.assertTrue(loot.size() == 1 && loot.getFirst().is(AdventContent.PEPPERMINT_CRYSTAL), "Pickaxe should yield a crystal on day 1");
 			helper.assertTrue(Block.getDrops(ore, level, pos, null, null, ItemStack.EMPTY).isEmpty(), "Bare hands should not yield crystals");
 			var smelting = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, crystal, level).orElseThrow();
-			helper.assertTrue(smelting.value().assemble(crystal).is(AdventContent.PEPPERMINT_SHARD), "Crystal should smelt into a shard");
+			helper.assertTrue(smelting.value().assemble(crystal, helper.getLevel().registryAccess()).is(AdventContent.PEPPERMINT_SHARD), "Crystal should smelt into a shard");
 		} finally {
 			AdventSchedule.setOverride(server, 13);
 		}
@@ -131,7 +131,7 @@ public class AdventGameTests {
 		helper.assertFalse(menu.clickMenuButton(player, 99), "Reject unknown colors");
 		helper.assertTrue(menu.clickMenuButton(player, 0), "Manual wrapping needs no power");
 		var result = machine.getItem(1);
-		var contents = result.get(DataComponents.CONTAINER).itemCopies().toList();
+		var contents = result.get(DataComponents.CONTAINER).stream().toList();
 		helper.assertTrue(contents.size() == 2 && contents.get(0).getCount() == 8 && contents.get(1).getCount() == 3,
 				"Keep both stacks and their counts");
 		helper.assertFalse(menu.getSlot(0).mayPlace(result), "Cannot nest filled presents");
@@ -193,7 +193,7 @@ public class AdventGameTests {
 		var santa = helper.spawn(AdventEntities.SANTA, POS.east());
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(AdventContent.WORKSHOP_COIN, 16));
 		int presentsBefore = player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem());
-		player.interactOn(santa, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+		player.interactOn(santa, net.minecraft.world.InteractionHand.MAIN_HAND);
 		helper.assertTrue(player.getInventory().countItem(AdventContent.WORKSHOP_COIN) == 0, "Santa accepts exactly sixteen Workshop Coins");
 		helper.assertTrue(AdventSchedule.earned(player, "believe"), "Speaking to Santa should earn Believe");
 		helper.assertTrue(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()) == presentsBefore + 1,
@@ -208,7 +208,7 @@ public class AdventGameTests {
 		helper.spawn(AdventEntities.GINGERBREAD_GOLEM, POS.south());
 		helper.spawn(AdventEntities.REX, POS.west());
 		var level = helper.getLevel();
-		var template = level.getServer().getStructureTemplateManager().get(ChristmasMod.id("north_pole_outpost"));
+		var template = level.getStructureManager().get(ChristmasMod.id("north_pole_outpost"));
 		helper.assertTrue(template.isPresent(), "Outpost NBT must load");
 		helper.assertValueEqual(template.orElseThrow().getSize().getX(), 13, "Outpost width");
 		helper.assertEntityPresent(AdventEntities.SANTA);

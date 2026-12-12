@@ -17,46 +17,76 @@
     "red_ornament": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:red_ornament"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:red_ornament"
+              }
+            }
+          }
+        ]
       }
     },
     "green_ornament": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:green_ornament"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:green_ornament"
+              }
+            }
+          }
+        ]
       }
     },
     "blue_ornament": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:blue_ornament"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:blue_ornament"
+              }
+            }
+          }
+        ]
       }
     },
     "gold_ornament": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:gold_ornament"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:gold_ornament"
+              }
+            }
+          }
+        ]
       }
     },
     "fairy_lights": {
       "trigger": "minecraft:placed_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:match_block",
-          "blocks": "christmas:fairy_lights"
-        }
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "christmas:fairy_lights"
+              }
+            }
+          }
+        ]
       }
     },
     "advent_day": {

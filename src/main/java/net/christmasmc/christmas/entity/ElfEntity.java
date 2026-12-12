@@ -7,7 +7,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -117,7 +116,7 @@ public class ElfEntity extends PathfinderMob {
 			ItemStack gift = this.pickGift();
 
 			if (!player.getInventory().add(gift)) {
-				player.drop(gift, false, Prediction.SERVER_ONLY);
+				player.drop(gift, false);
 			}
 
 			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0, this.getZ(), 8, 0.3, 0.3, 0.3, 0.0);
@@ -182,7 +181,7 @@ public class ElfEntity extends PathfinderMob {
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		SoundEvents.SNOW.stepSound().ifPresent(sound -> this.playSound(sound, 0.15f, 1.4f));
+		this.playSound(SoundEvents.SNOW_STEP, 0.15f, 1.4f);
 	}
 
 }

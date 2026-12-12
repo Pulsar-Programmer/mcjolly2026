@@ -23,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -51,7 +50,7 @@ public final class AdventEvents {
 	private AdventEvents() {}
 
 	public static void give(Player player, ItemStack reward) {
-		if (!player.getInventory().add(reward)) player.drop(reward, false, Prediction.SERVER_ONLY);
+		if (!player.getInventory().add(reward)) player.drop(reward, false);
 	}
 
 	public static int naughtiness(ServerPlayer player) { return player.getAttachedOrElse(NAUGHTY, 0); }
@@ -101,12 +100,12 @@ public final class AdventEvents {
 					reputation(attacker, 2);
 				}
 				if (source.getDirectEntity() == attacker && attacker.isSprinting() && attacker.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.ANTLER_CROWN)) {
-					entity.knockback(1.1, attacker.getX() - entity.getX(), attacker.getZ() - entity.getZ(), source, taken);
+					entity.knockback(1.1, attacker.getX() - entity.getX(), attacker.getZ() - entity.getZ());
 				}
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof KrampusEntity && entity.entityTags().contains("christmas.ambush")
+			if (entity instanceof KrampusEntity && entity.getTags().contains("christmas.ambush")
 					&& source.getEntity() instanceof ServerPlayer survivor) {
 				AdventSchedule.progress(survivor, "on_the_naughty_list", "survive");
 			}
@@ -163,7 +162,7 @@ public final class AdventEvents {
 
 	public static boolean elfTrade(ElfEntity elf, ServerPlayer player, ItemStack held, boolean tinker, int experience) {
 		if (held.is(ModItems.GINGERBREAD_COOKIE) && held.getCount() >= 4) {
-			long day = Math.floorDiv(player.level().getOverworldClockTime(), 24_000);
+			long day = Math.floorDiv(player.level().getDayTime(), 24_000);
 			if (day <= player.getAttachedOrElse(ELF_TASK, Long.MIN_VALUE)) {
 				player.sendSystemMessage(Component.literal("Your next Elf delivery opens at dawn."), true);
 				return false;

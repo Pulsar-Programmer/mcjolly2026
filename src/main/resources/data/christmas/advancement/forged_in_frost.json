@@ -17,7 +17,7 @@
     "craft_frost_sword": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipes": "christmas:frost_sword"
+        "recipe_id": "christmas:frost_sword"
       }
     },
     "advent_day": {

@@ -10,9 +10,11 @@
           "name": "christmas:gingerbread_block"
         }
       ],
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      }
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ],
   "random_sequence": "christmas:blocks/gingerbread_block"

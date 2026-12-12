@@ -8,9 +8,9 @@
         {
           "type": "minecraft:item",
           "name": "christmas:candy_cane",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 0,
@@ -18,7 +18,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "enchantment": "minecraft:looting",
               "count": {
                 "type": "minecraft:uniform",
@@ -29,10 +29,12 @@
           ]
         }
       ],
-      "condition": {
-        "type": "christmas:advent_day",
-        "min_day": 4
-      }
+      "conditions": [
+        {
+          "condition": "christmas:advent_day",
+          "min_day": 4
+        }
+      ]
     }
   ],
   "random_sequence": "christmas:entities/elf"

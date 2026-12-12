@@ -7,14 +7,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 
 import net.christmasmc.christmas.ChristmasMod;
 
 public final class ModCreativeTab {
 	public static final ResourceKey<CreativeModeTab> KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), ChristmasMod.id("christmas"));
 
-	public static final CreativeModeTab TAB = FabricCreativeModeTab.builder()
+	public static final CreativeModeTab TAB = FabricItemGroup.builder()
 			.icon(() -> new ItemStack(ModItems.CANDY_CANE))
 			.title(Component.translatable("itemGroup.christmas"))
 			.displayItems((params, output) -> {
