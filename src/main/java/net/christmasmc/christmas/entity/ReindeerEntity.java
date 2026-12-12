@@ -32,14 +32,19 @@ public class ReindeerEntity extends AbstractHorse {
 			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> HITCHED_SLEIGH_ID =
 			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
-	private boolean starlightFed;
+	private static final double STARLIGHT_SPEED = .10;
+	private static final double STARLIGHT_JUMP = .24;
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> STARLIGHT_FED =
+			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
 	@Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder data) {
 		super.defineSynchedData(data);
 		data.define(RED_NOSE, false);
+		data.define(STARLIGHT_FED, false);
 		data.define(HITCHED_SLEIGH_ID, -1);
 	}
 
+	public boolean isStarlightFed() { return entityData.get(STARLIGHT_FED); }
 	public boolean isRedNosed() { return entityData.get(RED_NOSE); }
 	public void setHitchedSleighId(int sleighId) { entityData.set(HITCHED_SLEIGH_ID, sleighId); }
 	public boolean isHitchedToSleigh() { return entityData.get(HITCHED_SLEIGH_ID) != -1; }
@@ -53,12 +58,22 @@ public class ReindeerEntity extends AbstractHorse {
 	@Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput data) {
 		super.addAdditionalSaveData(data);
 		data.putBoolean("advent_red_nose", isRedNosed());
-		data.putBoolean("advent_starlight_fed", starlightFed);
+		data.putBoolean("advent_starlight_fed", isStarlightFed());
+		if (isStarlightFed()) data.putInt("advent_starlight_version", 2);
 	}
 	@Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput data) {
 		super.readAdditionalSaveData(data);
 		entityData.set(RED_NOSE, data.getBooleanOr("advent_red_nose", false));
-		starlightFed = data.getBooleanOr("advent_starlight_fed", false);
+		entityData.set(STARLIGHT_FED, data.getBooleanOr("advent_starlight_fed", false));
+		if (isStarlightFed() && data.getIntOr("advent_starlight_version", 1) < 2) {
+			// Older saves already include the original bonuses in the base attributes.
+			addStarlightBonuses(STARLIGHT_SPEED - .035, STARLIGHT_JUMP - .12);
+		}
+	}
+
+	private void addStarlightBonuses(double speed, double jump) {
+		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + speed);
+		getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(getAttributeBaseValue(Attributes.JUMP_STRENGTH) + jump);
 	}
 
 	@Nullable SleighEntity hitchedSleigh() {
@@ -142,10 +157,17 @@ public class ReindeerEntity extends AbstractHorse {
 			return InteractionResult.SUCCESS;
 		}
 		boolean starlight = held.is(net.christmasmc.christmas.advent.AdventContent.STARLIGHT_CARROT);
-		if (starlight && isTamed() && !starlightFed && !level().isClientSide()) {
-			starlightFed = true;
-			getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + .035);
-			getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(getAttributeBaseValue(Attributes.JUMP_STRENGTH) + .12);
+		if (starlight && isTamed() && !isStarlightFed()) {
+			if (!(level() instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+			entityData.set(STARLIGHT_FED, true);
+			addStarlightBonuses(STARLIGHT_SPEED, STARLIGHT_JUMP);
+			server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+					getX(), getY() + 1, getZ(), 16, .4, .4, .4, .05);
+			playSound(SoundEvents.HORSE_EAT, 1, 1.2f);
+			if (player instanceof net.minecraft.server.level.ServerPlayer feeder) {
+				feeder.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+						"Faster running, higher jumps and +25% sleigh speed when hitched!"), true);
+			}
 			held.consume(1, player);
 			if (!isBaby() && canFallInLove()) setInLove(player);
 			return InteractionResult.SUCCESS;

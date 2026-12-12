@@ -45,6 +45,7 @@ public class SleighEntity extends Boat {
 	private static final int FLIGHT = 4;
 	private static final EntityDataAccessor<Integer> UPGRADES = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> TEAM_SIZE = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> STARLIGHT_COUNT = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> FIRST_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> SECOND_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
@@ -70,6 +71,7 @@ public class SleighEntity extends Boat {
 		super.defineSynchedData(data);
 		data.define(UPGRADES, 0);
 		data.define(TEAM_SIZE, 0);
+		data.define(STARLIGHT_COUNT, 0);
 		data.define(FLYING, false);
 		data.define(FIRST_DEER_ID, -1);
 		data.define(SECOND_DEER_ID, -1);
@@ -160,6 +162,7 @@ public class SleighEntity extends Boat {
 				stack.consume(1, player);
 				entityData.set(UPGRADES, entityData.get(UPGRADES) | flag);
 				playSound(ModSounds.JINGLE, 1, 1);
+				if (flag == FLIGHT) showFlightHint(serverPlayer);
 				if (firstDeer != null) AdventSchedule.progress(serverPlayer, "dasher_and_dancer", "hitch");
 			}
 			return InteractionResult.SUCCESS;
@@ -192,6 +195,7 @@ public class SleighEntity extends Boat {
 				}
 				deer.setAttached(HITCHED_TO, getUUID());
 				deer.setHitchedSleighId(getId());
+				if (deer.isRedNosed()) showFlightHint(owner);
 				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
 				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
@@ -235,6 +239,12 @@ public class SleighEntity extends Boat {
 		return uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer && deer.isAlive() && !deer.isVehicle() ? deer : null;
 	}
 
+	private void showFlightHint(ServerPlayer player) {
+		player.sendSystemMessage(Component.literal(has(FLIGHT)
+				? "Flight ready! Hold jump to climb and back to descend."
+				: "Apply Stardust to the sleigh to unlock flight."), true);
+	}
+
 	private boolean hasRedNose(ServerLevel level) {
 		var first = deer(level, firstDeer);
 		var second = deer(level, secondDeer);
@@ -254,12 +264,13 @@ public class SleighEntity extends Boat {
 		boolean driving = getControllingPassenger() instanceof Player;
 		int size = (first == null ? 0 : 1) + (second == null ? 0 : 1);
 		entityData.set(TEAM_SIZE, size);
+		entityData.set(STARLIGHT_COUNT, (first != null && first.isStarlightFed() ? 1 : 0)
+				+ (second != null && second.isStarlightFed() ? 1 : 0));
 		entityData.set(FIRST_DEER_ID, first != null ? first.getId() : -1);
 		entityData.set(SECOND_DEER_ID, second != null ? second.getId() : -1);
 		if (first != null) first.setHitchedSleighId(getId());
 		if (second != null) second.setHitchedSleighId(getId());
-		placeDeer(first, 2.3, second == null ? 0 : -.62, driving);
-		placeDeer(second, 2.3, .62, driving);
+		placeTeam(first, second, driving);
 		boolean flying = driving && has(FLIGHT) && hasRedNose(level);
 		if (flying || entityData.get(FLYING)) setNoGravity(flying);
 		entityData.set(FLYING, flying);
@@ -302,8 +313,25 @@ public class SleighEntity extends Boat {
 		return null;
 	}
 
+	private void placeTeam(ReindeerEntity first, ReindeerEntity second, boolean driving) {
+		// Keep the hitch order intact for shears. Only the formation changes.
+		if (first == null || second == null) {
+			placeDeer(first != null ? first : second, 2.3, 0, driving);
+		} else if (first.isRedNosed() != second.isRedNosed()) {
+			placeDeer(first.isRedNosed() ? first : second, 4.3, 0, driving);
+			placeDeer(first.isRedNosed() ? second : first, 2.3, 0, driving);
+		} else {
+			placeDeer(first, 2.3, -.62, driving);
+			placeDeer(second, 2.3, .62, driving);
+		}
+	}
+
 	private void placeDeer(ReindeerEntity deer, double distance, double side, boolean driving) {
 		if (deer == null) return;
+		if (level().isClientSide()) {
+			placeDeerClient(deer, distance, side);
+			return;
+		}
 		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
 		deer.getNavigation().stop();
 		deer.setDeltaMovement(Vec3.ZERO);
@@ -330,8 +358,13 @@ public class SleighEntity extends Boat {
 		int secondId = entityData.get(SECOND_DEER_ID);
 		ReindeerEntity first = firstId != -1 && level().getEntity(firstId) instanceof ReindeerEntity d ? d : null;
 		ReindeerEntity second = secondId != -1 && level().getEntity(secondId) instanceof ReindeerEntity d ? d : null;
-		placeDeerClient(first, 2.3, secondId == -1 ? 0 : -.62);
-		placeDeerClient(second, 2.3, .62);
+		// Keep the visible teammate in its slot while the other entity loads.
+		if (firstId != -1 && secondId != -1 && (first == null || second == null)) {
+			placeDeerClient(first, 2.3, -.62);
+			placeDeerClient(second, 2.3, .62);
+			return;
+		}
+		placeTeam(first, second, false);
 	}
 
 	private void placeDeerClient(ReindeerEntity deer, double distance, double side) {
@@ -365,6 +398,10 @@ public class SleighEntity extends Boat {
 		}
 	}
 
+	private double starlightBoost() {
+		return 1 + .25 * entityData.get(STARLIGHT_COUNT);
+	}
+
 	private void drive(Input input) {
 		boolean hop = input.jump() && !this.jumpWasDown;
 		this.jumpWasDown = input.jump();
@@ -377,9 +414,10 @@ public class SleighEntity extends Boat {
 		boolean grounded = this.onGround() && !afloat;
 		int steering = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
 		double speed = motion.horizontalDistance();
-		double teamBoost = 1 + .45 * entityData.get(TEAM_SIZE);
 
 		Surface surface = afloat ? Surface.WATER : grounded ? this.surface() : Surface.GROUND;
+		double boost = afloat ? 1 : starlightBoost();
+		if (surface == Surface.SNOW || surface == Surface.ICE) boost *= 1 + .45 * entityData.get(TEAM_SIZE);
 		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / surface.topSpeed, 1) : 1.5f;
 		this.turnRate = Mth.lerp(0.45f, this.turnRate, steering * turn);
 		this.setYRot(this.getYRot() + this.turnRate);
@@ -399,10 +437,10 @@ public class SleighEntity extends Boat {
 			along *= 0.66;
 			sideways = sideways.scale(0.66);
 		} else if (input.backward() != input.forward()) {
-			along += input.forward() ? surface.thrust * (surface == Surface.SNOW || surface == Surface.ICE ? teamBoost : 1) : -0.032;
+			along += input.forward() ? surface.thrust * boost : -0.032;
 		}
 
-		double topSpeed = surface.topSpeed * (surface == Surface.SNOW || surface == Surface.ICE ? teamBoost : 1);
+		double topSpeed = surface.topSpeed * boost;
 		along = Math.clamp(along * surface.glide, -0.15, topSpeed);
 		Vec3 horizontal = forward.scale(along).add(sideways.scale(surface.sideGrip));
 		double newSpeed = horizontal.horizontalDistance();
@@ -431,7 +469,7 @@ public class SleighEntity extends Boat {
 		Vec3 aim = Vec3.directionFromRotation(pitch, getYRot());
 		boolean santaGear = pilot.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(AdventContent.SANTA_HAT)
 				&& pilot.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(AdventContent.SANTA_COAT);
-		double speed = input.forward() ? santaGear ? .92 : .66 : input.backward() ? .12 : .30;
+		double speed = input.forward() ? (santaGear ? .92 : .66) * starlightBoost() : input.backward() ? .12 : .30;
 		double rise = input.jump() ? .31 : input.backward() ? -.25 : aim.y * speed - .035;
 		if (getY() > level().getMaxY() + 32) rise = Math.min(0, rise);
 		var next = new Vec3(aim.x * speed, rise, aim.z * speed);

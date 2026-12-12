@@ -154,6 +154,95 @@ public class SleighGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void redNoseLeadsWhenHitchedFirst(GameTestHelper helper) {
+		checkLeadAndFlight(helper, true);
+	}
+
+	@GameTest
+	public void redNoseLeadsWhenHitchedSecond(GameTestHelper helper) {
+		checkLeadAndFlight(helper, false);
+	}
+
+	private static void checkLeadAndFlight(GameTestHelper helper, boolean redFirst) {
+		setFloor(helper, Blocks.SNOW_BLOCK);
+		SleighEntity sleigh = sleighWithDriver(helper);
+		var owner = helper.makeMockServerPlayerInLevel();
+		owner.setGameMode(GameType.SURVIVAL);
+		var red = new ReindeerEntity(ModEntities.REINDEER, helper.getLevel()) {
+			@Override public boolean isRedNosed() { return true; }
+		};
+		var plain = new ReindeerEntity(ModEntities.REINDEER, helper.getLevel());
+		for (var deer : redFirst ? java.util.List.of(red, plain) : java.util.List.of(plain, red)) {
+			deer.setTamed(true);
+			deer.setOwner(owner);
+			deer.snapTo(sleigh.position().add(2, 0, 0), 0, 0);
+			helper.getLevel().addFreshEntity(deer);
+			owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.REINDEER_HARNESS));
+			sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			drive(sleigh, Input.EMPTY);
+			helper.assertTrue(deer.isHitchedToSleigh(), "Both reindeer should hitch");
+		}
+		helper.assertTrue(plain.getZ() > sleigh.getZ() && red.getZ() > plain.getZ() + 1,
+				"The red nose should lead the team in front of the sleigh");
+		helper.assertTrue(!sleigh.isNoGravity(), "Hitching alone should not unlock flight");
+		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.STARDUST));
+		sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		drive(sleigh, Input.EMPTY);
+		double startY = sleigh.getY();
+		for (int i = 0; i < 14; i++) drive(sleigh, HOP);
+		helper.assertTrue(sleigh.getY() > startY + 2, "Stardust should enable sustained climbing");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void starlightTeamBoostsLandAndFlight(GameTestHelper helper) {
+		setFloor(helper, Blocks.SNOW_BLOCK);
+		var sleigh = sleighWithDriver(helper);
+		var owner = helper.makeMockServerPlayerInLevel();
+		owner.setGameMode(GameType.SURVIVAL);
+		Vec3 start = sleigh.position();
+		var team = new ReindeerEntity[2];
+		for (int i = 0; i < team.length; i++) {
+			var deer = new ReindeerEntity(ModEntities.REINDEER, helper.getLevel()) {
+				@Override public boolean isRedNosed() { return true; }
+			};
+			team[i] = deer;
+			deer.setTamed(true);
+			deer.setOwner(owner);
+			deer.snapTo(start.add(2, 0, 0), 0, 0);
+			helper.getLevel().addFreshEntity(deer);
+			owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.REINDEER_HARNESS));
+			sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			drive(sleigh, Input.EMPTY);
+		}
+		double base = speedAfterGliding(helper, sleigh, start, Blocks.SNOW_BLOCK);
+		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.STARLIGHT_CARROT, 2));
+		team[0].mobInteract(owner, InteractionHand.MAIN_HAND);
+		drive(sleigh, Input.EMPTY);
+		double faster = speedAfterGliding(helper, sleigh, start, Blocks.SNOW_BLOCK);
+		helper.assertTrue(Math.abs(faster / base - 1.25) < .01, "One upgraded deer should give 25% more speed");
+
+		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.STARDUST));
+		sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		drive(sleigh, Input.EMPTY);
+		// Compare both impulses in midair, away from the runners' ground friction.
+		sleigh.setPos(start.add(0, 3, 0));
+		drive(sleigh, HOP);
+		sleigh.setDeltaMovement(Vec3.ZERO);
+		drive(sleigh, HOP);
+		double flight = sleigh.getDeltaMovement().horizontalDistance();
+		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.STARLIGHT_CARROT));
+		team[1].mobInteract(owner, InteractionHand.MAIN_HAND);
+		drive(sleigh, Input.EMPTY);
+		sleigh.setDeltaMovement(Vec3.ZERO);
+		drive(sleigh, HOP);
+		double boostedFlight = sleigh.getDeltaMovement().horizontalDistance();
+		helper.assertTrue(flight > 0 && Math.abs(boostedFlight / flight - 1.5 / 1.25) < .01,
+				"Two upgraded deer should give 50% total forward flight boost, got " + flight + " then " + boostedFlight);
+		helper.succeed();
+	}
+
 	private static SleighEntity sleighWithDriver(GameTestHelper helper) {
 		SleighEntity sleigh = new SleighEntity(ModEntities.SLEIGH, helper.getLevel(), () -> ModItems.SLEIGH) {
 			@Override
