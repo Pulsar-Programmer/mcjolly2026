@@ -7,7 +7,9 @@ import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.AdventWorld;
 import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.advent.WishMenu;
 import net.christmasmc.christmas.client.ToymakerScreen;
+import net.christmasmc.christmas.client.WishScreen;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.entity.KrampusMove;
 import net.christmasmc.christmas.entity.SleighEntity;
@@ -16,6 +18,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -24,12 +30,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -110,6 +116,8 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		try (var reopened = save.open()) {
 			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == 11),
 					"Reopening the world must retain the Advent override");
+			check(reopened.getServer().computeOnServer(server -> WishMenu.claimed(reopened.getConnection().getServerPlayer())),
+					"Reopening the world must retain the Christmas wish");
 			reopened.getServer().runCommand("christmas day auto");
 			int expected = AdventSchedule.dayForDate(java.time.LocalDate.now(java.time.ZoneId.of(
 					System.getProperty("christmas.timezone", "America/New_York"))), Integer.getInteger("christmas.year", 2026));
@@ -263,6 +271,8 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> s.overworld().getBlockState(plate).isAir()
 				&& !s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty());
 		server.runCommand("time set noon");
+		server.runCommand("data merge entity @e[type=christmas:santa,limit=1] {NoAI:1b}");
+		server.runCommand("tp @e[type=christmas:santa] 3.5 181 17.5 165 0");
 		server.runCommand("tp @a 3.5 181 14.5 0 0");
 		server.runCommand("item replace entity @a hotbar.0 with christmas:workshop_coin 16");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.WORKSHOP_COIN));
@@ -272,7 +282,56 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			return AdventSchedule.earned(player, "believe") && player.getInventory().contains(
 					stack -> stack.is(AdventContent.GOLDEN_PRESENT.asItem()));
 		});
+		context.waitTicks(32);
+		context.runOnClient(client -> {
+			client.gui.toastManager().clear();
+			client.gui.hud.getChat().clearMessages(false);
+		});
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		context.waitTicks(2);
 		context.takeScreenshot("santa");
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		server.runCommand("item replace entity @a hotbar.0 with minecraft:air");
+		context.waitFor(client -> client.player.getMainHandItem().isEmpty());
+		useOnEntity(context, AdventEntities.SANTA);
+		context.waitForScreen(WishScreen.class);
+		clickWish(context, "Diamond");
+		context.waitFor(client -> client.player.containerMenu instanceof WishMenu menu && menu.draft.remaining() == 485);
+		clickWish(context, "Elytra");
+		clickWish(context, "Jungle Sapling");
+		context.waitFor(client -> client.player.containerMenu instanceof WishMenu menu && menu.draft.remaining() == 283);
+		clickWish(context, ">");
+		context.runOnClient(client -> {
+			var screen = (WishScreen) client.gui.screen();
+			var field = screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+			var click = new MouseButtonEvent(field.getX() + 7, field.getY() + 7, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+			screen.mouseClicked(click, false);
+			screen.mouseReleased(click);
+		});
+		context.getInput().typeChars("mending");
+		clickWish(context, "Mending");
+		context.waitFor(client -> client.player.containerMenu instanceof WishMenu menu && menu.draft.remaining() == 223);
+		clickWish(context, "×");
+		context.takeScreenshot("wish-list");
+		clickWish(context, "Review wish");
+		context.waitFor(client -> client.player.containerMenu instanceof WishMenu menu && menu.draft.reviewing());
+		context.takeScreenshot("wish-review");
+		clickWish(context, "Send to Santa");
+		context.waitFor(client -> client.gui.screen() == null && client.player.getInventory().countItem(Items.DIAMOND) == 1
+				&& client.player.getInventory().countItem(Items.ELYTRA) == 1
+				&& client.player.getInventory().countItem(Items.ENCHANTED_BOOK) == 1);
+	}
+
+	private static void clickWish(ClientGameTestContext context, String label) {
+		context.waitTick();
+		context.runOnClient(client -> {
+			var screen = (WishScreen) client.gui.screen();
+			var button = screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
+					.filter(b -> b.isVisible() && b.active && b.getMessage().getString().equals(label)).findFirst().orElseThrow();
+			var click = new MouseButtonEvent(button.getX() + 5, button.getY() + 5, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+			check(screen.mouseClicked(click, false), "Expected a click on " + label);
+			screen.mouseReleased(click);
+		});
 	}
 
 	private static void testKrampus(ClientGameTestContext context, TestSingleplayerContext world) {

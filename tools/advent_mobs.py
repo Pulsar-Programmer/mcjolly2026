@@ -19,57 +19,6 @@ def painted(rows, palette, other):
     return face
 
 
-def santa(parts):
-    red, burgundy = hexrgb('c33c44'), hexrgb('842c39')
-    cream, shade_fur = hexrgb('fff3df'), hexrgb('c8b8ac')
-    gold, boot = hexrgb('edbb62'), hexrgb('382a36')
-    skin = hexrgb('db9980')
-
-    def fleece(face, x, y, w, h, rng):
-        return jitter(cream if y == 0 or (x + y) % 3 == 0 else shade_fur, rng, .03)
-
-    def velvet(face, x, y, w, h, rng):
-        return jitter(red if x < w - 1 and face not in ('down', 'back') else burgundy, rng, .04)
-
-    def jacket(face, x, y, w, h, rng):
-        if y in (0, h - 1) or face in ('up', 'down'):
-            return fleece(face, x, y, w, h, rng)
-        if y == 4:
-            return gold if face == 'front' and x in (2, 3) else boot
-        if face == 'front' and x in (2, 3):
-            return cream if x == 2 else shade_fur
-        return velvet(face, x, y, w, h, rng)
-
-    def sleeve(face, x, y, w, h, rng):
-        if y == h - 1 or face == 'down':
-            return boot
-        if y == h - 2:
-            return fleece(face, x, y, w, h, rng)
-        return velvet(face, x, y, w, h, rng)
-
-    def trousers(face, x, y, w, h, rng):
-        return boot if y >= 3 or face == 'down' else velvet(face, x, y, w, h, rng)
-
-    def hair(face, x, y, w, h, rng):
-        if y in (1, 2) and face in ('left', 'right') and x in (0, w - 1):
-            return skin
-        return fleece(face, x, y, w, h, rng)
-
-    head = parts[1]
-    head.cubes[0].paint = painted(
-        ('ffffff', 'bssssb', '.e..e.', 'frnnrf', 'ffmmff', 'bffffb'),
-        dict(f='fff3df', b='c8b8ac', s='e7ac88', e='3c2933', r='e48a83', n='ca776b', m='926b68'), hair)
-    head.cubes[1].paint = head.cubes[2].paint = solid(skin)
-    head.cubes[3].paint = fleece
-    head.cubes[4].paint = head.children[0].cubes[0].paint = velvet
-    head.children[0].cubes[1].paint = fleece
-    parts[0].cubes[0].paint = jacket
-    for part in parts[2:4]:
-        part.cubes[0].paint = sleeve
-    for part in parts[4:6]:
-        part.cubes[0].paint = trousers
-
-
 def nutcracker(parts):
     navy, blue = hexrgb('27334a'), hexrgb('435879')
     brass, gold = hexrgb('b27532'), hexrgb('f2c66d')
@@ -190,7 +139,6 @@ def plain_reindeer(parts):
 
 def write_mobs(path):
     for name, source, size, seed, painter in [
-        ('santa', elf_parts, (64, 64), 11, santa),
         ('nutcracker_sentinel', elf_parts, (64, 64), 11, nutcracker),
         ('gingerbread_golem', elf_parts, (64, 64), 11, gingerbread),
         ('krampus_rex', krampus_parts, (128, 128), 33, krampus_rex),

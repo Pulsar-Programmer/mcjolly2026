@@ -1,11 +1,11 @@
 """
-Generates the three mob models (Java LayerDefinition code) and their textures from one spec,
+Generates the mob models (Java LayerDefinition code) and their textures from one spec,
 so the UV layout of every cube always matches the texture.
 
 Run from the project root:  python3 tools/gen_entities.py
 Writes:
-  src/client/java/net/christmasmc/christmas/client/model/{Elf,Reindeer,Krampus}Model.java
-  src/main/resources/assets/christmas/textures/entity/{elf,reindeer,krampus}.png
+  src/client/java/net/christmasmc/christmas/client/model/{Elf,Reindeer,Krampus,Santa}Model.java
+  src/main/resources/assets/christmas/textures/entity/{elf,reindeer,krampus,santa}.png
 """
 import math
 import os
@@ -692,6 +692,132 @@ if __name__ == '__main__':
                 [(['head'], 'head'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
                  (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
                 KRAMPUS_ANIM, seed=33)
+
+# ----------------------------------------------------------------------------- Santa
+
+SCARLET, WINE, BRASS, GILT, LEATHER, WHITE = map(hexrgb, (
+    'd8323e', '8c2035', 'bd722f', 'ffcf59', '392836', 'fff5e2'))
+velvet = bands({0: hexrgb('e94b45'), -1: WINE, 'down': WINE}, SCARLET)
+fleece = fur(hexrgb('f3e8da'), .045, .09)
+beard = fur(hexrgb('fff6e7'), .035, .085)
+boot = bands({0: hexrgb('664239'), -1: hexrgb('211928')}, LEATHER)
+
+
+def santa_face(x, y, w, h):
+    # Snowy brows, twinkling eyes, rosy cheeks and a smile under the moustache.
+    pixel = ('ffffffffff', 'fssssssssf', 'fwwsssswwf', 'fssessessf', 'fwbessebwf',
+             'frrssssrrf', 'ffssrrssff', 'fffmmmmfff', 'ffffttffff')[y][x]
+    return hexrgb(dict(f='ebdcd0', w='fffbef', s='efad86', e='302137', b='467086',
+                       r='e7746c', m='592337', t='eb7973')[pixel])
+
+
+def santa_coat(x, y, w, h):
+    if x in (w // 2 - 1, w // 2):
+        return GILT if y in (5, 11) else WHITE
+    if x in (0, w - 1):
+        return WINE
+
+
+def santa_arm(sign, name):
+    return Part(name + '_arm', (sign * 9, .5, 0), [
+        Cube(-2.5, -1.5, -2.5, 5, 10, 5, with_front(velvet,
+             lambda x, y, w, h: GILT if (x, y) == (2, 4) else WHITE if abs(x - 2) + abs(y - 4) == 1 else None)),
+        Cube(-3, 6.5, -3, 6, 1, 6, solid(GILT)),
+        Cube(-3, 7.5, -3, 6, 3, 6, fleece),
+        Cube(-2, 10, -2, 4, 4, 4, boot),
+        Cube(-1 - sign * 1.4, 10.5, -3, 2, 2, 2, solid(LEATHER)),
+    ])
+
+
+def santa_leg(sign, name):
+    return Part(name + '_leg', (sign * 3.3, 14, 0), [
+        Cube(-2.5, 0, -2.5, 5, 6, 5, velvet),
+        Cube(-3, 3.5, -3, 6, 2, 6, boot),
+        Cube(-2.5, 5, -2.5, 5, 4, 5, solid(LEATHER)),
+        Cube(-3, 7, -5, 6, 3, 8, boot),
+        Cube(-1, 4, -3.3, 2, 1, 1, solid(GILT)),
+    ])
+
+
+def parcel(base):
+    def paint(face, x, y, w, h, rng):
+        ribbon = x == w // 2 or (y == h // 2 if face == 'up' else y == 1)
+        return jitter(GILT if ribbon else base, rng, .05)
+    return paint
+
+
+santa_parts = [
+    Part('body', (0, -1, 0), [
+        Cube(-6, 0, -4, 12, 8, 8, with_front(velvet, santa_coat)),
+        Cube(-7, 5, -5.5, 14, 10, 11, with_front(velvet, santa_coat)),
+        Cube(-7.5, 13.5, -6, 15, 3, 12, fleece),
+        Cube(-7.5, 8, -6, 15, 3, 12, boot),
+        Cube(-2.5, 7.5, -6.6, 5, 4, 1, with_front(solid(BRASS),
+             lambda x, y, w, h: GILT if x in (0, 4) or y in (0, 3) or (x == 2 and y == 2) else LEATHER)),
+        Cube(-6.5, -.5, -4.5, 13, 3, 9, fleece),
+    ], children=[
+        Part('sack', (-2, 2, 4), [
+            Cube(-6, 0, 0, 12, 11, 8, fur(hexrgb('236456'), .09, .13)),
+            Cube(-5, 10.5, .5, 10, 2, 7, solid(hexrgb('17443f'))),
+            Cube(-6.5, -.5, -.5, 13, 2, 9, bands({0: GILT}, BRASS)),
+            Cube(-5, -4, 1, 5, 5, 5, parcel(hexrgb('c62a41'))),
+            Cube(.1, -6, 1, 5, 7, 5, parcel(hexrgb('4768b6'))),
+        ], rot=(.09, 0, .14)),
+    ]),
+    Part('head', (0, -1, -1.5), [
+        Cube(-5, -9, -4, 10, 9, 8, with_front(fleece, santa_face)),
+        Cube(-4, -6.9, -4.5, 3, 1, 1, beard),
+        Cube(1, -6.9, -4.5, 3, 1, 1, beard),
+        Cube(-1, -4.3, -5.7, 2, 2, 2, solid(hexrgb('e87c67'))),
+        Cube(-4, -2.8, -5.2, 4, 1, 2, beard),
+        Cube(0, -2.8, -5.2, 4, 1, 2, beard),
+        Cube(-5, -2, -4.6, 3, 4, 2, beard),
+        Cube(2, -2, -4.6, 3, 4, 2, beard),
+        Cube(-4, -.5, -5.0, 8, 4, 3, beard),
+        Cube(-3, 2.5, -5.3, 6, 2, 3, beard),
+        Cube(-1.5, 4, -5.5, 3, 2, 2, beard),
+        Cube(-6, -10, -5, 12, 3, 10, fleece),
+        Cube(-5, -13, -4, 10, 3, 8, velvet),
+        Cube(-3, -15, -3, 7, 2, 6, velvet),
+        Cube(-5, -10.5, -5.4, 3, 2, 1, solid(hexrgb('22835d'))),
+        Cube(-4, -9.5, -5.9, 2, 2, 1, solid(SCARLET)),
+    ], children=[
+        Part('hat_tip', (3, -13.5, 0), [
+            Cube(-2, -5, -2, 4, 6, 4, velvet),
+            Cube(0, -7, -1.5, 4, 4, 3, velvet),
+            Cube(2, -9, -2, 4, 4, 4, beard),
+        ], rot=(0, 0, 1.95)),
+    ]),
+    santa_arm(-1, 'right'), santa_arm(1, 'left'),
+    santa_leg(-1, 'right'), santa_leg(1, 'left'),
+]
+
+SANTA_ANIM = '''	@Override
+	public void setupAnim(SantaRenderState state) {
+		super.setupAnim(state);
+		float stride = Mth.cos(state.walkAnimationPos * .6662f) * state.walkAnimationSpeed;
+		float sway = Mth.sin(state.ageInTicks * .1f);
+		float bounce = state.laugh;
+		head.yRot = state.yRot * Mth.DEG_TO_RAD;
+		head.xRot = state.xRot * Mth.DEG_TO_RAD * .65f - .22f * bounce;
+		head.y -= .7f * bounce;
+		body.y -= .45f * bounce;
+		hatTip.zRot += .07f * sway + .14f * stride + .2f * bounce;
+		sack.zRot += .08f * stride;
+		rightArm.zRot = .12f + .04f * sway + .3f * bounce;
+		leftArm.zRot = -rightArm.zRot;
+		rightArm.xRot = state.riding ? -1f : -.12f - .7f * stride - .42f * bounce;
+		leftArm.xRot = state.riding ? -1f : -.12f + .7f * stride - .42f * bounce;
+		rightLeg.xRot = state.riding ? -1.35f : stride;
+		leftLeg.xRot = state.riding ? -1.35f : -stride;
+	}'''
+
+if __name__ == '__main__':
+    write_model('SantaModel', 'SantaRenderState', 'net.christmasmc.christmas.client.state.SantaRenderState',
+                'Santa Claus in a fur-trimmed coat, carrying a sack of presents.', 'santa', santa_parts, 128, 128,
+                [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'), (['body'], 'body'), (['body', 'sack'], 'sack'),
+                 (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
+                 (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')], SANTA_ANIM, seed=25)
 
 if __name__ == '__main__':
     print('entity models and textures written')

@@ -802,6 +802,7 @@ def lang():
         'entity.christmas.sleigh.controls': '%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount',
         'subtitles.christmas.block.present.open': 'Present bursts open',
         'subtitles.christmas.entity.elf.jingle': 'Elf jingles',
+        'subtitles.christmas.entity.santa.laugh': 'Santa laughs “Ho ho ho!”',
         'subtitles.christmas.entity.sleigh.hop': 'Sleigh bells jingle',
         'advancements.christmas.root.title': 'Christmas',
         'advancements.christmas.root.description': 'Get your hands on a festive item.',
@@ -837,6 +838,8 @@ def sounds_json():
                                'sounds': [f'{NS}:present_open']},
         'entity.elf.jingle': {'subtitle': 'subtitles.christmas.entity.elf.jingle',
                               'sounds': [f'{NS}:jingle']},
+        'entity.santa.laugh': {'subtitle': 'subtitles.christmas.entity.santa.laugh',
+                               'sounds': [f'{NS}:santa_laugh']},
         **{f'entity.krampus.{name}': {'subtitle': f'subtitles.christmas.entity.krampus.{name}',
                                      'sounds': [f'{NS}:krampus_{name}']}
            for name in ('chain', 'toll', 'fall')},

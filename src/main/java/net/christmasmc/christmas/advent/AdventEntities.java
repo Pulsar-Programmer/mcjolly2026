@@ -6,12 +6,13 @@ import java.util.List;
 import net.christmasmc.christmas.entity.ElfEntity;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.registry.ModEntities;
+import net.christmasmc.christmas.registry.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,7 +34,7 @@ public final class AdventEntities {
 	public static final EntityType<Santa> SANTA = ModEntities.register("santa",
 			FabricEntityType.Builder.createMob(Santa::new, MobCategory.MISC, mob -> mob
 					.defaultAttributes(() -> ElfEntity.createElfAttributes().add(Attributes.MAX_HEALTH, 80)))
-					.sized(.75f, 1.85f).eyeHeight(1.55f).clientTrackingRange(12));
+					.sized(.98f, 2.55f).eyeHeight(1.94f).clientTrackingRange(12));
 	public static final EntityType<Helper> NUTCRACKER = ModEntities.register("nutcracker_sentinel",
 			FabricEntityType.Builder.createMob(Helper::new, MobCategory.MISC, mob -> mob
 					.defaultAttributes(() -> ElfEntity.createElfAttributes().add(Attributes.MAX_HEALTH, 32)))
@@ -52,12 +53,46 @@ public final class AdventEntities {
 	public static void initialize() {}
 
 	public static final class Santa extends ElfEntity {
+		private static final byte LAUGH = 80;
+		public static final int LAUGH_TICKS = 35;
 		private int airborneTicks;
+		private int laughCooldown;
+		private int laughTicks;
+		private int readers;
+
+		void reading(boolean start) { readers += start ? 1 : -1; }
+
+		@Override protected void customServerAiStep(ServerLevel level) {
+			super.customServerAiStep(level);
+			if (readers > 0) getNavigation().stop();
+		}
+
+		@Override public float getVoicePitch() { return .98f + random.nextFloat() * .04f; }
+		@Override protected SoundEvent getAmbientSound() { return ModSounds.SANTA_LAUGH; }
+		@Override public int getAmbientSoundInterval() { return 500; }
+		@Override public void playAmbientSound() { laugh(1); }
+
+		void laugh(float volume) {
+			if (laughCooldown > 0 || isSilent()) return;
+			laughCooldown = 100;
+			ambientSoundTime = -getAmbientSoundInterval();
+			playSound(getAmbientSound(), volume * .85f, getVoicePitch());
+			level().broadcastEntityEvent(this, LAUGH);
+		}
+
+		@Override public void handleEntityEvent(byte event) {
+			if (event == LAUGH) laughTicks = LAUGH_TICKS;
+			else super.handleEntityEvent(event);
+		}
+
+		public int laughTicks() { return laughTicks; }
 
 		public Santa(EntityType<? extends ElfEntity> type, Level level) { super(type, level); }
-		public void startFlyby() { this.airborneTicks = 160; }
+		public void startFlyby() { this.airborneTicks = 160; laugh(2); }
 		@Override public void tick() {
 			super.tick();
+			if (laughTicks > 0) laughTicks--;
+			if (laughCooldown > 0) laughCooldown--;
 			if (!(level() instanceof ServerLevel world) || airborneTicks <= 0) return;
 			if (!(getVehicle() instanceof net.christmasmc.christmas.entity.SleighEntity sleigh)) {
 				airborneTicks = 0;
@@ -85,24 +120,27 @@ public final class AdventEntities {
 			if (!(player instanceof ServerPlayer visitor)) return InteractionResult.SUCCESS;
 			AdventSchedule.progress(visitor, "believe", "meet");
 			ItemStack stack = player.getItemInHand(hand);
-			var book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-			boolean wish = book != null && book.title().raw().equalsIgnoreCase("Wish List")
-					&& book.author().equalsIgnoreCase(player.getGameProfile().name());
-			if (!wish && (!stack.is(AdventContent.WORKSHOP_COIN) || stack.getCount() < 16)) {
-				visitor.sendSystemMessage(net.minecraft.network.chat.Component.literal("Santa accepts your signed Wish List or 16 Workshop Coins."), true);
+			if (!stack.is(AdventContent.WORKSHOP_COIN)) {
+				laugh(1);
+				WishMenu.open(this, visitor, hand);
 				return InteractionResult.SUCCESS;
 			}
-			stack.consume(wish ? 1 : 16, player);
+			if (stack.getCount() < 16) {
+				visitor.sendSystemMessage(net.minecraft.network.chat.Component.literal("Bring 16 Workshop Coins or visit empty-handed to make a wish."), true);
+				return InteractionResult.SUCCESS;
+			}
+			stack.consume(16, player);
 			var relics = List.of(AdventContent.SANTA_HAT, AdventContent.SANTA_COAT, AdventContent.SANTA_PANTS,
 					AdventContent.SANTA_BOOTS, AdventContent.NORTH_STAR_STAFF, AdventContent.STARLIGHT_BLADE, AdventContent.MIRACLE_BELL);
 			AdventEvents.give(player, new ItemStack(relics.get(random.nextInt(relics.size()))));
 			AdventEvents.give(player, new ItemStack(AdventContent.GOLDEN_PRESENT));
-			worldJingle(visitor.level());
+			celebrate(visitor.level());
 			return InteractionResult.SUCCESS;
 		}
 
-		private void worldJingle(ServerLevel level) {
-			this.playSound(net.christmasmc.christmas.registry.ModSounds.JINGLE, 1, .8f);
+		void celebrate(ServerLevel level) {
+			laugh(1);
+			playSound(ModSounds.JINGLE, .55f, .8f);
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.8, getZ(), 25, .4, .5, .4, .03);
 		}
 

@@ -12,6 +12,7 @@ public final class ModSounds {
 	public static final SoundEvent PRESENT_OPEN = register("block.present.open");
 	/** Short sleigh-bell jingle, played when an elf trades. */
 	public static final SoundEvent JINGLE = register("entity.elf.jingle");
+	public static final SoundEvent SANTA_LAUGH = register("entity.santa.laugh");
 	public static final SoundEvent SLEIGH_HOP = register("entity.sleigh.hop");
 
 	public static final SoundEvent KRAMPUS_CHAIN = register("entity.krampus.chain");

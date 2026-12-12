@@ -194,8 +194,9 @@ enum ManualQaScene {
 					give @s christmas:workshop_coin 32
 					give @s christmas:milk_and_cookies 2
 					""",
-			"Sign a Book and Quill as Wish List using your own name, then give it to Santa. Check for one relic and a Golden Present.",
-			"Try an incorrectly titled book, then use a stack of at least 16 Workshop Coins to test the alternate exchange.",
+			"Visit empty-handed and listen for Ho ho ho! Search for elytra, then clear search and Shift-click diamonds for 32. Review and close without sending.",
+			"Sign a Wish List with elytra, mending and 4 jungle saplings on separate lines. Review and send. Check the gifts and try a second wish.",
+			"Trade 16 Workshop Coins for a relic and Golden Present even after using your wish.",
 			"Optional arrival test. At the hearth on the right, set day 12 and midnight. Place Milk and Cookies on the floor between the Chimney and Fireplace Brick. Set day 13 and watch for another Santa."
 	),
 	DECOR(

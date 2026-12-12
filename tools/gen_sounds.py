@@ -1,4 +1,4 @@
-"""Synthesises the mod's sounds from scratch and encodes them as Ogg Vorbis with ffmpeg.
+"""Synthesises effects, mixes a CC0 Santa recording and encodes them as Ogg Vorbis with ffmpeg.
 
 present_open.ogg: a short paper rustle followed by a soft pop.
 jingle.ogg:       a few small bells, like a sleigh-bell shake.
@@ -137,6 +137,20 @@ def krampus_fall():
     return out
 
 
+def santa_laugh():
+    """Bollenator, SantaClaus_HoHoHo.wav (CC0), 8.545–10.110 s of take two.
+    https://freesound.org/people/Bollenator/sounds/325180/
+    """
+    # A little slower and lower, softening the first loud 'ho' to match the other two.
+    source = os.path.join(ROOT, 'tools/audio/santa.flac')
+    filters = ('asetrate=43200,aresample=44100,highpass=f=65,lowpass=f=8200,'
+               'acompressor=threshold=0.08:ratio=3:attack=6:release=95,'
+               'afade=t=in:d=0.02,afade=t=out:st=1.59:d=0.13')
+    pcm = subprocess.check_output(['ffmpeg', '-loglevel', 'error', '-i', source, '-af', filters,
+                                   '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'])
+    return np.frombuffer(pcm, dtype='<f4')
+
+
 def save(name, x):
     x = x / max(1e-9, np.max(np.abs(x))) * 0.85
     pcm = (x * 32767).astype(np.int16)
@@ -162,6 +176,7 @@ if __name__ == '__main__':
     save('present_open', present_open())
     save('jingle', jingle())
     save('sleigh_hop', sleigh_hop())
+    save('santa_laugh', santa_laugh())
     save('krampus_chain', krampus_chain())
     save('krampus_toll', krampus_toll())
     save('krampus_fall', krampus_fall())

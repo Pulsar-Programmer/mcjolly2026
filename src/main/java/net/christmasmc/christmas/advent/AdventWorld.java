@@ -270,12 +270,15 @@ public final class AdventWorld {
 			if (!plate.closerToCenterThan(player.position(), 24) || !level.isLoaded(plate)) continue;
 			if (!level.getBlockState(plate).is(AdventContent.MILK_AND_COOKIES) || !hasHearth(level, plate)) continue;
 			var spot = spawnSpot(level, plate.offset(3, 0, 1));
-			if (spot == null || AdventEntities.SANTA.spawn(level, spot, EntitySpawnReason.EVENT) == null) continue;
+			if (spot == null || !level.getBlockState(spot.above(2)).isAir()) continue;
+			var santa = AdventEntities.SANTA.spawn(level, spot, EntitySpawnReason.EVENT);
+			if (santa == null) continue;
+			santa.laugh(1.5f);
 			var updated = new ArrayList<>(offerings);
 			updated.remove(plate);
 			level.removeBlock(plate, false);
 			level.setAttached(OFFERINGS, List.copyOf(updated));
-			player.sendSystemMessage(Component.literal("Santa has arrived at your hearth!"), false);
+			player.sendSystemMessage(Component.literal("Santa has arrived! Visit empty-handed to make your Christmas wish."), false);
 			player.setAttached(FLYBY, true);
 			return;
 		}

@@ -6,6 +6,7 @@ import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.advent.WishMenu;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -24,6 +25,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import net.christmasmc.christmas.client.renderer.ElfRenderer;
+import net.christmasmc.christmas.client.renderer.SantaRenderer;
 import net.christmasmc.christmas.client.renderer.GrappleRenderer;
 import net.christmasmc.christmas.client.renderer.FestiveHeadwear;
 import net.christmasmc.christmas.client.renderer.KrampusRenderer;
@@ -46,12 +48,14 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(ModEntities.REINDEER, ReindeerRenderer::new);
 		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
 		registerRenderer(ModEntities.SLEIGH, SleighRenderer::new);
-		registerRenderer(AdventEntities.SANTA, context -> new ElfRenderer(context, "santa", 1.35f));
+		registerRenderer(AdventEntities.SANTA, SantaRenderer::new);
 		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", 1.1f));
 		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
 		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("toymakers_workbench"), toymaker);
+		MenuScreens.ScreenConstructor<WishMenu, WishScreen> wishes = WishScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("wish_list"), wishes);
 
 		ClientPlayNetworking.registerGlobalReceiver(AdventSchedule.DayPayload.TYPE, (payload, context) -> {
 			int previous = adventDay;

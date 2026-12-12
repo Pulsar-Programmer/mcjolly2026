@@ -41,6 +41,7 @@
   "entity.christmas.sleigh.controls": "%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount",
   "subtitles.christmas.block.present.open": "Present bursts open",
   "subtitles.christmas.entity.elf.jingle": "Elf jingles",
+  "subtitles.christmas.entity.santa.laugh": "Santa laughs “Ho ho ho!”",
   "subtitles.christmas.entity.sleigh.hop": "Sleigh bells jingle",
   "advancements.christmas.root.title": "Christmas",
   "advancements.christmas.root.description": "Get your hands on a festive item.",

@@ -11,6 +11,12 @@
       "christmas:jingle"
     ]
   },
+  "entity.santa.laugh": {
+    "subtitle": "subtitles.christmas.entity.santa.laugh",
+    "sounds": [
+      "christmas:santa_laugh"
+    ]
+  },
   "entity.krampus.chain": {
     "subtitle": "subtitles.christmas.entity.krampus.chain",
     "sounds": [

@@ -33,6 +33,7 @@ public class ChristmasMod implements ModInitializer {
 		net.christmasmc.christmas.advent.AdventContent.initialize();
 		net.christmasmc.christmas.advent.AdventStorage.initialize();
 		net.christmasmc.christmas.advent.ToymakerMenu.initialize();
+		net.christmasmc.christmas.advent.WishMenu.initialize();
 		net.christmasmc.christmas.advent.AdventEntities.initialize();
 		net.christmasmc.christmas.advent.AdventEvents.initialize();
 		net.christmasmc.christmas.advent.AdventWorld.initialize();

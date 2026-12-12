@@ -1,5 +1,8 @@
 package net.christmasmc.christmas.test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import net.christmasmc.christmas.advent.AdventContent;
@@ -7,6 +10,8 @@ import net.christmasmc.christmas.advent.AdventDecor;
 import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventEvents;
 import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.WishCatalog;
+import net.christmasmc.christmas.advent.WishMenu;
 import net.christmasmc.christmas.block.PresentBlockEntity;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.registry.ModEntities;
@@ -15,6 +20,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -29,6 +35,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -283,11 +291,35 @@ public class AdventInteractionGameTests {
 		player.setItemInHand(HAND, book);
 		player.interactOn(santa, HAND, Vec3.ZERO);
 		helper.assertFalse(book.isEmpty(), "Santa should reject a book signed by another player");
+		helper.assertTrue(player.containerMenu == player.inventoryMenu, "Wrong author cannot open a draft");
+		for (String invalid : List.of("33 diamonds", "20 diamonds\n13 diamonds", "32 diamonds\n11 iron ingots",
+				"0 diamonds", "command_block", "minecraft:bedrock", "1 diamond[custom_data={}]", "999999 diamonds",
+				"coal\napple\nbread\ncarrot\npotato\nkelp\nbamboo\ncactus\nstone", "zombie_spawn_egg",
+				"christmas:elf_spawn_egg", "minecraft:barrier", "minecraft:spawner", "infested_stone", "potion of luck")) {
+			book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
+					player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal(invalid))), true));
+			player.interactOn(santa, HAND, Vec3.ZERO);
+			helper.assertTrue(player.containerMenu == player.inventoryMenu && !book.isEmpty() && !WishMenu.claimed(player),
+					"Reject the entire invalid wish " + invalid);
+		}
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
-				player.getGameProfile().name(), 0, List.of(), true));
+				player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal("31 diamonds\n10 iron ingots")),
+				Filterable.passThrough(Component.literal("1x minecraft:diamond"))), true));
 		player.interactOn(santa, HAND, Vec3.ZERO);
-		helper.assertTrue(book.isEmpty(), "Santa should accept the player's own Wish List");
-		helper.assertValueEqual(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()), 1, "Wish List reward");
+		var menu = (WishMenu) player.containerMenu;
+		helper.assertValueEqual(menu.draft.remaining(), 0, "All pages share one budget");
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.CONFIRM), "Require review");
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.ADD), "Stay within budget");
+		menu.clickMenuButton(player, WishMenu.REVIEW);
+		helper.assertFalse(book.isEmpty(), "Review keeps the book");
+		menu.clickMenuButton(player, WishMenu.CONFIRM);
+		helper.assertTrue(book.isEmpty() && WishMenu.claimed(player), "Consume the signed list once on confirmation");
+		helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 32, "Combine repeated items");
+		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 10, "Deliver the requested iron");
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.CONFIRM), "A closed menu cannot deliver again");
+		player.setItemInHand(HAND, ItemStack.EMPTY);
+		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS.east()), HAND, Vec3.ZERO);
+		helper.assertTrue(player.containerMenu == player.inventoryMenu, "Another Santa cannot grant another wish");
 
 		player.setHealth(8);
 		AdventEvents.reputation(player, 20);
@@ -296,6 +328,124 @@ public class AdventInteractionGameTests {
 		helper.assertValueEqual(player.getHealth(), 18f, "Miracle Bell should heal its user");
 		helper.assertValueEqual(AdventEvents.naughtiness(player), 0, "Miracle Bell should clear reputation");
 		helper.assertTrue(player.getCooldowns().isOnCooldown(player.getItemInHand(HAND)), "Miracle Bell should have a cooldown");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void winterSeedWishes(GameTestHelper helper) {
+		var player = player(helper);
+		var santa = helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS);
+		var book = new ItemStack(Items.WRITTEN_BOOK);
+		var requests = "elytra\nmending\npotion of healing\naxolotl bucket\n4 jungle saplings\ntadpole bucket\nbee nest with bees\nfirework rocket 3";
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
+				player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal(requests))), true));
+		player.setItemInHand(HAND, book);
+		player.interactOn(santa, HAND, Vec3.ZERO);
+		var menu = (WishMenu) player.containerMenu;
+		helper.assertValueEqual(menu.draft.selected().size(), 8, "Eight gifts on one list");
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.ADD + menu.draft.find("cactus")), "A ninth gift cannot fit");
+		menu.clickMenuButton(player, WishMenu.REVIEW);
+		menu.clickMenuButton(player, WishMenu.CONFIRM);
+		var inventory = player.getInventory();
+		helper.assertValueEqual(inventory.countItem(Items.ELYTRA), 1, "Late-game gear");
+		helper.assertValueEqual(inventory.countItem(Items.AXOLOTL_BUCKET), 1, "Biome-exclusive animal");
+		helper.assertValueEqual(inventory.countItem(Items.JUNGLE_SAPLING), 4, "Enough saplings for a jungle tree");
+		var mending = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
+		helper.assertTrue(inventory.contains(stack -> stack.is(Items.ENCHANTED_BOOK)
+				&& stack.get(DataComponents.STORED_ENCHANTMENTS).getLevel(mending) == 1), "Book contains Mending");
+		helper.assertTrue(inventory.contains(stack -> stack.is(Items.POTION) && stack.get(DataComponents.POTION_CONTENTS).is(Potions.HEALING)),
+				"Potion retains its contents");
+		helper.assertTrue(inventory.contains(stack -> stack.is(Items.BEE_NEST) && stack.get(DataComponents.BEES).bees().size() == 3),
+				"Three bees in the nest");
+		helper.assertTrue(inventory.contains(stack -> stack.is(Items.FIREWORK_ROCKET) && stack.get(DataComponents.FIREWORKS).flightDuration() == 3),
+				"Flight duration preserved");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wishMapsNeedDestinations(GameTestHelper helper) {
+		var player = player(helper);
+		player.interactOn(helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS), HAND, Vec3.ZERO);
+		var menu = (WishMenu) player.containerMenu;
+		int mansion = menu.draft.find("woodland mansion map");
+		menu.clickMenuButton(player, WishMenu.ADD + menu.draft.find("filled map"));
+		menu.clickMenuButton(player, WishMenu.ADD + mansion);
+		menu.clickMenuButton(player, WishMenu.REVIEW);
+		menu.clickMenuButton(player, WishMenu.CONFIRM);
+		if (menu.draft.noDestination()) {
+			helper.assertValueEqual(menu.draft.missingIndex(), mansion, "Identify missing destination");
+			helper.assertFalse(WishMenu.claimed(player), "No charge when terrain is missing");
+			helper.assertValueEqual(player.getInventory().countItem(Items.FILLED_MAP), 0, "No partial delivery");
+			menu.clickMenuButton(player, WishMenu.EDIT);
+			menu.clickMenuButton(player, WishMenu.CLEAR + mansion);
+			menu.clickMenuButton(player, WishMenu.REVIEW);
+			menu.clickMenuButton(player, WishMenu.CONFIRM);
+		} else {
+			helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.WOODLAND_MANSION_MAP)
+					&& stack.has(DataComponents.MAP_ID)), "Explorer map has a real target");
+		}
+		helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.FILLED_MAP)
+				&& stack.has(DataComponents.MAP_ID)), "Santa creates a local map");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wishCatalogAndInventory(GameTestHelper helper) throws IOException {
+		var draft = new WishCatalog.Draft(helper.getLevel());
+		helper.assertTrue(draft.gifts.size() > 1500, "Survival catalog covers all biomes");
+		var keys = new java.util.HashSet<String>();
+		var report = new StringBuilder("Book entry,Item or variant ID,Stars per item,Maximum per wish,Stars at maximum\n");
+		for (var gift : draft.gifts) {
+			helper.assertValueEqual(draft.gifts.get(draft.find(gift.key())).key(), gift.key(), "Exact book entry");
+			report.append(gift.name()).append(',').append(gift.key()).append(',').append(gift.price())
+					.append(',').append(gift.limit()).append(',').append(gift.price() * gift.limit()).append('\n');
+			helper.assertTrue(keys.add(gift.key()) && gift.price() > 0 && gift.limit() > 0
+					&& gift.limit() <= gift.sample().getMaxStackSize() && !gift.sample().isEmpty()
+					&& gift.limit() * gift.price() <= WishCatalog.BUDGET, "Valid distinct gift " + gift.key());
+		}
+		Files.writeString(Path.of("santa-wish-values.csv"), report);
+		for (String name : List.of("elytra", "netherite chestplate", "axolotl bucket", "bamboo", "mangrove propagule",
+				"sniffer egg", "jungle sapling", "enchanted book mending", "enchanted book fortune 3", "potion of healing",
+				"christmas:miracle_bell", "music_disc_11", "netherite_upgrade_smithing_template", "dragon egg")) {
+			helper.assertTrue(draft.find(name) >= 0, "Available wish " + name);
+		}
+		int diamond = draft.find("diamond"), emerald = draft.find("emerald");
+		var player = player(helper);
+		var santa = helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS);
+		var server = helper.getLevel().getServer();
+		try {
+			AdventSchedule.setOverride(server, 12);
+			player.interactOn(santa, HAND, Vec3.ZERO);
+			helper.assertTrue(player.containerMenu == player.inventoryMenu, "No early wish");
+		} finally {
+			AdventSchedule.setOverride(server, 13);
+		}
+		player.interactOn(santa, HAND, Vec3.ZERO);
+		var menu = (WishMenu) player.containerMenu;
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.REVIEW), "No empty orders");
+		helper.assertFalse(menu.clickMenuButton(player, -1), "No invalid button ids");
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.ADD + draft.gifts.size()), "Reject out-of-range indices");
+		menu.clickMenuButton(player, WishMenu.MAX + diamond);
+		helper.assertValueEqual(menu.draft.count(diamond), 32, "Maximum diamonds");
+		player.closeContainer();
+		helper.assertFalse(WishMenu.claimed(player), "Cancelling is free");
+		player.interactOn(santa, HAND, Vec3.ZERO);
+		menu = (WishMenu) player.containerMenu;
+		menu.clickMenuButton(player, WishMenu.MAX + emerald);
+		helper.assertValueEqual(menu.draft.count(emerald), 64, "Emerald cap applies even with stars left");
+		menu.clickMenuButton(player, WishMenu.ADD + diamond);
+		menu.clickMenuButton(player, WishMenu.REVIEW);
+		helper.assertFalse(menu.clickMenuButton(player, WishMenu.CLEAR), "The reviewed order is frozen");
+		for (int i = 1; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+		menu.clickMenuButton(player, WishMenu.CONFIRM);
+		helper.assertTrue(menu.draft.full() && !WishMenu.claimed(player), "Insufficient room preserves the wish");
+		helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "No partial delivery");
+		player.getInventory().setItem(1, ItemStack.EMPTY);
+		menu.clickMenuButton(player, WishMenu.EDIT);
+		menu.clickMenuButton(player, WishMenu.REVIEW);
+		menu.clickMenuButton(player, WishMenu.CONFIRM);
+		helper.assertTrue(WishMenu.claimed(player), "Retry with room for both gifts");
+		helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 64, "Deliver the edited list");
 		helper.succeed();
 	}
 
