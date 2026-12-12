@@ -118,12 +118,13 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	}
 
 	/**
-	 * Creative players (operators) can always clear a present, and whoever locked a gift can take it back,
-	 * so a mistyped or griefing lock never leaves a permanent block.
+	 * Creative players (operators) and whoever locked a gift can clear a recipient lock, so a mistyped or
+	 * griefing lock never leaves a permanent block. Sealed Advent presents still resist everyone until they open.
 	 */
 	public boolean canBreak(Player player) {
-		return player.isCreative() || canOpen(player)
-				|| (!sealed() && !placedBy.isEmpty() && placedBy.equals(player.getUUID().toString()));
+		if (canOpen(player)) return true;
+		if (sealed()) return false;
+		return player.getAbilities().instabuild || (!placedBy.isEmpty() && placedBy.equals(player.getUUID().toString()));
 	}
 
 	public void rememberPlacer(Player player) {
