@@ -84,19 +84,44 @@ public class SleighEntity extends Boat {
 		net.minecraft.world.ContainerHelper.loadAllItems(input, gifts.getItems());
 	}
 
+	@Override protected boolean canAddPassenger(Entity passenger) {
+		return super.canAddPassenger(passenger) && !(passenger instanceof ReindeerEntity);
+	}
+
+	@Override public void remove(RemovalReason reason) {
+		if (level() instanceof ServerLevel serverLevel) {
+			for (var uuid : new UUID[]{firstDeer, secondDeer}) {
+				if (uuid != null && serverLevel.getEntity(uuid) instanceof ReindeerEntity deer) deer.removeAttached(HITCHED_TO);
+			}
+		}
+		super.remove(reason);
+	}
+
 	@Override public void destroy(ServerLevel level, Item item) {
 		for (var uuid : new UUID[]{firstDeer, secondDeer}) {
 			if (uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer) deer.removeAttached(HITCHED_TO);
 		}
 		if (level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
 			for (ItemStack gift : gifts.removeAllItems()) spawnAtLocation(level, gift);
-			if (has(BUMPER)) spawnAtLocation(level, AdventContent.JINGLE_BELL_BUMPER);
-			if (has(SACK)) spawnAtLocation(level, AdventContent.GIFT_SACK);
-			if (has(FLIGHT)) spawnAtLocation(level, AdventContent.STARDUST);
 			if (firstDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
 			if (secondDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
+			int upgrades = entityData.get(UPGRADES);
+			ItemStack sleighDrop = new ItemStack(item);
+			if (upgrades != 0) {
+				var tag = new net.minecraft.nbt.CompoundTag();
+				tag.putInt("advent_sleigh_upgrades", upgrades);
+				sleighDrop.set(net.minecraft.core.component.DataComponents.ENTITY_DATA,
+						net.minecraft.world.item.component.TypedEntityData.of(getType(), tag));
+				java.util.List<Component> lore = new java.util.ArrayList<>();
+				if (has(BUMPER)) lore.add(Component.literal("Jingle Bell Bumper").withStyle(net.minecraft.ChatFormatting.GOLD));
+				if (has(SACK)) lore.add(Component.literal("Gift Sack").withStyle(net.minecraft.ChatFormatting.RED));
+				if (has(FLIGHT)) lore.add(Component.literal("Stardust Flight").withStyle(net.minecraft.ChatFormatting.AQUA));
+				sleighDrop.set(net.minecraft.core.component.DataComponents.LORE,
+						new net.minecraft.world.item.component.ItemLore(lore));
+			}
+			spawnAtLocation(level, sleighDrop);
 		}
-		super.destroy(level, item);
+		super.destroy(level, net.minecraft.world.item.Items.AIR);
 	}
 
 	public boolean showsGiftSack() { return has(SACK); }
@@ -125,16 +150,27 @@ public class SleighEntity extends Boat {
 		}
 		if (stack.is(AdventContent.REINDEER_HARNESS)) {
 			if (player instanceof ServerPlayer owner) {
+				if (secondDeer != null) {
+					owner.sendSystemMessage(Component.literal("Your sleigh already has two reindeer hitched."), true);
+					return InteractionResult.FAIL;
+				}
 				UUID selected = stack.get(AdventStorage.HARNESS_TARGET);
-				if (selected == null || secondDeer != null || !(owner.level().getEntity(selected) instanceof ReindeerEntity deer)
-						|| deer.getOwner() != owner || deer.isBaby() || deer.isVehicle() || deer.distanceToSqr(this) > 100
+				ReindeerEntity deer = selected != null && owner.level().getEntity(selected) instanceof ReindeerEntity found ? found : null;
+				if (deer == null) {
+					deer = owner.level().getEntitiesOfClass(ReindeerEntity.class, getBoundingBox().inflate(10),
+							candidate -> candidate.getOwner() == owner && !candidate.isBaby() && !candidate.isVehicle()
+									&& candidate.getAttached(HITCHED_TO) == null).stream()
+							.min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+				}
+				if (deer == null || deer.getOwner() != owner || deer.isBaby() || deer.isVehicle() || deer.distanceToSqr(this) > 576
 						|| deer.getAttached(HITCHED_TO) != null) {
-					owner.sendSystemMessage(Component.literal("Select an untethered adult reindeer you own within ten blocks."), true);
+					owner.sendSystemMessage(Component.literal("Right-click a tamed adult reindeer you own, or bring one within 10 blocks."), true);
 					return InteractionResult.FAIL;
 				}
 				if (firstDeer == null) firstDeer = deer.getUUID();
 				else secondDeer = deer.getUUID();
 				deer.setAttached(HITCHED_TO, getUUID());
+				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
 				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
 				playSound(ModSounds.JINGLE, 1, 1);
@@ -189,10 +225,8 @@ public class SleighEntity extends Boat {
 		boolean driving = getControllingPassenger() instanceof Player;
 		int size = (first == null ? 0 : 1) + (second == null ? 0 : 1);
 		entityData.set(TEAM_SIZE, size);
-		if (driving) {
-			placeDeer(first, 2.3, second == null ? 0 : -.62);
-			placeDeer(second, 2.3, .62);
-		}
+		placeDeer(first, 2.3, second == null ? 0 : -.62, driving);
+		placeDeer(second, 2.3, .62, driving);
 		boolean flying = driving && has(FLIGHT) && hasRedNose(level) && AdventSchedule.unlocked(level, 12);
 		if (flying || entityData.get(FLYING)) setNoGravity(flying);
 		entityData.set(FLYING, flying);
@@ -213,7 +247,7 @@ public class SleighEntity extends Boat {
 		}
 	}
 
-	private void placeDeer(ReindeerEntity deer, double distance, double side) {
+	private void placeDeer(ReindeerEntity deer, double distance, double side, boolean driving) {
 		if (deer == null) return;
 		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
 		Vec3 target = position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
@@ -222,14 +256,19 @@ public class SleighEntity extends Boat {
 		deer.resetFallDistance();
 		if (level().noCollision(deer, deer.getBoundingBox().move(target.subtract(deer.position())))) {
 			deer.snapTo(target, getYRot(), 0);
-			if (tickCount % 6 == 0 && level() instanceof ServerLevel level) {
-				Vec3 lineStart = position().add(forward.scale(.9)).add(0, .48, 0);
-				Vec3 lineEnd = deer.position().add(0, .95, 0);
-				for (int i = 1; i <= 5; i++) {
-					Vec3 point = lineStart.lerp(lineEnd, i / 6.0);
-					level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xe3aa57, .65f),
-							point.x, point.y, point.z, 1, 0, 0, 0, 0);
-				}
+		} else {
+			Vec3 stepped = target.add(0, 1, 0);
+			if (level().noCollision(deer, deer.getBoundingBox().move(stepped.subtract(deer.position())))) {
+				deer.snapTo(stepped, getYRot(), 0);
+			}
+		}
+		if (tickCount % (driving ? 6 : 12) == 0 && level() instanceof ServerLevel level) {
+			Vec3 lineStart = position().add(forward.scale(.9)).add(0, .48, 0);
+			Vec3 lineEnd = deer.position().add(0, .95, 0);
+			for (int i = 1; i <= 5; i++) {
+				Vec3 point = lineStart.lerp(lineEnd, i / 6.0);
+				level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xe3aa57, .65f),
+						point.x, point.y, point.z, 1, 0, 0, 0, 0);
 			}
 		}
 	}

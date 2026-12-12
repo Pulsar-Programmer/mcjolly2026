@@ -19,6 +19,7 @@ import net.christmasmc.christmas.client.state.ReindeerRenderState;
  */
 public class ReindeerModel extends EntityModel<ReindeerRenderState> {
 	private final ModelPart head;
+	private final ModelPart collar;
 	private final ModelPart rightFrontLeg;
 	private final ModelPart leftFrontLeg;
 	private final ModelPart rightHindLeg;
@@ -27,6 +28,7 @@ public class ReindeerModel extends EntityModel<ReindeerRenderState> {
 	public ReindeerModel(ModelPart root) {
 		super(root);
 		this.head = root.getChild("head");
+		this.collar = root.getChild("neck").getChild("collar");
 		this.rightFrontLeg = root.getChild("right_front_leg");
 		this.leftFrontLeg = root.getChild("left_front_leg");
 		this.rightHindLeg = root.getChild("right_hind_leg");
@@ -37,7 +39,8 @@ public class ReindeerModel extends EntityModel<ReindeerRenderState> {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
 		root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5f, -4f, -8f, 9f, 8f, 17f), PartPose.offset(0f, 8f, 0f));
-		root.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(52, 0).addBox(-2.5f, -2f, -3.2f, 5f, 13f, 6f).texOffs(76, 36).addBox(-1f, 3.75f, -4.1f, 2f, 2f, 1f), PartPose.offsetAndRotation(0f, 2f, -7.2f, 0.33f, 0f, 0f));
+		PartDefinition neckDef = root.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(52, 0).addBox(-2.5f, -2f, -3.2f, 5f, 13f, 6f).texOffs(76, 36).addBox(-1f, 3.75f, -4.1f, 2f, 2f, 1f), PartPose.offsetAndRotation(0f, 2f, -7.2f, 0.33f, 0f, 0f));
+		neckDef.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(82, 36).addBox(-2.75f, 2.0f, -3.45f, 5.5f, 1.75f, 6.5f), PartPose.ZERO);
 		PartDefinition headDef = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(74, 0).addBox(-3.5f, -5f, -4f, 7f, 6f, 6f).texOffs(72, 25).addBox(-2.5f, -2.8f, -7.5f, 5f, 4f, 4f).texOffs(82, 36).addBox(-1.5f, -2.65f, -8.35f, 3f, 2f, 1f), PartPose.offset(0f, 1.5f, -8f));
 		headDef.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(114, 25).addBox(-1f, -4f, -0.5f, 2f, 4f, 1f), PartPose.offsetAndRotation(-2.75f, -2.6f, 0.55f, -0.28f, -0.2f, -1.12f));
 		headDef.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(120, 25).addBox(-1f, -4f, -0.5f, 2f, 4f, 1f), PartPose.offsetAndRotation(2.75f, -2.6f, 0.55f, -0.28f, 0.2f, 1.12f));
@@ -60,6 +63,7 @@ public class ReindeerModel extends EntityModel<ReindeerRenderState> {
 	@Override
 	public void setupAnim(ReindeerRenderState state) {
 		super.setupAnim(state);
+		this.collar.visible = state.tamed;
 		this.head.xRot = state.xRot * Mth.DEG_TO_RAD;
 		this.head.yRot = state.yRot * Mth.DEG_TO_RAD * 0.75f;
 

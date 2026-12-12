@@ -57,7 +57,15 @@ public class ReindeerEntity extends AbstractHorse {
 
 	@Override public void tick() {
 		super.tick();
-		if (!(level() instanceof ServerLevel level) || !isRedNosed() || tickCount % 20 != 0
+		if (!(level() instanceof ServerLevel level)) return;
+		var hitched = getAttached(SleighEntity.HITCHED_TO);
+		if (hitched != null) {
+			getNavigation().stop();
+			if (!(level.getEntity(hitched) instanceof SleighEntity sleigh && sleigh.isAlive())) {
+				removeAttached(SleighEntity.HITCHED_TO);
+			}
+		}
+		if (!isRedNosed() || tickCount % 20 != 0
 				|| !net.christmasmc.christmas.advent.AdventSchedule.unlocked(level, 6)) return;
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY() + 1.2, getZ(), 2, .2, .15, .2, .015);
 		if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer rider) {
@@ -89,8 +97,10 @@ public class ReindeerEntity extends AbstractHorse {
 		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 6)) return InteractionResult.FAIL;
 		if (held.is(net.christmasmc.christmas.advent.AdventContent.REINDEER_HARNESS) && isTamed()
 				&& getOwner() == player && net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 7)) {
-			if (!level().isClientSide()) {
+			if (level() instanceof ServerLevel serverLevel) {
 				held.set(net.christmasmc.christmas.advent.AdventStorage.HARNESS_TARGET, getUUID());
+				serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+						getX(), getY() + 1.1, getZ(), 8, .35, .3, .35, 0);
 				if (player instanceof net.minecraft.server.level.ServerPlayer owner)
 					owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Reindeer selected. Use the harness on your sleigh."), true);
 			}

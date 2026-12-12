@@ -28,6 +28,7 @@ public class ReindeerRenderer extends MobRenderer<ReindeerEntity, ReindeerRender
 		super.extractRenderState(entity, state, tickProgress);
 		state.calf = entity.isBaby();
 		state.redNosed = entity.isRedNosed();
+		state.tamed = entity.isTamed();
 	}
 
 	@Override
