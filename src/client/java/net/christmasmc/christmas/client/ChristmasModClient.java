@@ -47,7 +47,7 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
 		registerRenderer(ModEntities.SLEIGH, SleighRenderer::new);
 		registerRenderer(AdventEntities.SANTA, context -> new ElfRenderer(context, "santa", 1.35f));
-		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", 1.1f));
+		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", .95f, ModModelLayers.NUTCRACKER));
 		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
 		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
