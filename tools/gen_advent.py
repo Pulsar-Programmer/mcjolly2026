@@ -499,7 +499,7 @@ def main():
              {'type': 'minecraft:random_chance', 'chance': .45}]}},
     ]})
     lang = read(ASSET, 'lang/en_us')
-    labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper Hopper',
+    labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper',
               'gumdrop_block': 'Gumdrop Block', 'santa': 'Santa Claus', 'santa_hat': 'Santa’s Hat',
               'santa_coat': 'Santa’s Coat', 'santa_pants': 'Santa’s Pants', 'santa_boots': 'Santa’s Boots',
               'cryo_ingot': 'Cryo-Ingot', 'red_nose': 'Red-Nosed Reindeer',
@@ -513,6 +513,20 @@ def main():
                  'tag.item.christmas.repairs_frost_sword': 'Frost Sword Repair Materials'})
     lang['entity.christmas.tinker_elf'] = 'Tinker Elf'
     lang['entity.christmas.baker_elf'] = 'Baker Elf'
+    lang.update({
+        "gui.christmas.wrapper.gifts": "Gift contents",
+        "gui.christmas.wrapper.paper": "Paper",
+        "gui.christmas.wrapper.result": "Present",
+        "gui.christmas.wrapper.change": "Click to change the present color",
+        "gui.christmas.wrapper.wrap": "Wrap gift",
+        "gui.christmas.wrapper.collect": "Take your gift!",
+        "gui.christmas.wrapper.invalid": "Remove invalid item",
+        "gui.christmas.wrapper.empty": "Add gifts to start",
+        "gui.christmas.wrapper.need_paper": "Need wrap paper",
+        "gui.christmas.wrapper.ready": "Uses 1 paper",
+        "gui.christmas.wrapper.from_inventory": "Uses 1 from bag",
+        "gui.christmas.wrapper.hint": "Shift-click to move"
+    })
     lang['gui.christmas.catalyst'] = 'Catalyst'
     lang['item.christmas.workbench_recipe'] = 'Crafted at a Toymaker’s Workbench'
     write(ASSET, 'lang/en_us', lang)

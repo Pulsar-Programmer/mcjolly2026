@@ -82,7 +82,7 @@
   "block.christmas.toymakers_workbench": "Toymaker’s Workbench",
   "block.christmas.chimney": "Chimney",
   "block.christmas.fireplace_brick": "Fireplace Brick",
-  "block.christmas.gift_wrapper": "Gift Wrapper Hopper",
+  "block.christmas.gift_wrapper": "Gift Wrapper",
   "block.christmas.golden_present": "Golden Present",
   "item.christmas.peppermint_crystal": "Peppermint Crystal",
   "item.christmas.peppermint_shard": "Peppermint Shard",
@@ -134,5 +134,17 @@
   "block.christmas.milk_and_cookies": "Milk And Cookies",
   "item.christmas.spiced_cocoa": "Spiced Cocoa",
   "entity.christmas.tinker_elf": "Tinker Elf",
-  "entity.christmas.baker_elf": "Baker Elf"
+  "entity.christmas.baker_elf": "Baker Elf",
+  "gui.christmas.wrapper.gifts": "Gift contents",
+  "gui.christmas.wrapper.paper": "Paper",
+  "gui.christmas.wrapper.result": "Present",
+  "gui.christmas.wrapper.change": "Click to change the present color",
+  "gui.christmas.wrapper.wrap": "Wrap gift",
+  "gui.christmas.wrapper.collect": "Take your gift!",
+  "gui.christmas.wrapper.invalid": "Remove invalid item",
+  "gui.christmas.wrapper.empty": "Add gifts to start",
+  "gui.christmas.wrapper.need_paper": "Need wrap paper",
+  "gui.christmas.wrapper.ready": "Uses 1 paper",
+  "gui.christmas.wrapper.from_inventory": "Uses 1 from bag",
+  "gui.christmas.wrapper.hint": "Shift-click to move"
 }

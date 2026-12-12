@@ -6,6 +6,7 @@ import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.advent.GiftWrapperMenu;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -52,6 +53,9 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
 		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("toymakers_workbench"), toymaker);
+
+		MenuScreens.ScreenConstructor<GiftWrapperMenu, GiftWrapperScreen> wrapper = GiftWrapperScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("gift_wrapper"), wrapper);
 
 		ClientPlayNetworking.registerGlobalReceiver(AdventSchedule.DayPayload.TYPE, (payload, context) -> {
 			int previous = adventDay;
