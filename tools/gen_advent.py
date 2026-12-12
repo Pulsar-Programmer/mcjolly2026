@@ -133,7 +133,17 @@ def icon(name):
         write(ASSET, f'models/item/{name}', nutcracker_kit(ASSET / 'textures/item'))
         return item_model(name, f'item/{name}')
     sprite(name).save(ASSET / f'textures/item/{name}.png')
-    write(ASSET, f'models/item/{name}', {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}})
+    item = {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}}
+    if name == 'snowball_cannon':
+        # The barrel points toward the sprite's upper-right corner. Minecraft
+        # negates left-hand yaw and roll, so counter that for this sprite.
+        item['display'] = {
+            'firstperson_righthand': {'rotation': [0, 65, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'firstperson_lefthand': {'rotation': [0, -65, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'thirdperson_righthand': {'rotation': [0, 0, 70], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+            'thirdperson_lefthand': {'rotation': [0, 0, -70], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+        }
+    write(ASSET, f'models/item/{name}', item)
     item_model(name, f'item/{name}')
 
 
