@@ -150,6 +150,14 @@ def sprite(name):
     image = Image.new('RGBA', (16, 16))
     d = ImageDraw.Draw(image)
 
+    def pixels(rows, colors):
+        assert len(rows) == 16 and all(len(row) == 16 for row in rows)
+        colors['#'] = INK
+        for y, row in enumerate(rows):
+            for x, key in enumerate(row):
+                if key != '.':
+                    d.point((x, y), fill=colors[key])
+
     def poly(color, *points):
         d.polygon(points, fill=color)
 
@@ -201,11 +209,24 @@ def sprite(name):
         line(BREAD, (8, 6), (10, 2), (11, 2))
         line(WOOL, (5, 5), (4, 3), (5, 2))
     elif name == 'winter_spice':
-        shape(LEATHER, (1, 12), (3, 9), (5, 9), (9, 3), (12, 3), (14, 5), (10, 11), (7, 14), (3, 14))
-        line(BREAD, (3, 12), (5, 10), (11, 4), (12, 5))
-        line(GOLD, (5, 13), (8, 10), (12, 6))
-        dots(INK, (4, 12), (9, 8), (12, 4))
-        dots(ROSE, (9, 12), (11, 12), (13, 11), (12, 13))
+        pixels([
+            "................",
+            ".........###....",
+            "........#gbc#...",
+            ".......#gb#c###.",
+            "......#gbcc#gbc#",
+            ".....#gbcc#gb#c#",
+            "....#grbc#gbcc#.",
+            "...#gbrR#gbcc#..",
+            "..#gbccrRbc#pp..",
+            ".#gbcc#brRpmm#..",
+            ".#bcc#gbcpGpp...",
+            "..###gbcc#RR#...",
+            "...#gbcc#rR#....",
+            "...#bcc#.##.....",
+            "....###.........",
+            "................",
+        ], {'g': GOLD, 'b': BREAD, 'c': LEATHER, 'r': ROSE, 'R': RED, 'p': PINE, 'm': MINT, 'G': GREEN})
     elif name == 'workshop_coin':
         d.ellipse((2, 1, 13, 14), fill=BRASS, outline=INK)
         d.ellipse((3, 2, 12, 12), fill=GOLD)
@@ -258,12 +279,24 @@ def sprite(name):
         poly(NAVY, (10, 11), (13, 8), (13, 10), (10, 12))
         line(ICE, (3, 11), (8, 11))
     elif name == 'snowball_cannon':
-        shape(NAVY, (1, 8), (3, 5), (10, 3), (13, 2), (15, 5), (15, 8), (12, 10), (8, 10), (7, 13), (4, 14), (3, 12), (4, 10))
-        poly(BLUE, (2, 8), (4, 6), (10, 4), (12, 8), (5, 10))
-        line(ICE, (4, 7), (10, 5))
-        poly(ICE, (10, 4), (13, 3), (14, 5), (14, 8), (12, 9), (11, 7))
-        poly(NAVY, (12, 5), (13, 5), (13, 7), (12, 7))
-        line(BREAD, (5, 11), (5, 12))
+        pixels([
+            "................",
+            "................",
+            "..........####..",
+            "......####siii#.",
+            "...###ssibinndi#",
+            "..#isibbbinssnd#",
+            ".#sibbbiibnssnd#",
+            ".#ibbsbbbdinnid#",
+            ".#dbsssbbdiiid#.",
+            "..#dbsbddd####..",
+            "...#dd####......",
+            "...#cb#.........",
+            "..#cb#..........",
+            "..#cc#..........",
+            "...##...........",
+            "................",
+        ], {'s': SNOW, 'i': ICE, 'b': BLUE, 'd': NAVY, 'n': INK, 'c': BREAD})
     elif name == 'nutcracker_kit':
         shape(RED, (4, 1), (11, 1), (12, 6), (11, 9), (13, 10), (13, 14), (2, 14), (2, 10), (4, 9), (3, 6))
         rect(NAVY, 4, 2, 11, 5)
@@ -321,12 +354,24 @@ def sprite(name):
         sparkle(SUN, 11, 4)
         dots(ICE, (4, 5), (14, 11))
     elif name == 'starlight_blade':
-        shape(BLUE, (1, 12), (4, 9), (3, 8), (5, 6), (7, 7), (11, 2), (15, 0), (14, 5), (9, 10), (10, 11), (8, 13), (6, 12), (3, 15), (1, 14))
-        poly(ICE, (8, 8), (12, 3), (14, 2), (13, 5), (9, 9))
-        line(SNOW, (8, 8), (13, 3))
-        line(GOLD, (4, 8), (8, 12))
-        dots(SUN, (6, 9), (3, 13), (10, 2))
-        line(LEATHER, (2, 13), (5, 10))
+        pixels([
+            ".............###",
+            "............#sw#",
+            "...........#swi#",
+            "........y.#swiv#",
+            ".......ywy#wiv#.",
+            "........y#wiv#..",
+            "....#...#wiv#...",
+            "...#g#.#wiv#....",
+            "...#yg#wiv#.....",
+            "....#gyiv#......",
+            ".....#wygg#.....",
+            "....#bg##yg#....",
+            "...#bg#..##.....",
+            "..#bg#..........",
+            ".#yg#...........",
+            "..##............",
+        ], {'s': SNOW, 'w': ICE, 'i': '#8b90df', 'v': '#574a98', 'g': GOLD, 'y': SUN, 'b': LEATHER})
     elif name in ('jingle_bell_bumper', 'golden_bell', 'miracle_bell'):
         bell_icon(name, d)
     elif name == 'gingerbread_door':
