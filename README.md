@@ -10,8 +10,9 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 
 - At the Toymaker’s Workbench, put Peppermint Shards in the catalyst slot. Each advanced craft consumes one shard.
 - Rename a present to the recipient’s Minecraft username in an anvil, then place it. A powered Gift Wrapper uses slot 1 for the item stack, slot 2 for the finished gift and slot 3 for Wrapping Paper.
-- Use a harness on a tamed reindeer you own, then use it on the sleigh. Sneak-click the sleigh to open an attached Gift Sack. Sneak-click with shears to unhitch your reindeer.
-- Apply Stardust to a sleigh with a red-nosed reindeer. Jump to climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
+- Use a harness on a tamed reindeer you own, then use it on the sleigh. When paired with an ordinary reindeer, the red-nosed one leads regardless of hitch order. Sneak-click the sleigh to open an attached Gift Sack. Sneak-click with shears to unhitch your reindeer.
+- Feed a **tamed** reindeer one Starlight Carrot for a permanent boost to running and jumping. Each upgraded reindeer adds 25% to sleigh acceleration and top speed on land and to forward flight speed (50% for two). Craft one with a golden carrot, Peppermint Shard, glowstone dust and Winter Spice in any arrangement.
+- Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
 
 Advent ores and North Pole Outposts appear in eligible snowy chunks near players as their days unlock, including chunks explored earlier. Use the North Pole Compass again if a predicted outpost site was obstructed.

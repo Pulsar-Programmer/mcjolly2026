@@ -224,8 +224,8 @@ public class AdventInteractionGameTests {
 		double jump = deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH);
 		hold(player, AdventContent.STARLIGHT_CARROT, 2);
 		player.interactOn(deer, HAND, Vec3.ZERO);
-		helper.assertTrue(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > speed, "Carrot should increase speed");
-		helper.assertTrue(deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH) > jump, "Carrot should increase jump height");
+		helper.assertTrue(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) >= speed + .10, "Carrot should increase speed");
+		helper.assertTrue(deer.getAttributeBaseValue(Attributes.JUMP_STRENGTH) >= jump + .24, "Carrot should increase jump height");
 		speed = deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
 		player.interactOn(deer, HAND, Vec3.ZERO);
 		helper.assertValueEqual(deer.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), speed, "Repeat feed must not add a permanent upgrade");
