@@ -20,6 +20,9 @@ import net.christmasmc.christmas.client.state.SantaRenderState;
 public class SantaModel extends EntityModel<SantaRenderState> {
 	private final ModelPart head;
 	private final ModelPart hatTip;
+	private final ModelPart moustache;
+	private final ModelPart whiskers;
+	private final ModelPart chin;
 	private final ModelPart body;
 	private final ModelPart sack;
 	private final ModelPart rightArm;
@@ -31,6 +34,9 @@ public class SantaModel extends EntityModel<SantaRenderState> {
 		super(root);
 		this.head = root.getChild("head");
 		this.hatTip = root.getChild("head").getChild("hat_tip");
+		this.moustache = root.getChild("head").getChild("moustache");
+		this.whiskers = root.getChild("head").getChild("whiskers");
+		this.chin = root.getChild("head").getChild("chin");
 		this.body = root.getChild("body");
 		this.sack = root.getChild("body").getChild("sack");
 		this.rightArm = root.getChild("right_arm");
@@ -44,7 +50,10 @@ public class SantaModel extends EntityModel<SantaRenderState> {
 		PartDefinition root = mesh.getRoot();
 		PartDefinition bodyDef = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 21).addBox(-6f, 0f, -4f, 12f, 8f, 8f).texOffs(0, 0).addBox(-7f, 5f, -5.5f, 14f, 10f, 11f).texOffs(40, 21).addBox(-7.5f, 13.5f, -6f, 15f, 3f, 12f).texOffs(0, 37).addBox(-7.5f, 8f, -6f, 15f, 3f, 12f).texOffs(82, 104).addBox(-2.5f, 7.5f, -6.6f, 5f, 4f, 1f).texOffs(44, 52).addBox(-6.5f, -0.5f, -4.5f, 13f, 3f, 9f), PartPose.offset(0f, -1f, 0f));
 		bodyDef.addOrReplaceChild("sack", CubeListBuilder.create().texOffs(50, 0).addBox(-6f, 0f, 0f, 12f, 11f, 8f).texOffs(84, 76).addBox(-5f, 10.5f, 0.5f, 10f, 2f, 7f).texOffs(0, 65).addBox(-6.5f, -0.5f, -0.5f, 13f, 2f, 9f).texOffs(48, 76).addBox(-5f, -4f, 1f, 5f, 5f, 5f).texOffs(88, 52).addBox(0.1f, -6f, 1f, 5f, 7f, 5f), PartPose.offsetAndRotation(-2f, 2f, 4f, 0.09f, 0f, 0.14f));
-		PartDefinition headDef = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(90, 0).addBox(-5f, -9f, -4f, 10f, 9f, 8f).texOffs(64, 111).addBox(-4f, -6.9f, -4.5f, 3f, 1f, 1f).texOffs(72, 111).addBox(1f, -6.9f, -4.5f, 3f, 1f, 1f).texOffs(112, 104).addBox(-1f, -4.3f, -5.7f, 2f, 2f, 2f).texOffs(26, 111).addBox(-4f, -2.8f, -5.2f, 4f, 1f, 2f).texOffs(38, 111).addBox(0f, -2.8f, -5.2f, 4f, 1f, 2f).texOffs(62, 104).addBox(-5f, -2f, -4.6f, 3f, 4f, 2f).texOffs(72, 104).addBox(2f, -2f, -4.6f, 3f, 4f, 2f).texOffs(96, 96).addBox(-4f, -0.5f, -5f, 8f, 4f, 3f).texOffs(94, 104).addBox(-3f, 2.5f, -5.3f, 6f, 2f, 3f).texOffs(0, 111).addBox(-1.5f, 4f, -5.5f, 3f, 2f, 2f).texOffs(0, 52).addBox(-6f, -10f, -5f, 12f, 3f, 10f).texOffs(44, 65).addBox(-5f, -13f, -4f, 10f, 3f, 8f).texOffs(88, 87).addBox(-3f, -15f, -3f, 7f, 2f, 6f).texOffs(50, 111).addBox(-5f, -10.5f, -5.4f, 3f, 2f, 1f).texOffs(58, 111).addBox(-4f, -9.5f, -5.9f, 2f, 2f, 1f), PartPose.offset(0f, -1f, -1.5f));
+		PartDefinition headDef = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(90, 0).addBox(-5f, -9f, -4f, 10f, 9f, 8f).texOffs(64, 111).addBox(-4f, -6.9f, -4.5f, 3f, 1f, 1f).texOffs(72, 111).addBox(1f, -6.9f, -4.5f, 3f, 1f, 1f).texOffs(112, 104).addBox(-1f, -4.3f, -5.7f, 2f, 2f, 2f).texOffs(94, 104).addBox(-3f, 2.5f, -5.3f, 6f, 2f, 3f).texOffs(0, 111).addBox(-1.5f, 4f, -5.5f, 3f, 2f, 2f).texOffs(0, 52).addBox(-6f, -10f, -5f, 12f, 3f, 10f).texOffs(44, 65).addBox(-5f, -13f, -4f, 10f, 3f, 8f).texOffs(88, 87).addBox(-3f, -15f, -3f, 7f, 2f, 6f).texOffs(26, 111).addBox(-5f, -10.5f, -5.4f, 3f, 2f, 1f).texOffs(34, 111).addBox(-4f, -9.5f, -5.9f, 2f, 2f, 1f), PartPose.offset(0f, -1f, -1.5f));
+		headDef.addOrReplaceChild("moustache", CubeListBuilder.create().texOffs(40, 111).addBox(-4f, 0f, -5.2f, 4f, 1f, 2f).texOffs(52, 111).addBox(0f, 0f, -5.2f, 4f, 1f, 2f), PartPose.offset(0f, -2.8f, 0f));
+		headDef.addOrReplaceChild("whiskers", CubeListBuilder.create().texOffs(62, 104).addBox(-5f, 0f, -4.6f, 3f, 4f, 2f).texOffs(72, 104).addBox(2f, 0f, -4.6f, 3f, 4f, 2f), PartPose.offset(0f, -2f, 0f));
+		headDef.addOrReplaceChild("chin", CubeListBuilder.create().texOffs(96, 96).addBox(-4f, 0f, -5f, 8f, 4f, 3f), PartPose.offset(0f, -0.5f, 0f));
 		headDef.addOrReplaceChild("hat_tip", CubeListBuilder.create().texOffs(68, 76).addBox(-2f, -5f, -2f, 4f, 6f, 4f).texOffs(0, 104).addBox(0f, -7f, -1.5f, 4f, 4f, 3f).texOffs(0, 96).addBox(2f, -9f, -2f, 4f, 4f, 4f), PartPose.offsetAndRotation(3f, -13.5f, 0f, 0f, 0f, 1.95f));
 		root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(54, 37).addBox(-2.5f, -1.5f, -2.5f, 5f, 10f, 5f).texOffs(14, 104).addBox(-3f, 6.5f, -3f, 6f, 1f, 6f).texOffs(0, 87).addBox(-3f, 7.5f, -3f, 6f, 3f, 6f).texOffs(16, 96).addBox(-2f, 10f, -2f, 4f, 4f, 4f).texOffs(10, 111).addBox(0.4f, 10.5f, -3f, 2f, 2f, 2f), PartPose.offset(-9f, 0.5f, 0f));
 		root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(74, 37).addBox(-2.5f, -1.5f, -2.5f, 5f, 10f, 5f).texOffs(38, 104).addBox(-3f, 6.5f, -3f, 6f, 1f, 6f).texOffs(24, 87).addBox(-3f, 7.5f, -3f, 6f, 3f, 6f).texOffs(32, 96).addBox(-2f, 10f, -2f, 4f, 4f, 4f).texOffs(18, 111).addBox(-2.4f, 10.5f, -3f, 2f, 2f, 2f), PartPose.offset(9f, 0.5f, 0f));
@@ -59,6 +68,10 @@ public class SantaModel extends EntityModel<SantaRenderState> {
 		float stride = Mth.cos(state.walkAnimationPos * .6662f) * state.walkAnimationSpeed;
 		float sway = Mth.sin(state.ageInTicks * .1f);
 		float bounce = state.laugh;
+		// Lift the moustache and clear the corners of the widest smile.
+		moustache.y -= .6f * state.grin;
+		whiskers.y += .75f * state.grin;
+		chin.y += .5f * state.grin;
 		head.yRot = state.yRot * Mth.DEG_TO_RAD;
 		head.xRot = state.xRot * Mth.DEG_TO_RAD * .65f - .22f * bounce;
 		head.y -= .7f * bounce;
