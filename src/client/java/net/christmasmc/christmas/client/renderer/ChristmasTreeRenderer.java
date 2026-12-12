@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.block.ChristmasTreeBlock;
+import net.christmasmc.christmas.registry.ModBlocks;
 import net.minecraft.util.LightCoordsUtil;
 import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,7 +24,7 @@ public final class ChristmasTreeRenderer implements BlockEntityRenderer<Christma
 	private static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 	private final BlockModelResolver resolver;
 	private final BlockModelRenderState star = new BlockModelRenderState();
-	private final BlockModelRenderState[] models = new BlockModelRenderState[5];
+	private final BlockModelRenderState[] models = new BlockModelRenderState[ModBlocks.ORNAMENTS.size() + 1];
 
 	public ChristmasTreeRenderer(BlockEntityRendererProvider.Context context) {
 		resolver = context.blockModelResolver();

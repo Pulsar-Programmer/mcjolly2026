@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
 
 enum ManualQaScene {
@@ -266,17 +267,37 @@ enum ManualQaScene {
 					setblock ~-3 ~ ~7 xmasjolly26:golden_present
 					setblock ~-7 ~ ~5 minecraft:lantern
 					setblock ~7 ~ ~5 minecraft:lantern
-					give @s xmasjolly26:christmas_tree 3
-					give @s xmasjolly26:red_ornament 4
-					give @s xmasjolly26:green_ornament 4
-					give @s xmasjolly26:blue_ornament 4
-					give @s xmasjolly26:gold_ornament 4
-					""",
-			"The left pad has a fully decorated tree. Place your own tree on the open pad to the right and check that all three tiers appear.",
-			"Right-click the sides of each tier with ornaments. Walk around the tree to reach all 12 hooks. Use a different color to swap, then use empty hotbar slot 6 to remove one.",
-			"Check that swapped and removed ornaments return to your inventory. Stand near a decorated tree for Cozy, then step away and let it expire.",
+					fill ~-9 ~ ~12 ~-9 ~3 ~12 minecraft:spruce_log
+					fill ~9 ~ ~12 ~9 ~3 ~12 minecraft:spruce_log
+					fill ~-8 ~3 ~12 ~8 ~3 ~12 minecraft:spruce_planks
+					setblock ~2 ~ ~2 minecraft:crafting_table
+					setblock ~3 ~ ~2 minecraft:chest[facing=north]
+					item replace block ~3 ~ ~2 container.18 with minecraft:string 64
+					item replace block ~3 ~ ~2 container.19 with minecraft:glass 64
+					item replace block ~3 ~ ~2 container.20 with minecraft:gold_nugget 16
+					give @s xmasjolly26:christmas_tree 8
+					give @s xmasjolly26:gold_ornament 32
+					setblock ~8 ~2 ~12 xmasjolly26:gold_ornament[hanging=true]
+					""" + ornamentSupplies(),
+			"Place a tree on the open pad. Press E for all 17 ornaments. The back beam shows each hanging color.",
+			"Right-click each tier up to four times per side. Use empty slot 9 to take the last ornament back. Stand nearby for Cozy.",
+			"The chest has crafting supplies. Stack string, glass and dye vertically. Use a gold nugget for gold. Mix any non-gold ornament with dye to recolor it.",
 			"Break one tier of your tree in Survival. Check that the whole tree comes down and drops one tree item and its remaining ornaments."
 	);
+
+	private static String ornamentSupplies() {
+		var commands = new StringBuilder();
+		int i = 0;
+		for (DyeColor dye : DyeColor.values()) {
+			String color = dye.getName();
+			String slot = i < 6 ? "hotbar." + (i + 2) : "inventory." + (i - 6);
+			commands.append("item replace entity @s " + slot + " with xmasjolly26:" + color + "_ornament 32\n");
+			commands.append("item replace block ~3 ~ ~2 container." + i + " with minecraft:" + color + "_dye 16\n");
+			commands.append("setblock ~" + (i - 8) + " ~2 ~12 xmasjolly26:" + color + "_ornament[hanging=true]\n");
+			i++;
+		}
+		return commands.toString();
+	}
 
 	static final String WORLD_SETTINGS = """
 			gamerule minecraft:spawn_mobs false

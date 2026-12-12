@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#xmasjolly26:dyeable_ornaments",
+    "minecraft:brown_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmasjolly26:brown_ornament"
+  }
+}

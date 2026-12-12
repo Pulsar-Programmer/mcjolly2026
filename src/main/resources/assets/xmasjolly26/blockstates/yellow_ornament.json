@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "xmasjolly26:block/yellow_ornament"
+    },
+    "hanging=true": {
+      "model": "xmasjolly26:block/yellow_ornament_hanging"
+    }
+  }
+}

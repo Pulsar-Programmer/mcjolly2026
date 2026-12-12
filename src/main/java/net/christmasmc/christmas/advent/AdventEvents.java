@@ -203,8 +203,7 @@ public final class AdventEvents {
 			var state = level.getBlockState(pos);
 			if (state.is(ModBlocks.CHRISTMAS_TREE) && net.christmasmc.christmas.block.ChristmasTreeBlock.decorated(state)) return true;
 			lights |= state.is(ModBlocks.FAIRY_LIGHTS);
-			ornament |= state.is(ModBlocks.RED_ORNAMENT) || state.is(ModBlocks.BLUE_ORNAMENT)
-					|| state.is(ModBlocks.GREEN_ORNAMENT) || state.is(ModBlocks.GOLD_ORNAMENT);
+			ornament |= ModBlocks.ORNAMENTS.contains(state.getBlock());
 			decoration |= state.is(AdventContent.WREATH) || state.is(AdventContent.TOPPER);
 			spruce |= state.is(net.minecraft.world.level.block.Blocks.SPRUCE_LEAVES);
 			if (lights && ornament && decoration && spruce) return true;

@@ -8,7 +8,7 @@ A festive Fabric mod for Minecraft **26.4**: treats, decorations, presents, elve
 
 On Advent day 3, craft a tree with a Star Tree Topper in the top center, Fairy Lights in the middle and a spruce log in the bottom center. Fill the remaining four slots in the middle and bottom rows with spruce leaves. You can also use `/give @s xmasjolly26:christmas_tree`.
 
-Place the tree on a solid floor with three clear blocks above it. Right-click any side of any tier with a red, green, blue or gold ornament. Each click adds one ornament. Mix up to four colors on each face, for **48 ornaments** across three tiers. The first ornament activates Cozy. Right-click with an empty hand to take back the last ornament you added to that face. Breaking any tier in Survival drops the tree and its remaining ornaments.
+Place the tree on a solid floor with three clear blocks above it. Right-click any side of any tier with any of the 17 ornaments. Each click adds one ornament. Mix up to four colors on each face, for **48 ornaments** across three tiers. The first ornament activates Cozy. Right-click with an empty hand to take back the last ornament you added to that face. Breaking any tier in Survival drops the tree and its remaining ornaments.
 
 ## December 13–25 Advent event
 
@@ -103,7 +103,7 @@ Run `./gradlew runManualQa -PqaScene=1` to open the first scenario. The launcher
 | 7 | Santa’s wish catalog, signed letters and coin exchanges, plus the Milk and Cookies arrival sequence |
 | 8 | Piping Bag icing, hanging and standing decorations, Gumdrop Blocks and drinks |
 | 9 | Advent day controls, locked tooltips and crafting, the outpost compass and a Solstice Blizzard |
-| 10 | Deluxe Christmas Tree placement, 12 ornament hooks, swapping, removal, Cozy and Survival drops |
+| 10 | Deluxe Christmas Trees, all 17 ornaments, crafting supplies, removal, Cozy and Survival drops |
 
 Supply the scene number as `-PqaScene=2` through `-PqaScene=10` to jump directly to a feature. Re-running any scene creates a clean copy. Prior QA saves remain available in Singleplayer under the QA client and on disk in `run/manual-qa/saves`.
 
@@ -115,7 +115,7 @@ Supply the scene number as `-PqaScene=2` through `-PqaScene=10` to jump directly
 - **Gingerbread cookie:** 2 wheat + sugar + honey bottle (shapeless) makes 4.
 
 ### Blocks
-- **Ornaments** (red, green, blue, gold): string on top, glass in the middle, dye below. Placeable on the ground or hanging from a ceiling like a lantern, and glow faintly (light 6).
+- **Ornaments** unlock on Advent day 3. Stack string, a glass block and any dye vertically in a crafting table. Use a gold nugget in place of dye for a metallic gold ornament. Combine any non-gold ornament with a dye in any arrangement to recolor it. Ornaments stand on blocks or hang like lanterns and emit light level 6.
 - **Presents** (red, green, blue): paper, dye and a chest (`PDP / DCD / PDP`). Hold 27 slots of items, like a chest. Opening one bursts it into confetti with a jingle. Breaking one drops what's inside.
 - **Gingerbread block:** 4 cookies in a square. Plus **gingerbread stairs** (6 blocks makes 4) and **slabs** (3 blocks makes 6).
 - **Fairy lights:** 3 glowstone dust + 3 string + 3 of any dye makes 3. A thin strand that hangs flat on a wall, like a ladder, and gives light 10.
@@ -147,7 +147,7 @@ Spawn eggs for all three mobs are in the Christmas creative tab.
 ## Choices I made where the feature list didn't say
 
 - Recipe outputs: candy cane, hot cocoa, ornament and present make 1 each. Fairy lights make 3, stairs 4, slabs 6.
-- Ornaments come in four colors (red, green, blue, gold) and presents in three (red, green, blue). The colors use red, green, blue and yellow dye.
+- Ornaments come in all 16 dye colors plus gold. Deck the Halls still requires red, green, blue and gold ornaments and fairy lights. Presents use red, green or blue dye.
 - The elf's trade is a right-click gift for one emerald, rather than a full villager trading screen.
 - Krampus rarity: spawn weight 3 in snowy biomes plus an extra 1-in-6 roll. It needs darkness like any monster, so it mostly shows up at night, and it never spawns on Peaceful.
 - The Frost sword and Sleigh recipes are my own, since the list only said what they're made from.

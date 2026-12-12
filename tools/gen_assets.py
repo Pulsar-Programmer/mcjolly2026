@@ -452,6 +452,19 @@ ORNAMENT_GLASS = {
     'red': ('581b33', '8f2541', 'bc354f', 'e36765', 'ffac90'),
     'green': ('143b3b', '1c6452', '2c8c69', '5db78b', 'a6e4b0'),
     'blue': ('203459', '2b5192', '3b73be', '61a1d8', 'a0daed'),
+    'white': ('8498b0', 'afc2d5', 'd7e5ee', 'f4fcff', 'ffffff'),
+    'orange': ('80301e', 'b5481d', 'e86e21', 'ff9e3c', 'ffd594'),
+    'magenta': ('622055', '952283', 'c93eb3', 'ed74d4', 'ffb6ed'),
+    'light_blue': ('235880', '3388b9', '52baf1', '8adaff', 'd3f6ff'),
+    'yellow': ('92701c', 'cfa817', 'f3df24', 'fff56b', 'fffdb6'),
+    'lime': ('3c601d', '6c9420', '99cf32', 'c0ed55', 'ecff9c'),
+    'pink': ('933e61', 'c56184', 'f28eaf', 'ffb7cc', 'ffe1e6'),
+    'gray': ('232737', '353a48', '505664', '737e8c', 'b1bdc9'),
+    'light_gray': ('525566', '787e8b', '9da4ad', 'c1c8ce', 'e8edef'),
+    'cyan': ('0a3946', '0e6070', '13949f', '41c8c6', '96efdc'),
+    'purple': ('371951', '592497', '843cc4', 'b478e8', 'e0b1ff'),
+    'brown': ('3a2023', '5e352b', '895238', 'b37a4e', 'e3ae79'),
+    'black': ('080914', '10121d', '222432', '383e50', '666f87'),
     'gold': ('6b3b25', 'a7612d', 'd08b34', 'edb950', 'ffe28c'),
 }
 
@@ -674,7 +687,11 @@ def recipes():
               ['minecraft:wheat', 'minecraft:wheat', 'minecraft:sugar', 'minecraft:honey_bottle'],
               f'{NS}:gingerbread_cookie', 4)
 
-    for color, dye in (('red', 'red_dye'), ('green', 'green_dye'), ('blue', 'blue_dye'), ('gold', 'yellow_dye')):
+    for color in ORNAMENT_GLASS:
+        dye = 'gold_nugget' if color == 'gold' else f'{color}_dye'
+        if color != 'gold':
+            shapeless(f'recolor/{color}_ornament', 'building',
+                      [f'#{NS}:dyeable_ornaments', f'minecraft:{dye}'], f'{NS}:{color}_ornament')
         shaped(f'{color}_ornament', 'building', ['S', 'G', 'D'],
                {'S': 'minecraft:string', 'G': 'minecraft:glass', 'D': f'minecraft:{dye}'}, f'{NS}:{color}_ornament')
     for color, dye in (('red', 'red_dye'), ('green', 'green_dye'), ('blue', 'blue_dye')):
@@ -728,7 +745,7 @@ def count_pool(item, lo, hi, looting=True):
 
 
 BLOCKS = ['red_present', 'green_present', 'blue_present', 'gingerbread_block', 'gingerbread_stairs',
-          'gingerbread_slab', 'fairy_lights', 'red_ornament', 'green_ornament', 'blue_ornament', 'gold_ornament']
+          'gingerbread_slab', 'fairy_lights'] + [f'{c}_ornament' for c in ORNAMENT_GLASS]
 
 
 def loot():
@@ -750,7 +767,8 @@ def tags():
     tag('block', 'minecraft', 'mineable/axe',
         [f'{NS}:{b}' for b in ('red_present', 'green_present', 'blue_present', 'gingerbread_block',
                                 'gingerbread_stairs', 'gingerbread_slab', 'christmas_tree')])
-    tag('block', 'minecraft', 'mineable/pickaxe', [f'{NS}:{c}_ornament' for c in ('red', 'green', 'blue', 'gold')])
+    tag('block', 'minecraft', 'mineable/pickaxe', [f'{NS}:{c}_ornament' for c in ORNAMENT_GLASS])
+    tag('item', NS, 'dyeable_ornaments', [f'{NS}:{c}_ornament' for c in ORNAMENT_GLASS if c != 'gold'])
     tag('block', 'minecraft', 'stairs', [f'{NS}:gingerbread_stairs'])
     tag('item', 'minecraft', 'stairs', [f'{NS}:gingerbread_stairs'])
     tag('block', 'minecraft', 'slabs', [f'{NS}:gingerbread_slab'])
@@ -780,10 +798,8 @@ def lang():
         'block.xmasjolly26.gingerbread_slab': 'Gingerbread Slab',
         'block.xmasjolly26.christmas_tree': 'Deluxe Christmas Tree',
         'block.xmasjolly26.fairy_lights': 'Fairy Lights',
-        'block.xmasjolly26.red_ornament': 'Red Ornament',
-        'block.xmasjolly26.green_ornament': 'Green Ornament',
-        'block.xmasjolly26.blue_ornament': 'Blue Ornament',
-        'block.xmasjolly26.gold_ornament': 'Gold Ornament',
+        'tag.item.xmasjolly26.dyeable_ornaments': 'Dyeable Ornaments',
+        **{f'block.{NS}.{c}_ornament': c.replace('_', ' ').title() + ' Ornament' for c in ORNAMENT_GLASS},
         'entity.xmasjolly26.elf': 'Elf',
         'entity.xmasjolly26.reindeer': 'Reindeer',
         'entity.xmasjolly26.krampus': 'Krampus',
@@ -813,7 +829,7 @@ def lang():
         'advancements.xmasjolly26.home_sweet_home.title': 'Home Sweet Home',
         'advancements.xmasjolly26.home_sweet_home.description': 'Place a gingerbread block, stair, and slab.',
         'advancements.xmasjolly26.deck_the_halls.title': 'Deck the Halls',
-        'advancements.xmasjolly26.deck_the_halls.description': 'Place all four colors of ornaments and a strand of fairy lights.',
+        'advancements.xmasjolly26.deck_the_halls.description': 'Place red, green, blue and gold ornaments and a strand of fairy lights.',
         'advancements.xmasjolly26.no_peeking.title': 'No Peeking!',
         'advancements.xmasjolly26.no_peeking.description': 'Open a wrapped present.',
         'advancements.xmasjolly26.workshop_currency.title': 'Workshop Currency',

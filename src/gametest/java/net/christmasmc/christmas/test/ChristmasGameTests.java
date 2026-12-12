@@ -83,6 +83,30 @@ public class ChristmasGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void allOrnamentColorsOnTree(GameTestHelper helper) {
+		var player = mockPlayer(helper);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		placeBlock(helper, player, ModBlocks.CHRISTMAS_TREE, ORIGIN.below(), Direction.UP);
+		var level = helper.getLevel();
+		var sides = List.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST);
+		helper.assertTrue(ModBlocks.ORNAMENTS.size() == 17, "Expected 16 dyes and gold");
+		for (int i = 0; i < ModBlocks.ORNAMENTS.size(); i++) {
+			var pos = ORIGIN.above(i / 16);
+			var base = helper.absolutePos(pos);
+			var side = sides.get(i / 4 % 4);
+			var hit = new BlockHitResult(Vec3.atCenterOf(base), side, base, false);
+			var stack = new ItemStack(ModBlocks.ORNAMENTS.get(i));
+			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+			player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit);
+			var tree = helper.getBlockEntity(pos, ChristmasTreeBlockEntity.class);
+			helper.assertTrue(stack.isEmpty() && tree.color(side, i % 4) == i + 1, "Wrong tree color " + (i + 1));
+		}
+		helper.destroyBlock(ORIGIN.above(2));
+		for (var ornament : ModBlocks.ORNAMENTS) helper.assertItemEntityPresent(ornament.asItem(), ORIGIN, 3);
+		helper.succeed();
+	}
+
 	/** Every mob and the sleigh can be spawned without crashing. */
 	@GameTest
 	public void mobsSpawn(GameTestHelper helper) {

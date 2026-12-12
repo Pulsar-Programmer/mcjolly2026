@@ -40,21 +40,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ChristmasTreeBlock extends BaseEntityBlock {
 	public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 2);
+	// Values 1–4 still identify legacy colors for saved trees and their loot table.
+	static final int STORED_COLOR = 5;
 	static final Map<Direction, IntegerProperty> HOOKS = Map.of(
-			Direction.NORTH, IntegerProperty.create("north", 0, 4),
-			Direction.EAST, IntegerProperty.create("east", 0, 4),
-			Direction.SOUTH, IntegerProperty.create("south", 0, 4),
-			Direction.WEST, IntegerProperty.create("west", 0, 4));
+			Direction.NORTH, IntegerProperty.create("north", 0, STORED_COLOR),
+			Direction.EAST, IntegerProperty.create("east", 0, STORED_COLOR),
+			Direction.SOUTH, IntegerProperty.create("south", 0, STORED_COLOR),
+			Direction.WEST, IntegerProperty.create("west", 0, STORED_COLOR));
 	private static final VoxelShape[] SHAPES = {
 			box(0, 0, 0, 16, 16, 16), box(1, 0, 1, 15, 16, 15), box(3, 0, 3, 13, 16, 13)
 	};
 
-	// Hook indices are shared with the renderer and loot table. Zero is empty.
-	private static final Block[] ORNAMENTS = {ModBlocks.RED_ORNAMENT, ModBlocks.GREEN_ORNAMENT,
-			ModBlocks.BLUE_ORNAMENT, ModBlocks.GOLD_ORNAMENT};
-
 	public static Block ornament(int color) {
-		return ORNAMENTS[color - 1];
+		return ModBlocks.ORNAMENTS.get(color - 1);
 	}
 
 	@Override
@@ -143,7 +141,7 @@ public final class ChristmasTreeBlock extends BaseEntityBlock {
 		if (hook == null || !player.mayBuild()) return InteractionResult.PASS;
 		int next = 0;
 		if (!stack.isEmpty()) {
-			for (int i = 0; i < ORNAMENTS.length; i++) if (stack.is(ORNAMENTS[i].asItem())) next = i + 1;
+			for (int i = 0; i < ModBlocks.ORNAMENTS.size(); i++) if (stack.is(ModBlocks.ORNAMENTS.get(i).asItem())) next = i + 1;
 			if (next == 0) return InteractionResult.PASS;
 		}
 		if (!(level.getBlockEntity(pos) instanceof ChristmasTreeBlockEntity tree)) return InteractionResult.PASS;
@@ -154,7 +152,8 @@ public final class ChristmasTreeBlock extends BaseEntityBlock {
 			int slot = next == 0 ? count - 1 : count;
 			int old = tree.color(side, slot);
 			if (slot == 0) {
-				if (!level.setBlockAndUpdate(pos, state.setValue(hook, next))) return InteractionResult.FAIL;
+				if (!level.setBlockAndUpdate(pos, state.setValue(hook, Math.min(next, STORED_COLOR)))) return InteractionResult.FAIL;
+				if (next >= STORED_COLOR || old >= STORED_COLOR) tree.setExtra(side, 0, next);
 			} else {
 				tree.setExtra(side, slot, next);
 			}

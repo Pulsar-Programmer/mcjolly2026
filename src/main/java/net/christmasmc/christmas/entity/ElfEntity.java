@@ -56,12 +56,7 @@ public class ElfEntity extends PathfinderMob {
 			case 1 -> new ItemStack(ModItems.GINGERBREAD_COOKIE, 4);
 			case 2 -> new ItemStack(ModItems.HOT_COCOA, 1);
 			case 3 -> new ItemStack(ModBlocks.FAIRY_LIGHTS, 4);
-			default -> switch (this.random.nextInt(4)) {
-				case 0 -> new ItemStack(ModBlocks.RED_ORNAMENT, 2);
-				case 1 -> new ItemStack(ModBlocks.GREEN_ORNAMENT, 2);
-				case 2 -> new ItemStack(ModBlocks.BLUE_ORNAMENT, 2);
-				default -> new ItemStack(ModBlocks.GOLD_ORNAMENT, 2);
-			};
+			default -> new ItemStack(ModBlocks.ORNAMENTS.get(random.nextInt(ModBlocks.ORNAMENTS.size())), 2);
 		};
 	}
 

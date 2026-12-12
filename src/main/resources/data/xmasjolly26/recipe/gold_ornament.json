@@ -4,7 +4,7 @@
   "key": {
     "S": "minecraft:string",
     "G": "minecraft:glass",
-    "D": "minecraft:yellow_dye"
+    "D": "minecraft:gold_nugget"
   },
   "pattern": [
     "S",

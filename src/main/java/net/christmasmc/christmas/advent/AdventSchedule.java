@@ -93,7 +93,10 @@ public final class AdventSchedule extends SavedData {
 	public static String title(int day) { return TITLES[day]; }
 
 	public static int itemDay(Identifier id) {
-		return id.getNamespace().equals(ChristmasMod.MOD_ID) ? ITEMS.getOrDefault(id.getPath(), 0) : 0;
+		if (!id.getNamespace().equals(ChristmasMod.MOD_ID)) return 0;
+		String path = id.getPath();
+		// Recoloring unlocks with the output ornament.
+		return ITEMS.getOrDefault(path.startsWith("recolor/") ? path.substring("recolor/".length()) : path, 0);
 	}
 
 	public static int advancementDay(Identifier id) {
