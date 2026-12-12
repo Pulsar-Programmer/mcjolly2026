@@ -31,6 +31,7 @@ abstract class AdventProjectileMixin {
 					&& target.isAlive()) {
 				var aim = target.getBoundingBox().getCenter().subtract(shot.position()).normalize().scale(1.35);
 				shot.setDeltaMovement(shot.getDeltaMovement().lerp(aim, 0.24));
+				shot.syncVelocity = true;
 				return;
 			}
 		}

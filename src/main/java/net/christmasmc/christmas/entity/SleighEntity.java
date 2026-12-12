@@ -46,12 +46,17 @@ public class SleighEntity extends Boat {
 	private static final EntityDataAccessor<Integer> UPGRADES = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> TEAM_SIZE = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> FIRST_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> SECOND_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private final SimpleContainer gifts = new SimpleContainer(27) {
 		@Override public boolean stillValid(Player player) { return isAlive() && player.distanceToSqr(SleighEntity.this) < 64; }
 	};
 	private UUID firstDeer;
 	private UUID secondDeer;
 	private int bumperCooldown;
+	private double lastServerX;
+	private double lastServerZ;
+	private boolean hasLastServerPos;
 
 	private Input driverInput = Input.EMPTY;
 	private boolean jumpWasDown;
@@ -66,6 +71,8 @@ public class SleighEntity extends Boat {
 		data.define(UPGRADES, 0);
 		data.define(TEAM_SIZE, 0);
 		data.define(FLYING, false);
+		data.define(FIRST_DEER_ID, -1);
+		data.define(SECOND_DEER_ID, -1);
 	}
 
 	@Override protected void addAdditionalSaveData(ValueOutput output) {
@@ -91,16 +98,26 @@ public class SleighEntity extends Boat {
 	@Override public void remove(RemovalReason reason) {
 		if (level() instanceof ServerLevel serverLevel) {
 			for (var uuid : new UUID[]{firstDeer, secondDeer}) {
-				if (uuid != null && serverLevel.getEntity(uuid) instanceof ReindeerEntity deer) deer.removeAttached(HITCHED_TO);
+				if (uuid != null && serverLevel.getEntity(uuid) instanceof ReindeerEntity deer) {
+					deer.removeAttached(HITCHED_TO);
+					deer.setHitchedSleighId(-1);
+				}
 			}
+			entityData.set(FIRST_DEER_ID, -1);
+			entityData.set(SECOND_DEER_ID, -1);
 		}
 		super.remove(reason);
 	}
 
 	@Override public void destroy(ServerLevel level, Item item) {
 		for (var uuid : new UUID[]{firstDeer, secondDeer}) {
-			if (uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer) deer.removeAttached(HITCHED_TO);
+			if (uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer) {
+				deer.removeAttached(HITCHED_TO);
+				deer.setHitchedSleighId(-1);
+			}
 		}
+		entityData.set(FIRST_DEER_ID, -1);
+		entityData.set(SECOND_DEER_ID, -1);
 		if (level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
 			for (ItemStack gift : gifts.removeAllItems()) spawnAtLocation(level, gift);
 			if (firstDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
@@ -167,9 +184,15 @@ public class SleighEntity extends Boat {
 					owner.sendSystemMessage(Component.literal("Right-click a tamed adult reindeer you own, or bring one within 10 blocks."), true);
 					return InteractionResult.FAIL;
 				}
-				if (firstDeer == null) firstDeer = deer.getUUID();
-				else secondDeer = deer.getUUID();
+				if (firstDeer == null) {
+					firstDeer = deer.getUUID();
+					entityData.set(FIRST_DEER_ID, deer.getId());
+				} else {
+					secondDeer = deer.getUUID();
+					entityData.set(SECOND_DEER_ID, deer.getId());
+				}
 				deer.setAttached(HITCHED_TO, getUUID());
+				deer.setHitchedSleighId(getId());
 				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
 				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
@@ -183,8 +206,14 @@ public class SleighEntity extends Boat {
 				if (!(owner.level().getEntity(attached) instanceof ReindeerEntity deer) || deer.getOwner() != owner)
 					return InteractionResult.FAIL;
 				deer.removeAttached(HITCHED_TO);
-				if (secondDeer == null) firstDeer = null;
-				else secondDeer = null;
+				deer.setHitchedSleighId(-1);
+				if (secondDeer == null) {
+					firstDeer = null;
+					entityData.set(FIRST_DEER_ID, -1);
+				} else {
+					secondDeer = null;
+					entityData.set(SECOND_DEER_ID, -1);
+				}
 				net.christmasmc.christmas.advent.AdventEvents.give(owner, new ItemStack(AdventContent.REINDEER_HARNESS));
 			}
 			return InteractionResult.SUCCESS;
@@ -220,11 +249,22 @@ public class SleighEntity extends Boat {
 			entityData.set(TEAM_SIZE, 0);
 			return;
 		}
+		if (firstDeer != null && level.getEntity(firstDeer) instanceof ReindeerEntity deadFirst && !deadFirst.isAlive()) {
+			firstDeer = secondDeer;
+			secondDeer = null;
+		}
+		if (secondDeer != null && level.getEntity(secondDeer) instanceof ReindeerEntity deadSecond && !deadSecond.isAlive()) {
+			secondDeer = null;
+		}
 		var first = deer(level, firstDeer);
 		var second = deer(level, secondDeer);
 		boolean driving = getControllingPassenger() instanceof Player;
 		int size = (first == null ? 0 : 1) + (second == null ? 0 : 1);
 		entityData.set(TEAM_SIZE, size);
+		entityData.set(FIRST_DEER_ID, first != null ? first.getId() : -1);
+		entityData.set(SECOND_DEER_ID, second != null ? second.getId() : -1);
+		if (first != null) first.setHitchedSleighId(getId());
+		if (second != null) second.setHitchedSleighId(getId());
 		placeDeer(first, 2.3, second == null ? 0 : -.62, driving);
 		placeDeer(second, 2.3, .62, driving);
 		boolean flying = driving && has(FLIGHT) && hasRedNose(level) && AdventSchedule.unlocked(level, 12);
@@ -235,11 +275,21 @@ public class SleighEntity extends Boat {
 			if (getY() >= 192 && getControllingPassenger() instanceof ServerPlayer pilot)
 				AdventSchedule.progress(pilot, "up_on_the_housetop", "fly");
 		}
+		double movedSq = hasLastServerPos
+				? (getX() - lastServerX) * (getX() - lastServerX) + (getZ() - lastServerZ) * (getZ() - lastServerZ)
+				: 0;
+		lastServerX = getX();
+		lastServerZ = getZ();
+		hasLastServerPos = true;
+		double horizontalSpeed = Math.max(getDeltaMovement().horizontalDistance(), Math.sqrt(movedSq));
 		if (bumperCooldown > 0) bumperCooldown--;
-		if (bumperCooldown == 0 && driving && has(BUMPER) && getDeltaMovement().horizontalDistance() > .15) {
-			for (Monster mob : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(.38))) {
-				Vec3 push = mob.position().subtract(position()).normalize().scale(.85);
-				mob.push(push.x, .32, push.z);
+		if (bumperCooldown == 0 && driving && has(BUMPER) && horizontalSpeed > .15) {
+			for (Monster mob : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(.55))) {
+				Vec3 delta = mob.position().subtract(position());
+				Vec3 dir = delta.horizontalDistanceSqr() > 1e-6
+						? new Vec3(delta.x, 0, delta.z).normalize()
+						: Vec3.directionFromRotation(0, getYRot());
+				mob.push(dir.x * .85, .32, dir.z * .85);
 				mob.syncVelocity = true;
 				bumperCooldown = 12;
 			}
@@ -247,21 +297,30 @@ public class SleighEntity extends Boat {
 		}
 	}
 
+	private Vec3 resolveDeerTarget(ReindeerEntity deer, double distance, double side) {
+		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
+		Vec3 target = position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
+		for (double yOffset : new double[]{0, 0.5, 1.0}) {
+			Vec3 candidate = yOffset == 0 ? target : target.add(0, yOffset, 0);
+			if (level().noCollision(deer, deer.getBoundingBox().move(candidate.subtract(deer.position())))) {
+				return candidate;
+			}
+		}
+		return null;
+	}
+
 	private void placeDeer(ReindeerEntity deer, double distance, double side, boolean driving) {
 		if (deer == null) return;
 		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
-		Vec3 target = position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
 		deer.getNavigation().stop();
 		deer.setDeltaMovement(Vec3.ZERO);
 		deer.resetFallDistance();
-		if (level().noCollision(deer, deer.getBoundingBox().move(target.subtract(deer.position())))) {
+		Vec3 target = resolveDeerTarget(deer, distance, side);
+		if (target != null) {
 			deer.snapTo(target, getYRot(), 0);
-		} else {
-			Vec3 stepped = target.add(0, 1, 0);
-			if (level().noCollision(deer, deer.getBoundingBox().move(stepped.subtract(deer.position())))) {
-				deer.snapTo(stepped, getYRot(), 0);
-			}
 		}
+		deer.setYHeadRot(getYRot());
+		deer.setYBodyRot(getYRot());
 		if (tickCount % (driving ? 6 : 12) == 0 && level() instanceof ServerLevel level) {
 			Vec3 lineStart = position().add(forward.scale(.9)).add(0, .48, 0);
 			Vec3 lineEnd = deer.position().add(0, .95, 0);
@@ -271,6 +330,28 @@ public class SleighEntity extends Boat {
 						point.x, point.y, point.z, 1, 0, 0, 0, 0);
 			}
 		}
+	}
+
+	private void positionClientTeam() {
+		int firstId = entityData.get(FIRST_DEER_ID);
+		int secondId = entityData.get(SECOND_DEER_ID);
+		ReindeerEntity first = firstId != -1 && level().getEntity(firstId) instanceof ReindeerEntity d ? d : null;
+		ReindeerEntity second = secondId != -1 && level().getEntity(secondId) instanceof ReindeerEntity d ? d : null;
+		placeDeerClient(first, 2.3, second == null ? 0 : -.62);
+		placeDeerClient(second, 2.3, .62);
+	}
+
+	private void placeDeerClient(ReindeerEntity deer, double distance, double side) {
+		if (deer == null || !deer.isAlive() || deer.isVehicle()) return;
+		deer.getInterpolation().cancel();
+		deer.setDeltaMovement(Vec3.ZERO);
+		Vec3 target = resolveDeerTarget(deer, distance, side);
+		if (target != null) {
+			deer.setPos(target.x, target.y, target.z);
+		}
+		deer.setYRot(getYRot());
+		deer.setYHeadRot(getYRot());
+		deer.setYBodyRot(getYRot());
 	}
 
 	public void setDriverInput(Input input) {
@@ -293,7 +374,11 @@ public class SleighEntity extends Boat {
 		}
 		this.driverInput = Input.EMPTY;
 		super.tick();
-		if (level() instanceof ServerLevel level) updateTeamAndBumper(level);
+		if (level() instanceof ServerLevel level) {
+			updateTeamAndBumper(level);
+		} else {
+			positionClientTeam();
+		}
 	}
 
 	private void drive(Input input) {

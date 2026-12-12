@@ -29,14 +29,19 @@ import net.christmasmc.christmas.registry.ModEntities;
 public class ReindeerEntity extends AbstractHorse {
 	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> RED_NOSE =
 			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> HITCHED_SLEIGH_ID =
+			net.minecraft.network.syncher.SynchedEntityData.defineId(ReindeerEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 	private boolean starlightFed;
 
 	@Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder data) {
 		super.defineSynchedData(data);
 		data.define(RED_NOSE, false);
+		data.define(HITCHED_SLEIGH_ID, -1);
 	}
 
 	public boolean isRedNosed() { return entityData.get(RED_NOSE); }
+	public void setHitchedSleighId(int sleighId) { entityData.set(HITCHED_SLEIGH_ID, sleighId); }
+	public boolean isHitchedToSleigh() { return entityData.get(HITCHED_SLEIGH_ID) != -1; }
 
 	@Override public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
 			net.minecraft.world.DifficultyInstance difficulty, EntitySpawnReason reason, net.minecraft.world.entity.SpawnGroupData data) {
@@ -56,14 +61,23 @@ public class ReindeerEntity extends AbstractHorse {
 	}
 
 	@Override public void tick() {
+		if (level().isClientSide() && isHitchedToSleigh()) {
+			getInterpolation().cancel();
+			setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		}
 		super.tick();
 		if (!(level() instanceof ServerLevel level)) return;
 		var hitched = getAttached(SleighEntity.HITCHED_TO);
 		if (hitched != null) {
 			getNavigation().stop();
-			if (!(level.getEntity(hitched) instanceof SleighEntity sleigh && sleigh.isAlive())) {
+			if (level.getEntity(hitched) instanceof SleighEntity sleigh && sleigh.isAlive()) {
+				setHitchedSleighId(sleigh.getId());
+			} else {
 				removeAttached(SleighEntity.HITCHED_TO);
+				setHitchedSleighId(-1);
 			}
+		} else if (isHitchedToSleigh()) {
+			setHitchedSleighId(-1);
 		}
 		if (!isRedNosed() || tickCount % 20 != 0
 				|| !net.christmasmc.christmas.advent.AdventSchedule.unlocked(level, 6)) return;

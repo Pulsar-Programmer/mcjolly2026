@@ -10,9 +10,18 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.entity.ReindeerEntity;
 import net.christmasmc.christmas.entity.SleighEntity;
 import net.christmasmc.christmas.registry.ModEntities;
 import net.christmasmc.christmas.registry.ModItems;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
 
 public class SleighGameTests {
 	private static final Input GLIDE = new Input(true, false, false, false, false, false, false);
@@ -66,6 +75,82 @@ public class SleighGameTests {
 		}
 		helper.assertTrue(cleared, "A moving sleigh should clear a one-block obstacle");
 		helper.assertTrue(landed, "The hop should end with a landing");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sleighBumperPushesMonsterWhenMovedByClient(GameTestHelper helper) {
+		AdventSchedule.setOverride(helper.getLevel().getServer(), 13);
+		setFloor(helper, Blocks.PACKED_ICE);
+		SleighEntity sleigh = new SleighEntity(ModEntities.SLEIGH, helper.getLevel(), () -> ModItems.SLEIGH);
+		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(START));
+		sleigh.snapTo(start, 0, 0);
+		helper.getLevel().addFreshEntity(sleigh);
+
+		var driver = helper.makeMockServerPlayerInLevel();
+		driver.setGameMode(GameType.SURVIVAL);
+		driver.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.JINGLE_BELL_BUMPER));
+		sleigh.interact(driver, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertTrue(sleigh.showsBumper(), "Installing the bumper should enable it on the sleigh");
+		helper.assertTrue(driver.startRiding(sleigh), "The driver should mount the sleigh");
+
+		Monster husk = ModEntities.KRAMPUS.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		helper.assertTrue(husk != null, "Monster should spawn");
+		husk.setNoAi(true);
+		Vec3 huskStart = start.add(0, 0, 1.5);
+		husk.snapTo(huskStart, 0, 0);
+		helper.getLevel().addFreshEntity(husk);
+
+		// Simulate client-authoritative vehicle movement where server deltaMovement stays zero.
+		sleigh.tick();
+		for (int i = 1; i <= 3; i++) {
+			sleigh.setPos(start.add(0, 0, 0.5 * i));
+			sleigh.tick();
+		}
+		helper.assertTrue(husk.getDeltaMovement().horizontalDistance() > 0.2 || husk.position().distanceTo(huskStart) > 0.1,
+				"Jingle Bell Bumper should push monsters even when moved via client position updates");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sleighReindeerHitchAndDestroyPreservesUpgrades(GameTestHelper helper) {
+		AdventSchedule.setOverride(helper.getLevel().getServer(), 13);
+		setFloor(helper, Blocks.SNOW_BLOCK);
+		SleighEntity sleigh = new SleighEntity(ModEntities.SLEIGH, helper.getLevel(), () -> ModItems.SLEIGH);
+		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(START));
+		sleigh.snapTo(start, 0, 0);
+		helper.getLevel().addFreshEntity(sleigh);
+
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		ReindeerEntity deer = ModEntities.REINDEER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		helper.assertTrue(deer != null, "Reindeer should spawn");
+		deer.setTamed(true);
+		deer.setOwner(player);
+		deer.snapTo(start.add(1, 0, 0), 0, 0);
+		helper.getLevel().addFreshEntity(deer);
+
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.REINDEER_HARNESS));
+		sleigh.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		sleigh.tick();
+		helper.assertTrue(deer.isHitchedToSleigh(), "Hitched reindeer should sync its hitched state");
+
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.JINGLE_BELL_BUMPER));
+		sleigh.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertTrue(sleigh.showsBumper(), "Bumper should be installed before breaking");
+
+		sleigh.destroy(helper.getLevel(), ModItems.SLEIGH);
+		helper.assertTrue(!deer.isHitchedToSleigh(), "Destroying the sleigh should unhitch the reindeer");
+
+		var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, sleigh.getBoundingBox().inflate(3));
+		ItemStack droppedSleigh = drops.stream().map(ItemEntity::getItem)
+				.filter(stack -> stack.is(ModItems.SLEIGH)).findFirst().orElse(ItemStack.EMPTY);
+		helper.assertTrue(!droppedSleigh.isEmpty(), "Destroying the sleigh should drop the sleigh item");
+		helper.assertTrue(droppedSleigh.has(DataComponents.ENTITY_DATA),
+				"Dropped sleigh item should preserve upgrades in ENTITY_DATA");
+		boolean droppedHarness = drops.stream().map(ItemEntity::getItem)
+				.anyMatch(stack -> stack.is(AdventContent.REINDEER_HARNESS));
+		helper.assertTrue(droppedHarness, "Destroying a hitched sleigh should drop the reindeer harness");
 		helper.succeed();
 	}
 
