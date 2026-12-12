@@ -92,6 +92,10 @@ public final class AdventSchedule extends SavedData {
 
 	public static String title(int day) { return TITLES[day]; }
 
+	public static Component opensOn(int day) {
+		return Component.translatable("exploration.xmasjolly26.locked", day + 12, title(day));
+	}
+
 	public static int itemDay(Identifier id) {
 		if (!id.getNamespace().equals(ChristmasMod.MOD_ID)) return 0;
 		String path = id.getPath();

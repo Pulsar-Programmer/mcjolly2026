@@ -23,7 +23,25 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
 
-Advent ores and North Pole Outposts appear in eligible snowy chunks near players as their days unlock, including chunks explored earlier. Use the North Pole Compass again if a predicted outpost site was obstructed.
+### Holiday exploration
+
+All seven landmarks and both ores generate with snowy Overworld terrain, even on day 0. On an older save, explore beyond previously generated chunks once to find new sites. You can return to the same places for every unlock. The North Pole Compass also remembers outposts from earlier versions.
+
+Beds and supply barrels are available immediately. Special presents show their opening date if you try them early. They keep their loot through early visits and resist mining, explosions and hoppers while sealed. Each site's special present is shared and pays out once. Ore blocks can be mined early, but only drop resources once unlocked.
+
+| Opens | What to do |
+|---|---|
+| Dec 13 · Day 1 | Mine Peppermint Ore in snowy biomes for crystals. |
+| Dec 14 · Day 2 | Check behind the stairs in gingerbread cabins for a hidden green present. The barrel may hold a map to another landmark. |
+| Dec 15 · Day 3 | Use red, green, blue and gold ornaments on the holiday village bell to light the tree and earn a gift. |
+| Dec 16 · Day 4 | The village elf arrives. Give an elf paper for a parcel and deliver it to an elf or villager at the marked village. |
+| Dec 18 · Day 6 | Show an elf a compass for a rescue map. Lead the stranded reindeer to an elf and show the elf a carrot to earn a Festive Harness. |
+| Dec 19 · Day 7 | Open the blue present at a frozen lake and ride through all five gates in order within 100 seconds. Both riders can win a pennant. Give an elf a blank map, use it at the marked sleigh wreck’s barrel and return the Lost Sack for a Sleigh Bell. |
+| Dec 20 · Day 8 | Mine Permafrost Ore in Frozen Peaks and Ice Spikes with an iron pickaxe or better. |
+| Dec 22 · Day 10 | Ring the hideout bell to challenge Krampus for a filled Stolen Present. |
+| Dec 23 · Day 11 | Visit a North Pole Outpost in Snowy Plains or Ice Spikes to meet two elves and a sentinel and open the Golden Present. |
+
+Use a Sleigh Bell or Festive Harness on your own tamed reindeer. Sneak and interact empty-handed to take it off. The Reindeer Harness for hitching a sleigh is a separate item.
 
 ### Santa’s Wish List
 
@@ -166,4 +184,5 @@ python3 gen_sleigh.py     # sleigh model texture
 python3 gen_assets.py     # item/block textures, models, blockstates, recipes, loot, tags, lang
 python3 gen_sounds.py     # .ogg sounds
 python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4/minecraft-client.jar
+python3 gen_exploration.py # landmark templates, worldgen and exploration loot
 ```

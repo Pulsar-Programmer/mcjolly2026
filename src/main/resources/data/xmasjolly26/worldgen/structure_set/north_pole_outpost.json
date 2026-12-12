@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "xmasjolly26:north_pole_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246107,
+    "spacing": 8,
+    "separation": 4
+  }
+}

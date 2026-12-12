@@ -84,7 +84,8 @@ public final class AdventEvents {
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			if (blockEntity instanceof PresentBlockEntity present && !present.canOpen(player)) {
-				if (player instanceof ServerPlayer thief) reputation(thief, 4);
+				if (present.sealed()) player.sendSystemMessage(AdventSchedule.opensOn(present.unlockDay()));
+				else if (player instanceof ServerPlayer thief) reputation(thief, 4);
 				return false;
 			}
 			return true;

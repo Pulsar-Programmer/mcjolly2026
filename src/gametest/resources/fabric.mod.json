@@ -17,6 +17,7 @@
 			"net.christmasmc.christmas.test.AdventGameTests",
 			"net.christmasmc.christmas.test.AdventInteractionGameTests",
 			"net.christmasmc.christmas.test.KrampusGameTests",
+			"net.christmasmc.christmas.test.ExplorationGameTests",
 			"net.christmasmc.christmas.test.SleighGameTests"
 		]
 	},

@@ -18,7 +18,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.registry.ModBlockEntities;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
@@ -35,6 +42,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	private String recipient = "";
 	private long lastStocked = Long.MIN_VALUE;
 	private boolean generatedLoot;
+	private String adventLoot = "";
 
 	public PresentBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.PRESENT, pos, state);
@@ -48,6 +56,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		output.putString("recipient", this.recipient);
 		output.putLong("last_stocked", this.lastStocked);
 		output.putBoolean("generated_loot", this.generatedLoot);
+		if (!adventLoot.isEmpty()) output.putString("advent_loot", adventLoot);
 	}
 
 	@Override
@@ -58,6 +67,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		this.recipient = input.getStringOr("recipient", "");
 		this.lastStocked = input.getLongOr("last_stocked", Long.MIN_VALUE);
 		this.generatedLoot = input.getBooleanOr("generated_loot", false);
+		adventLoot = input.getStringOr("advent_loot", "");
 	}
 
 	@Override
@@ -73,10 +83,23 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 				: ChestMenu.threeRows(containerId, inventory, this);
 	}
 
-	public boolean isLockedGift() { return !recipient.isEmpty(); }
+	public int unlockDay() {
+		return switch (adventLoot) {
+			case "cabin_gift" -> 2;
+			case "sleigh_course" -> 7;
+			case "north_pole_outpost" -> 11;
+			default -> 0;
+		};
+	}
+
+	public boolean sealed() {
+		return !adventLoot.isEmpty() && !AdventSchedule.unlocked(level, unlockDay());
+	}
+
+	public boolean isLockedGift() { return !recipient.isEmpty() || !adventLoot.isEmpty(); }
 
 	public boolean canOpen(Player player) {
-		return recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient);
+		return !sealed() && (recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient));
 	}
 
 	public void setRecipient(String name) {
@@ -85,11 +108,27 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	}
 
 	public void prepareLoot(ServerLevel level) {
-		if (getBlockState().is(AdventContent.GOLDEN_PRESENT) && !generatedLoot) {
+		if (!adventLoot.isEmpty()) {
+			if (sealed()) return;
+			var key = ResourceKey.create(Registries.LOOT_TABLE, ChristmasMod.id("chests/" + adventLoot));
+			var table = level.getServer().reloadableRegistries().getLootTable(key);
+			var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(getBlockPos()))
+					.create(LootContextParamSets.CHEST);
+			table.fill(this, params, level.getRandom().nextLong());
+			adventLoot = "";
+			generatedLoot = true;
+			setChanged();
+		} else if (getBlockState().is(AdventContent.GOLDEN_PRESENT) && !generatedLoot) {
 			if (isEmpty()) AdventStorage.fillRarePresent(this, level);
 			generatedLoot = true;
 			setChanged();
 		}
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level instanceof ServerLevel server && !adventLoot.isEmpty()) prepareLoot(server);
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override
@@ -109,12 +148,12 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		return java.util.stream.IntStream.range(0, items.size()).toArray();
 	}
 	@Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
-		if (!recipient.isEmpty()) return false;
+		if (isLockedGift()) return false;
 		if (!getBlockState().is(AdventContent.WRAPPER)) return true;
 		return slot == 2 ? stack.is(AdventContent.WRAPPING_PAPER) : slot == 0 && GiftWrapperMenu.acceptsGift(stack);
 	}
 	@Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-		return recipient.isEmpty() && (!getBlockState().is(AdventContent.WRAPPER) || slot == 1);
+		return !isLockedGift() && (!getBlockState().is(AdventContent.WRAPPER) || slot == 1);
 	}
 
 	public void tickAdventStorage(ServerLevel level) {

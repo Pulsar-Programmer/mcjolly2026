@@ -1,9 +1,7 @@
-"""Build the Advent data pack, original item sprites and workshop template."""
+"""Build the Advent data pack and original item sprites."""
 import argparse
 import copy
-import gzip
 import json
-import struct
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -422,62 +420,6 @@ def advancements(calendar):
             write(DATA, f'advancement/{name}', adv)
 
 
-def structure(version):
-    def tag(kind, name, value):
-        return bytes([kind]) + string(name) + value
-    def string(value):
-        data = value.encode()
-        return struct.pack('>H', len(data)) + data
-    def number(value):
-        return struct.pack('>i', value)
-    def list_tag(kind, values):
-        return bytes([kind]) + number(len(values)) + b''.join(values)
-    def compound(*values):
-        return b''.join(values) + b'\0'
-    positions = {}
-    def block(x, y, z, name, properties=None):
-        positions[(x, y, z)] = (ingredient(name), tuple(sorted((properties or {}).items())))
-    for x in range(13):
-        for z in range(13):
-            block(x, 0, z, 'spruce_planks')
-            at_wall = x in (0, 12) or z in (0, 12)
-            for y in range(1, 5):
-                door = z == 12 and x in (5, 6, 7) and y < 4
-                divider = x == 6 and z <= 7 and z not in (3, 6)
-                window = at_wall and y in (2, 3) and ((x in (3, 9)) or (z in (3, 9)))
-                if door: continue
-                if window: block(x, y, z, 'glass')
-                elif x in (0, 12) and z in (0, 12): block(x, y, z, 'spruce_log')
-                elif at_wall or divider: block(x, y, z, 'stripped_spruce_log' if y == 4 else 'spruce_planks')
-            block(x, 5 + (1 if 3 <= x <= 9 else 0), z, 'dark_oak_planks')
-            if (x + z) % 2 == 0: block(x, 6 + (1 if 3 <= x <= 9 else 0), z, 'snow')
-    for x, y, z, name in [
-        (2, 1, 2, christmas('toymakers_workbench')), (10, 1, 2, 'chest'), (4, 1, 3, 'barrel'),
-        (8, 1, 3, christmas('gift_wrapper')), (2, 1, 8, christmas('fireplace_brick')), (2, 2, 8, christmas('chimney')),
-        (2, 3, 8, christmas('chimney')), (10, 1, 9, christmas('golden_present')), (8, 4, 10, 'lantern'),
-        (4, 4, 10, 'lantern'), (3, 4, 4, 'lantern'), (9, 4, 4, 'lantern')
-    ]:
-        block(x, y, z, name, {'hanging': 'true', 'waterlogged': 'false'} if name == 'lantern' else None)
-    palette = list(dict.fromkeys(positions.values()))
-    encoded_palette = [compound(tag(8, 'id', string(name)),
-                                *( [tag(10, 'properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
-                       for name, props in palette]
-    entities = {'minecraft:chest': 'minecraft:chest', 'minecraft:barrel': 'minecraft:barrel',
-                'xmasjolly26:golden_present': 'xmasjolly26:present', 'xmasjolly26:gift_wrapper': 'xmasjolly26:present'}
-    encoded_blocks = []
-    for pos, state in sorted(positions.items(), key=lambda item: (item[0][1], item[0][0], item[0][2])):
-        fields = [tag(9, 'pos', list_tag(3, list(map(number, pos)))), tag(3, 'state', number(palette.index(state)))]
-        if state[0] in entities: fields.append(tag(10, 'nbt', compound(tag(8, 'id', string(entities[state[0]])))))
-        encoded_blocks.append(compound(*fields))
-    dest = DATA / 'structure/north_pole_outpost.nbt'
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    content = tag(10, '', compound(tag(3, 'DataVersion', number(version)),
-                  tag(9, 'size', list_tag(3, [number(13), number(8), number(13)])),
-                  tag(9, 'palette', list_tag(10, encoded_palette)), tag(9, 'blocks', list_tag(10, encoded_blocks)),
-                  tag(9, 'entities', list_tag(10, []))))
-    dest.write_bytes(gzip.compress(content, mtime=0))
-
-
 def entities(calendar):
     write_mobs(ASSET / 'textures/entity')
 
@@ -534,7 +476,6 @@ def main():
     calendar = read(ASSET, 'advent_calendar')
     with ZipFile(args.minecraft_client_jar) as vanilla:
         block_days = blocks(vanilla)
-        structure(json.loads(vanilla.read('version.json'))['world_version'])
     for name in ICONS:
         icon(name)
     for name, (materials, count) in RECIPES.items():
