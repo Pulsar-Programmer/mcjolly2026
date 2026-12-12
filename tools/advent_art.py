@@ -46,6 +46,101 @@ def compass(tick=None):
     return image
 
 
+def icicle_bow(stage=0):
+    """Idle, then five 16x16 draw poses. Mirror each crystal limb around the arrow."""
+    image = Image.new('RGBA', (16, 16))
+    px = image.load()
+    d = ImageDraw.Draw(image)
+    full = stage == 5
+    tips = [(14, 2), (14, 2), (13, 3), (13, 3), (12, 4), (12, 4)]
+    tx, ty = tips[stage]
+    nock = (8, 9, 10, 11, 12, 13)[stage]
+    bend = (0, 0, 1, 1, 2, 2)[stage]
+
+    # 1. Bowstring
+    d.line([(tx - 1, ty + 1), (nock, nock), (ty + 1, tx - 1)], fill=SNOW if full else ICE)
+
+    # 2. Crystal limbs (mirrored around x = y)
+    def rgb(color):
+        return Image.new('RGBA', (1, 1), color).getpixel((0, 0))
+
+    for mirror in (False, True):
+        def put(x, y, color):
+            if 0 <= x < 16 and 0 <= y < 16:
+                px[(y, x) if mirror else (x, y)] = rgb(color)
+
+        # Dark ice outline
+        for x, y in [
+            (6, 3), (7, 2), (8, 1 + (bend > 1)), (9, 1 + (bend > 0)),
+            (10, 2 + (bend > 1)), (11, 2 + (bend > 0)),
+            (tx - 1, ty), (tx, ty), (tx, ty + 1),
+            (6, 5), (7, 4), (8, 3), (9, 3 + (bend > 0)),
+            (10, 3 + (bend > 0)), (11, 3 + (bend > 1)),
+            (tx - 2, ty + 1), (tx - 1, ty + 1),
+        ]:
+            put(x, y, NAVY)
+
+        # Midtone & bright crystal facets
+        for x, y in [
+            (7, 3), (8, 2), (9, 2 + (bend > 1)),
+            (10, 2 + (bend > 0)), (11, 2 + (bend > 0)),
+            (tx - 2, ty), (tx - 1, ty),
+        ]:
+            put(x, y, BLUE)
+        for x, y in [
+            (7, 3), (8, 2), (9, 2 + (bend > 1)),
+            (10, 2 + (bend > 0)), (tx - 1, ty),
+        ]:
+            put(x, y, ICE)
+
+        # Crisp snow ridge highlight
+        put(8, 2, SNOW)
+        put(9, 2 + (bend > 1), SNOW if full else ICE)
+        if full:
+            put(10, 3, SNOW)
+
+        # Gold tip cap
+        put(tx, ty, SUN)
+        put(tx - 1, ty, GOLD)
+        put(tx, ty + 1, GOLD)
+
+    # 3. Arrow (stages 1..5)
+    if stage:
+        pt = (0, 0, 1, 1, 2, 3)[stage]
+        for i in range(pt + 1, nock):
+            px[i, i] = rgb(SNOW if full else CREAM)
+        fletch = ICE if full else ROSE
+        for k in (nock, nock - 1):
+            px[k - 1, k] = rgb(fletch)
+            px[k, k - 1] = rgb(fletch)
+        px[nock, nock] = rgb(BLUE if full else RED)
+        for dx, dy, color in [
+            (0, 0, SNOW),
+            (1, 0, ICE), (0, 1, ICE),
+            (2, 0, NAVY), (0, 2, NAVY),
+            (1, 1, SNOW),
+        ]:
+            px[pt + dx, pt + dy] = rgb(color)
+
+    # 4. Festive red & gold grip
+    for x, y, color in [
+        (4, 6, GOLD), (6, 4, GOLD),
+        (5, 6, INK), (6, 5, INK),
+        (5, 5, RED),
+        (4, 5, BERRY), (5, 4, BERRY),
+    ]:
+        px[x, y] = rgb(color)
+
+    # 5. Full charge frost sparkles
+    if full:
+        for sx, sy in [(11, 1), (1, 11)]:
+            px[sx, sy] = rgb('#ffffff')
+            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if 0 <= sx + dx < 16 and 0 <= sy + dy < 16 and px[sx + dx, sy + dy][3] == 0:
+                    px[sx + dx, sy + dy] = rgb(ICE)
+    return image
+
+
 def sprite(name):
     if name == 'north_pole_compass':
         return compass()
@@ -162,12 +257,6 @@ def sprite(name):
         poly(SNOW, (5, 5), (10, 5), (7, 7), (4, 8))
         poly(NAVY, (10, 11), (13, 8), (13, 10), (10, 12))
         line(ICE, (3, 11), (8, 11))
-    elif name == 'icicle_bow':
-        shape(BLUE, (1, 11), (3, 9), (5, 10), (8, 8), (10, 5), (10, 2), (13, 1), (14, 3), (13, 7), (10, 11), (7, 13), (3, 14))
-        line(SNOW, (3, 10), (11, 2))
-        poly(ICE, (3, 12), (7, 11), (10, 9), (12, 6), (13, 3), (13, 6), (11, 10), (7, 12), (4, 13))
-        dots(SNOW, (7, 11), (12, 6))
-        line(NAVY, (8, 9), (9, 10))
     elif name == 'snowball_cannon':
         shape(NAVY, (1, 8), (3, 5), (10, 3), (13, 2), (15, 5), (15, 8), (12, 10), (8, 10), (7, 13), (4, 14), (3, 12), (4, 10))
         poly(BLUE, (2, 8), (4, 6), (10, 4), (12, 8), (5, 10))

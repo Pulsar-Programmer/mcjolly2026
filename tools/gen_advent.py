@@ -10,7 +10,7 @@ from zipfile import ZipFile
 from PIL import Image, ImageDraw
 
 from advent_armor import wearable
-from advent_art import block_art, compass, cozy, gold_present, sprite
+from advent_art import block_art, compass, cozy, gold_present, icicle_bow, sprite
 from advent_mobs import write_mobs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -105,7 +105,29 @@ def loot(name, result, day, tool=False):
           'pools': [{'rolls': 1, 'entries': [entry], 'condition': {'type': 'minecraft:all_of', 'terms': conditions}}]})
 
 
+def bow_models():
+    def frame(stage):
+        name = 'icicle_bow' if stage == 0 else f'icicle_bow_pulling_{stage - 1}'
+        icicle_bow(stage).save(ASSET / f'textures/item/{name}.png')
+        reference = christmas(f'item/{name}')
+        write(ASSET, f'models/item/{name}', {'parent': 'minecraft:item/bow', 'textures': {'layer0': reference}})
+        return {'type': 'minecraft:model', 'model': reference}
+
+    write(ASSET, 'items/icicle_bow', {'model': {
+        'type': 'minecraft:condition', 'property': 'minecraft:using_item',
+        'on_false': frame(0),
+        'on_true': {
+            'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration',
+            'fallback': frame(1),
+            'entries': [{'threshold': ticks, 'model': frame(stage)}
+                        for stage, ticks in enumerate((5, 10, 15, 20), start=2)],
+        },
+    }})
+
+
 def icon(name):
+    if name == 'icicle_bow':
+        return bow_models()
     sprite(name).save(ASSET / f'textures/item/{name}.png')
     write(ASSET, f'models/item/{name}', {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}})
     item_model(name, f'item/{name}')

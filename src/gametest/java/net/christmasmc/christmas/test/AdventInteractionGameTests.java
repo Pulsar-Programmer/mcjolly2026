@@ -43,6 +43,28 @@ public class AdventInteractionGameTests {
 	private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
 
 	@GameTest
+	public void icicleBowChargesAndKeepsItsFrostEffect(GameTestHelper helper) {
+		var player = player(helper);
+		hold(player, AdventContent.ICICLE_BOW, 1);
+		var bow = player.getMainHandItem();
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW, 2));
+		for (int ticks : new int[] {10, 20}) {
+			bow.use(helper.getLevel(), player, HAND);
+			helper.assertTrue(player.isUsingItem(), "Drawing the Icicle Bow should start item use");
+			bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - ticks);
+			player.stopUsingItem();
+			var arrows = helper.getEntities(EntityTypes.ARROW);
+			helper.assertValueEqual(arrows.size(), 1, "Arrows released");
+			var arrow = arrows.getFirst();
+			helper.assertTrue(arrow.isCritArrow() == (ticks == 20), "Only full draw should be critical");
+			helper.assertTrue(arrow.entityTags().contains("christmas.icicle"), "Arrow should retain frost effects");
+			arrow.discard();
+		}
+		helper.assertTrue(player.getOffhandItem().isEmpty(), "Each shot should consume one arrow");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void gingerbreadDropsMatchDoorAndSlabStates(GameTestHelper helper) {
 		var tool = new ItemStack(Items.IRON_AXE);
 		var level = helper.getLevel();
