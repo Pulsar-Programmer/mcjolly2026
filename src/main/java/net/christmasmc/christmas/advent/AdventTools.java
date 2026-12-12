@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Monster;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -57,8 +59,10 @@ public final class AdventTools {
 			ItemStack stack = player.getItemInHand(hand);
 			if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
 			if (stack.is(AdventContent.CHAIN_GRAPPLE)) {
-				BlockHitResult block = (BlockHitResult) player.pick(22, 0, false);
 				Vec3 origin = player.getEyePosition();
+				Vec3 aim = Entity.calculateViewVector(player.getXRot(), player.getYRot());
+				BlockHitResult block = level.clip(new ClipContext(origin, origin.add(aim.scale(22)),
+						ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 				Vec3 end = block.getLocation();
 				EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, origin, end,
 						player.getBoundingBox().expandTowards(end.subtract(origin)).inflate(1.0),
