@@ -35,6 +35,16 @@ fabricApi {
 	}
 }
 
+def qaScene = providers.gradleProperty("qaScene").orElse("1").get()
+loom.runs {
+	manualQa {
+		client()
+		source sourceSets.gametest
+		runDir "run/manual-qa"
+		property "christmas.qa.scene", qaScene
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

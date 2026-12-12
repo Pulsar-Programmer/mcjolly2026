@@ -43,6 +43,24 @@ Run `./gradlew runClientGameTest` on a machine with a display to play through Ad
 
 To play in a dev client: `./gradlew runClient`.
 
+## Manual UX test worlds
+
+Run `./gradlew runManualQa -PqaScene=1` to open the first scenario. The launcher creates a fresh Survival world, sets `/christmas day 13`, and puts the supplies and test subjects near spawn. Press **T** to see the scenario checklist and any command shortcuts. Quit Minecraft before opening the next scenario.
+
+| Scene | What to test |
+| --- | --- |
+| 1 | Sleigh handling on stone, snow and ice, hopping, snow spray, the Gift Sack, bumper, hitching and flight |
+| 2 | Carrot taming, saddle riding, the one-time Starlight Carrot boost and red-nosed riding effects |
+| 3 | Baker and Tinker trades across three levels, daily deliveries and catalyst crafting |
+| 4 | Four present colors, recipient locks, the stocking and the powered Gift Wrapper |
+| 5 | Combat tools, the Miracle Bell, Naughtiness and the two Krampus bosses |
+| 6 | Nutcracker targeting and the Gingerbread Golem harvest and storage cycle |
+| 7 | Santa's signed Wish List and coin exchanges, plus the Milk and Cookies arrival sequence |
+| 8 | Piping Bag icing, hanging and standing decorations, Gumdrop Blocks and drinks |
+| 9 | Advent day controls, locked tooltips and crafting, the outpost compass and a Solstice Blizzard |
+
+Supply the scene number as `-PqaScene=2` through `-PqaScene=9` to jump directly to a feature. Re-running any scene creates a clean copy. Prior QA saves remain available in Singleplayer under the QA client and on disk in `run/manual-qa/saves`.
+
 ## What's in it
 
 ### Food
