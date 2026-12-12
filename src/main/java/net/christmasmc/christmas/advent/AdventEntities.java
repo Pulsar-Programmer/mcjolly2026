@@ -13,9 +13,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
@@ -33,7 +35,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class AdventEntities {
 	public static final EntityType<Santa> SANTA = ModEntities.register("santa",
 			FabricEntityType.Builder.createMob(Santa::new, MobCategory.MISC, mob -> mob
-					.defaultAttributes(() -> ElfEntity.createElfAttributes().add(Attributes.MAX_HEALTH, 80)))
+					.defaultAttributes(() -> ElfEntity.createElfAttributes().add(Attributes.MAX_HEALTH, 400)))
 					.sized(.98f, 2.55f).eyeHeight(1.94f).clientTrackingRange(12));
 	public static final EntityType<Helper> NUTCRACKER = ModEntities.register("nutcracker_sentinel",
 			FabricEntityType.Builder.createMob(Helper::new, MobCategory.MISC, mob -> mob
@@ -61,6 +63,10 @@ public final class AdventEntities {
 		private int readers;
 
 		void reading(boolean start) { readers += start ? 1 : -1; }
+
+		@Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+			return source.is(DamageTypeTags.IS_FALL) || super.isInvulnerableTo(level, source);
+		}
 
 		@Override protected void customServerAiStep(ServerLevel level) {
 			super.customServerAiStep(level);
