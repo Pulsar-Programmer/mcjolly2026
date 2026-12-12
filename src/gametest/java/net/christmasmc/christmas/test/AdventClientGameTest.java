@@ -2,6 +2,7 @@ package net.christmasmc.christmas.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventDecor;
 import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
@@ -23,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -35,8 +37,10 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class AdventClientGameTest implements FabricClientGameTest {
 	@Override
@@ -91,6 +95,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 					&& connection.getServerPlayer().getInventory().countItem(AdventContent.WRAPPING_PAPER) == 1);
 			input.pressKey(InputConstants.KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null);
+			testIcingPrediction(context, world);
 			server.runCommand("setblock 0 182 3 minecraft:air");
 			server.runCommand("gamemode survival @a");
 			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
@@ -140,6 +145,23 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == expected),
 					"Auto must restore the configured calendar");
 		}
+	}
+
+	private static void testIcingPrediction(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		BlockPos pos = new BlockPos(0, 182, 3);
+		server.runCommand("setblock 0 182 3 christmas:gingerbread_trapdoor[open=false]");
+		server.runCommand("item replace entity @a hotbar.0 with christmas:piping_bag");
+		context.waitFor(client -> client.level.getBlockState(pos).is(AdventContent.GINGERBREAD_TRAPDOOR)
+				&& client.player.getMainHandItem().is(AdventContent.PIPING_BAG));
+		context.runOnClient(client -> {
+			var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+			client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+			check(!client.level.getBlockState(pos).getValue(TrapDoorBlock.OPEN),
+					"Applying icing must not open the trapdoor while waiting for the server");
+		});
+		context.waitFor(client -> client.level.getBlockState(pos).getValue(AdventDecor.ICING) == 1
+				&& !client.level.getBlockState(pos).getValue(TrapDoorBlock.OPEN));
 	}
 
 	private static void testWorkbenchCraft(ClientGameTestContext context, TestSingleplayerContext world) {
