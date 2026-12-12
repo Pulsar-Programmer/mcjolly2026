@@ -17,7 +17,7 @@ public final class ToymakerScreen extends CraftingScreen {
 		int y = topPos + 56;
 		graphics.fill(x, y, x + 18, y + 18, 0xff373737);
 		graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xff8b8b8b);
-		var label = Component.translatable("gui.christmas.catalyst");
+		var label = Component.translatable("gui.xmasjolly26.catalyst");
 		graphics.text(font, label, x - font.width(label) - 3, y + 5, 0xff404040, false);
 	}
 }

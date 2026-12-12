@@ -18,7 +18,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"christmas" {
+		"xmasjolly26" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -28,7 +28,7 @@ loom {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "christmas-test"
+		modId = "xmasjolly26-test"
 		enableGameTests = true
 		// Server tests run with check. Run the display-based suite with runClientGameTest.
 		enableClientGameTests = true

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dispenser",
+    "minecraft:packed_ice",
+    "minecraft:iron_ingot",
+    "xmasjolly26:cryo_ingot"
+  ],
+  "result": {
+    "id": "xmasjolly26:snowball_cannon",
+    "count": 1
+  }
+}

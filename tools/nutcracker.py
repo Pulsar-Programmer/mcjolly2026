@@ -138,7 +138,7 @@ def kit(path):
     def pose(pitch, yaw, lift, scale):
         return {'rotation': [pitch, yaw, 0], 'translation': [0, lift, 0], 'scale': [scale] * 3}
 
-    return {'textures': {'toy': 'christmas:item/nutcracker_kit', 'particle': '#toy'},
+    return {'textures': {'toy': 'xmasjolly26:item/nutcracker_kit', 'particle': '#toy'},
             'elements': elements, 'display': {
                 'gui': pose(8, 198, 0, .56), 'ground': pose(0, 0, 4, .3),
                 'firstperson_righthand': pose(0, 155, 1, .43),

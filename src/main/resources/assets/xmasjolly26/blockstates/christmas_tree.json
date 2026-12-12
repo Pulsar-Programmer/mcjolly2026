@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "tier=0": {
+      "model": "xmasjolly26:block/christmas_tree_0"
+    },
+    "tier=1": {
+      "model": "xmasjolly26:block/christmas_tree_1"
+    },
+    "tier=2": {
+      "model": "xmasjolly26:block/christmas_tree_2"
+    }
+  }
+}

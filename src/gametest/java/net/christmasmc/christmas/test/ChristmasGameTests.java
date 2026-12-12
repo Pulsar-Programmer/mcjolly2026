@@ -30,6 +30,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.block.PresentBlockEntity;
+import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
 import net.christmasmc.christmas.entity.ReindeerEntity;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.registry.ModEntities;
@@ -43,6 +44,44 @@ public class ChristmasGameTests {
 	}
 
 	private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
+
+	@GameTest
+	public void decorateAndBreakTree(GameTestHelper helper) {
+		var player = mockPlayer(helper);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		placeBlock(helper, player, ModBlocks.CHRISTMAS_TREE, ORIGIN.below(), Direction.UP);
+		for (int i = 0; i < 3; i++) helper.assertBlockPresent(ModBlocks.CHRISTMAS_TREE, ORIGIN.above(i));
+		var level = helper.getLevel();
+		var base = helper.absolutePos(ORIGIN);
+		var red = new ItemStack(ModBlocks.RED_ORNAMENT, 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, red);
+		for (var side : List.of(Direction.NORTH, Direction.SOUTH)) {
+			var hit = new BlockHitResult(Vec3.atCenterOf(base), side, base, false);
+			player.gameMode.useItemOn(player, level, red, InteractionHand.MAIN_HAND, hit);
+		}
+		helper.assertTrue(red.isEmpty(), "Hanging two ornaments should consume both");
+		var hit = new BlockHitResult(Vec3.atCenterOf(base), Direction.NORTH, base, false);
+		var tree = helper.getBlockEntity(ORIGIN, ChristmasTreeBlockEntity.class);
+		var blue = new ItemStack(ModBlocks.BLUE_ORNAMENT, 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, blue);
+		for (int i = 0; i < 2; i++) player.gameMode.useItemOn(player, level, blue, InteractionHand.MAIN_HAND, hit);
+		var gold = new ItemStack(ModBlocks.GOLD_ORNAMENT, 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, gold);
+		for (int i = 0; i < 2; i++) player.gameMode.useItemOn(player, level, gold, InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(tree.count(Direction.NORTH) == 4 && gold.getCount() == 1, "Fifth ornament must stay in hand");
+		helper.assertTrue(tree.count(Direction.SOUTH) == 1, "Each side has a separate cluster");
+		player.getInventory().setSelectedSlot(1);
+		player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(tree.count(Direction.NORTH) == 3 && player.getInventory().countItem(ModBlocks.GOLD_ORNAMENT.asItem()) == 2,
+				"Removing one ornament should return the last color added");
+		helper.destroyBlock(ORIGIN.above());
+		helper.assertBlockPresent(Blocks.AIR, ORIGIN);
+		helper.assertBlockPresent(Blocks.AIR, ORIGIN.above(2));
+		helper.assertItemEntityPresent(ModBlocks.CHRISTMAS_TREE.asItem(), ORIGIN, 3);
+		helper.assertItemEntityPresent(ModBlocks.RED_ORNAMENT.asItem(), ORIGIN, 3);
+		helper.assertItemEntityPresent(ModBlocks.BLUE_ORNAMENT.asItem(), ORIGIN, 3);
+		helper.succeed();
+	}
 
 	/** Every mob and the sleigh can be spawned without crashing. */
 	@GameTest
@@ -123,7 +162,7 @@ public class ChristmasGameTests {
 
 		for (String name : recipes) {
 			var key = ResourceKey.create(Registries.RECIPE, ChristmasMod.id(name));
-			helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), "Missing recipe christmas:" + name);
+			helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), "Missing recipe xmasjolly26:" + name);
 		}
 
 		var server = helper.getLevel().getServer();
@@ -252,7 +291,7 @@ public class ChristmasGameTests {
 	private static boolean earned(ServerPlayer player, String name) {
 		var advancement = player.level().getServer().getAdvancements().get(ChristmasMod.id(name));
 		if (advancement == null) {
-			throw new IllegalArgumentException("Missing advancement christmas:" + name);
+			throw new IllegalArgumentException("Missing advancement xmasjolly26:" + name);
 		}
 		return player.getAdvancements().getOrStartProgress(advancement).isDone();
 	}

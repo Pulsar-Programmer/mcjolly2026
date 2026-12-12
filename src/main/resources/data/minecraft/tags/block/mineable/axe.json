@@ -1,17 +1,18 @@
 {
   "replace": false,
   "values": [
-    "christmas:red_present",
-    "christmas:green_present",
-    "christmas:blue_present",
-    "christmas:gingerbread_block",
-    "christmas:gingerbread_stairs",
-    "christmas:gingerbread_slab",
-    "christmas:gingerbread_door",
-    "christmas:gingerbread_trapdoor",
-    "christmas:gingerbread_fence",
-    "christmas:toymakers_workbench",
-    "christmas:gift_wrapper",
-    "christmas:golden_present"
+    "xmasjolly26:red_present",
+    "xmasjolly26:green_present",
+    "xmasjolly26:blue_present",
+    "xmasjolly26:gingerbread_block",
+    "xmasjolly26:gingerbread_stairs",
+    "xmasjolly26:gingerbread_slab",
+    "xmasjolly26:christmas_tree",
+    "xmasjolly26:gingerbread_door",
+    "xmasjolly26:gingerbread_trapdoor",
+    "xmasjolly26:gingerbread_fence",
+    "xmasjolly26:toymakers_workbench",
+    "xmasjolly26:gift_wrapper",
+    "xmasjolly26:golden_present"
   ]
 }

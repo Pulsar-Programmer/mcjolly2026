@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "xmasjolly26:frosted_sugar",
+    "minecraft:lime_dye"
+  ],
+  "result": {
+    "id": "xmasjolly26:gumdrop_block",
+    "count": 2
+  }
+}

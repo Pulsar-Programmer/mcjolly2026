@@ -1,0 +1,120 @@
+{
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:candy_cane"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.root.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.root.description"
+    },
+    "announce_to_chat": false,
+    "background": "xmasjolly26:block/gingerbread_block",
+    "show_toast": false
+  },
+  "criteria": {
+    "festive_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xmasjolly26:candy_cane",
+              "xmasjolly26:hot_cocoa",
+              "xmasjolly26:gingerbread_cookie",
+              "xmasjolly26:peppermint_ore",
+              "xmasjolly26:peppermint_crystal",
+              "xmasjolly26:peppermint_shard",
+              "xmasjolly26:frosted_sugar",
+              "xmasjolly26:snowglobe",
+              "xmasjolly26:gingerbread_block",
+              "xmasjolly26:gingerbread_stairs",
+              "xmasjolly26:gingerbread_slab",
+              "xmasjolly26:piping_bag",
+              "xmasjolly26:gingerbread_door",
+              "xmasjolly26:gingerbread_trapdoor",
+              "xmasjolly26:gingerbread_fence",
+              "xmasjolly26:candy_cane_pillar",
+              "xmasjolly26:peppermint_torch",
+              "xmasjolly26:gumdrop_block",
+              "xmasjolly26:christmas_tree",
+              "xmasjolly26:fairy_lights",
+              "xmasjolly26:red_ornament",
+              "xmasjolly26:green_ornament",
+              "xmasjolly26:blue_ornament",
+              "xmasjolly26:gold_ornament",
+              "xmasjolly26:pine_wreath",
+              "xmasjolly26:garland",
+              "xmasjolly26:star_tree_topper",
+              "xmasjolly26:elf_spawn_egg",
+              "xmasjolly26:workshop_coin",
+              "xmasjolly26:toymakers_workbench",
+              "xmasjolly26:winter_spice",
+              "xmasjolly26:spiced_cocoa",
+              "xmasjolly26:red_present",
+              "xmasjolly26:green_present",
+              "xmasjolly26:blue_present",
+              "xmasjolly26:golden_present",
+              "xmasjolly26:wrapping_paper",
+              "xmasjolly26:ribbon",
+              "xmasjolly26:holiday_stocking",
+              "xmasjolly26:reindeer_spawn_egg",
+              "xmasjolly26:antler",
+              "xmasjolly26:antler_crown",
+              "xmasjolly26:starlight_carrot",
+              "xmasjolly26:sleigh",
+              "xmasjolly26:reindeer_harness",
+              "xmasjolly26:jingle_bell_bumper",
+              "xmasjolly26:gift_sack",
+              "xmasjolly26:permafrost_ore",
+              "xmasjolly26:cryo_ingot",
+              "xmasjolly26:cryo_helmet",
+              "xmasjolly26:cryo_chestplate",
+              "xmasjolly26:cryo_leggings",
+              "xmasjolly26:cryo_boots",
+              "xmasjolly26:icicle_bow",
+              "xmasjolly26:snowball_cannon",
+              "xmasjolly26:nutcracker_kit",
+              "xmasjolly26:gingerbread_golem_kit",
+              "xmasjolly26:krampus_spawn_egg",
+              "xmasjolly26:krampus_chain",
+              "xmasjolly26:frost_sword",
+              "xmasjolly26:chain_grapple",
+              "xmasjolly26:cursed_coal",
+              "xmasjolly26:frostbite_potion",
+              "xmasjolly26:north_pole_compass",
+              "xmasjolly26:chimney",
+              "xmasjolly26:fireplace_brick",
+              "xmasjolly26:gift_wrapper",
+              "xmasjolly26:stardust",
+              "xmasjolly26:milk_and_cookies",
+              "xmasjolly26:santa_hat",
+              "xmasjolly26:santa_coat",
+              "xmasjolly26:santa_pants",
+              "xmasjolly26:santa_boots",
+              "xmasjolly26:north_star_staff",
+              "xmasjolly26:starlight_blade",
+              "xmasjolly26:miracle_bell",
+              "xmasjolly26:golden_bell"
+            ]
+          }
+        ]
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 1
+      }
+    }
+  },
+  "requirements": [
+    [
+      "festive_item"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

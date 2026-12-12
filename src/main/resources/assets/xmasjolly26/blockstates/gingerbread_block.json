@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "frosted=0": {
+      "model": "xmasjolly26:block/gingerbread_block"
+    },
+    "frosted=1": {
+      "model": "xmasjolly26:block/gingerbread_block_icing_1"
+    },
+    "frosted=2": {
+      "model": "xmasjolly26:block/gingerbread_block_icing_2"
+    }
+  }
+}

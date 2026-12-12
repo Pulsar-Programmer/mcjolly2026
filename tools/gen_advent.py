@@ -16,8 +16,8 @@ from nutcracker import kit as nutcracker_kit
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'src/main/resources'
-DATA = RES / 'data/christmas'
-ASSET = RES / 'assets/christmas'
+DATA = RES / 'data/xmasjolly26'
+ASSET = RES / 'assets/xmasjolly26'
 
 
 def write(root, name, value):
@@ -31,7 +31,7 @@ def read(root, name):
 
 
 def christmas(name):
-    return f'christmas:{name}'
+    return f'xmasjolly26:{name}'
 
 
 def ingredient(name):
@@ -53,7 +53,7 @@ def shaped(name, pattern, key, count=1):
 
 
 RECIPES = {
-    'frosted_sugar': (['sugar', '#christmas:frosting_ice'], 2),
+    'frosted_sugar': (['sugar', '#xmasjolly26:frosting_ice'], 2),
     'snowglobe': (['glass', 'glass', 'snow_block', christmas('peppermint_shard')], 1),
     'spiced_cocoa': ([christmas('hot_cocoa'), christmas('winter_spice'), christmas('peppermint_shard')], 1),
     'piping_bag': (['paper', christmas('frosted_sugar'), 'string'], 1),
@@ -99,7 +99,7 @@ SHAPED = {
 
 def loot(name, result, day, tool=False):
     entry = {'type': 'minecraft:item', 'name': christmas(result)}
-    conditions = [{'type': 'minecraft:survives_explosion'}, {'type': 'christmas:advent_day', 'min_day': day}]
+    conditions = [{'type': 'minecraft:survives_explosion'}, {'type': 'xmasjolly26:advent_day', 'min_day': day}]
     if tool:
         conditions.append({'type': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})
     write(DATA, f'loot_table/blocks/{name}', {'type': 'minecraft:block',
@@ -415,7 +415,7 @@ def advancements(calendar):
                 obtainable = [christmas(item) for date in calendar for item in date['items'].split()
                               if (ASSET / f'items/{item}.json').exists()]
                 adv['criteria']['festive_item']['conditions']['items'][0]['items'] = obtainable
-            adv['criteria']['advent_day'] = {'trigger': 'christmas:advent_day', 'conditions': {'min_day': day}}
+            adv['criteria']['advent_day'] = {'trigger': 'xmasjolly26:advent_day', 'conditions': {'min_day': day}}
             requirements = [group for group in adv.get('requirements', [[key] for key in adv['criteria']])
                             if group != ['advent_day']]
             adv['requirements'] = [*requirements, ['advent_day']]
@@ -463,7 +463,7 @@ def structure(version):
                                 *( [tag(10, 'properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
                        for name, props in palette]
     entities = {'minecraft:chest': 'minecraft:chest', 'minecraft:barrel': 'minecraft:barrel',
-                'christmas:golden_present': 'christmas:present', 'christmas:gift_wrapper': 'christmas:present'}
+                'xmasjolly26:golden_present': 'xmasjolly26:present', 'xmasjolly26:gift_wrapper': 'xmasjolly26:present'}
     encoded_blocks = []
     for pos, state in sorted(positions.items(), key=lambda item: (item[0][1], item[0][0], item[0][2])):
         fields = [tag(9, 'pos', list_tag(3, list(map(number, pos)))), tag(3, 'state', number(palette.index(state)))]
@@ -493,7 +493,7 @@ def entities(calendar):
                                      for pool in table['pools'] for entry in pool['entries']):
             table['pools'].append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('cursed_coal')}]})
         for pool in table['pools']:
-            pool['condition'] = {'type': 'christmas:advent_day', 'min_day': days[name]}
+            pool['condition'] = {'type': 'xmasjolly26:advent_day', 'min_day': days[name]}
         write(DATA, path, table)
 
 
@@ -580,7 +580,7 @@ def main():
                                 for name in ['cryo_ingot', 'workshop_coin', 'golden_present']]},
         {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('stardust')}],
          'condition': {'type': 'minecraft:all_of', 'terms': [
-             {'type': 'christmas:advent_day', 'min_day': 12},
+             {'type': 'xmasjolly26:advent_day', 'min_day': 12},
              {'type': 'minecraft:random_chance', 'chance': .45}]}},
     ]})
     lang = read(ASSET, 'lang/en_us')
@@ -592,28 +592,28 @@ def main():
     for category, names in [('block', block_days), ('item', ICONS), ('entity', ['santa', 'nutcracker_sentinel',
                              'gingerbread_golem', 'krampus_rex'])]:
         for name in names:
-            lang[f'{category}.christmas.{name}'] = labels.get(name, name.replace('_', ' ').title())
-    lang.update({'effect.christmas.cozy': 'Cozy', 'item.christmas.advent.locked': 'Unlocks Dec %s',
-                 'item.christmas.present.recipient': 'For %s', 'tag.item.christmas.frosting_ice': 'Frosting Ice',
-                 'tag.item.christmas.repairs_frost_sword': 'Frost Sword Repair Materials'})
-    lang['entity.christmas.tinker_elf'] = 'Tinker Elf'
-    lang['entity.christmas.baker_elf'] = 'Baker Elf'
+            lang[f'{category}.xmasjolly26.{name}'] = labels.get(name, name.replace('_', ' ').title())
+    lang.update({'effect.xmasjolly26.cozy': 'Cozy', 'item.xmasjolly26.advent.locked': 'Unlocks Dec %s',
+                 'item.xmasjolly26.present.recipient': 'For %s', 'tag.item.xmasjolly26.frosting_ice': 'Frosting Ice',
+                 'tag.item.xmasjolly26.repairs_frost_sword': 'Frost Sword Repair Materials'})
+    lang['entity.xmasjolly26.tinker_elf'] = 'Tinker Elf'
+    lang['entity.xmasjolly26.baker_elf'] = 'Baker Elf'
     lang.update({
-        "gui.christmas.wrapper.gifts": "Gift contents",
-        "gui.christmas.wrapper.paper": "Paper",
-        "gui.christmas.wrapper.result": "Present",
-        "gui.christmas.wrapper.change": "Click to change the present color",
-        "gui.christmas.wrapper.wrap": "Wrap gift",
-        "gui.christmas.wrapper.collect": "Take your gift!",
-        "gui.christmas.wrapper.invalid": "Remove invalid item",
-        "gui.christmas.wrapper.empty": "Add gifts to start",
-        "gui.christmas.wrapper.need_paper": "Need wrap paper",
-        "gui.christmas.wrapper.ready": "Uses 1 paper",
-        "gui.christmas.wrapper.from_inventory": "Uses 1 from bag",
-        "gui.christmas.wrapper.hint": "Shift-click to move"
+        "gui.xmasjolly26.wrapper.gifts": "Gift contents",
+        "gui.xmasjolly26.wrapper.paper": "Paper",
+        "gui.xmasjolly26.wrapper.result": "Present",
+        "gui.xmasjolly26.wrapper.change": "Click to change the present color",
+        "gui.xmasjolly26.wrapper.wrap": "Wrap gift",
+        "gui.xmasjolly26.wrapper.collect": "Take your gift!",
+        "gui.xmasjolly26.wrapper.invalid": "Remove invalid item",
+        "gui.xmasjolly26.wrapper.empty": "Add gifts to start",
+        "gui.xmasjolly26.wrapper.need_paper": "Need wrap paper",
+        "gui.xmasjolly26.wrapper.ready": "Uses 1 paper",
+        "gui.xmasjolly26.wrapper.from_inventory": "Uses 1 from bag",
+        "gui.xmasjolly26.wrapper.hint": "Shift-click to move"
     })
-    lang['gui.christmas.catalyst'] = 'Catalyst'
-    lang['item.christmas.workbench_recipe'] = 'Crafted at a Toymaker’s Workbench'
+    lang['gui.xmasjolly26.catalyst'] = 'Catalyst'
+    lang['item.xmasjolly26.workbench_recipe'] = 'Crafted at a Toymaker’s Workbench'
     write(ASSET, 'lang/en_us', lang)
     assert len(calendar) == 13 and all((ASSET / f'items/{row["icon"]}.json').exists() for row in calendar)
 

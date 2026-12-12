@@ -6,7 +6,7 @@ from PIL import Image
 
 from pixel import hexrgb, jitter, shade
 
-OUT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/christmas/textures/entity/sleigh.png'
+OUT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/xmasjolly26/textures/entity/sleigh.png'
 
 # Atlas cells leave padding around the biggest cuboid that uses each material.
 SWATCHES = [

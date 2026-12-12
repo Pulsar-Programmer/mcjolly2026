@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmasjolly26:wrapping_paper",
+    "xmasjolly26:ribbon",
+    "minecraft:chest",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "xmasjolly26:golden_present",
+    "count": 1
+  }
+}

@@ -68,18 +68,18 @@ public final class ManualQaClient implements ClientModInitializer {
 				player.sendSystemMessage(Component.literal((i + 1) + ". " + scene.steps[i]));
 			}
 			if (scene == ManualQaScene.COMBAT) {
-				shortcut(player, "Summon Krampus", "/summon christmas:krampus ^ ^ ^10");
-				shortcut(player, "Summon Krampus Rex", "/summon christmas:krampus_rex ^ ^ ^10");
+				shortcut(player, "Summon Krampus", "/summon xmasjolly26:krampus ^ ^ ^10");
+				shortcut(player, "Summon Krampus Rex", "/summon xmasjolly26:krampus_rex ^ ^ ^10");
 				shortcut(player, "Damage the bell-test reindeer",
-						"/damage @e[type=christmas:reindeer,tag=qa_bell_ally,limit=1] 8");
+						"/damage @e[type=xmasjolly26:reindeer,tag=qa_bell_ally,limit=1] 8");
 			}
 			if (scene == ManualQaScene.REINDEER) {
 				shortcut(player, "Set midnight", "/time set midnight");
 				shortcut(player, "Apply Darkness", "/effect give @s minecraft:darkness 30");
 				shortcut(player, "Read red-nosed reindeer speed",
-						"/attribute @e[type=christmas:reindeer,tag=qa_red,limit=1] minecraft:movement_speed base get");
+						"/attribute @e[type=xmasjolly26:reindeer,tag=qa_red,limit=1] minecraft:movement_speed base get");
 				shortcut(player, "Read red-nosed reindeer jump strength",
-						"/attribute @e[type=christmas:reindeer,tag=qa_red,limit=1] minecraft:jump_strength base get");
+						"/attribute @e[type=xmasjolly26:reindeer,tag=qa_red,limit=1] minecraft:jump_strength base get");
 			}
 		});
 	}

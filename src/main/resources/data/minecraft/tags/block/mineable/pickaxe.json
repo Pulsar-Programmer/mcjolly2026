@@ -1,13 +1,13 @@
 {
   "replace": false,
   "values": [
-    "christmas:red_ornament",
-    "christmas:green_ornament",
-    "christmas:blue_ornament",
-    "christmas:gold_ornament",
-    "christmas:peppermint_ore",
-    "christmas:permafrost_ore",
-    "christmas:fireplace_brick",
-    "christmas:chimney"
+    "xmasjolly26:red_ornament",
+    "xmasjolly26:green_ornament",
+    "xmasjolly26:blue_ornament",
+    "xmasjolly26:gold_ornament",
+    "xmasjolly26:peppermint_ore",
+    "xmasjolly26:permafrost_ore",
+    "xmasjolly26:fireplace_brick",
+    "xmasjolly26:chimney"
   ]
 }

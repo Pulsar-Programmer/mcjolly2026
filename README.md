@@ -2,6 +2,14 @@
 
 A festive Fabric mod for Minecraft **26.4**: treats, decorations, presents, elves, reindeer and a Krampus boss.
 
+**Upgrading an existing world?** Back it up before switching to `xmasjolly26`. This release changes the mod ID from `christmas` and does not migrate saved blocks, items or entities. The `/christmas day` command stays the same.
+
+## Deluxe Christmas Tree
+
+On Advent day 3, craft a tree with a Star Tree Topper in the top center, Fairy Lights in the middle and a spruce log in the bottom center. Fill the remaining four slots in the middle and bottom rows with spruce leaves. You can also use `/give @s xmasjolly26:christmas_tree`.
+
+Place the tree on a solid floor with three clear blocks above it. Right-click any side of any tier with a red, green, blue or gold ornament. Each click adds one ornament. Mix up to four colors on each face, for **48 ornaments** across three tiers. The first ornament activates Cozy. Right-click with an empty hand to take back the last ornament you added to that face. Breaking any tier in Survival drops the tree and its remaining ornaments.
+
 ## December 13–25 Advent event
 
 The server opens one day at midnight Eastern in December 2026. Unlocks accumulate and stay open after Christmas Day. Use `/christmas day` to see the active day. Operators can use `/christmas day 0` through `/christmas day 13` to rehearse or hold the event, then `/christmas day auto` to restore the calendar. An override is saved with the world. JVM properties `-Dchristmas.year=2026` and `-Dchristmas.timezone=America/New_York` control the automatic schedule.
@@ -50,7 +58,7 @@ axolotl bucket
 | Elytra | 200 | 1 |
 | Dragon egg | 500 | 1 |
 
-The [catalog rules](src/main/java/net/christmasmc/christmas/advent/WishCatalog.java) use enabled vanilla and Christmas items. Creative-only blocks, spawn eggs and arbitrary item components are excluded. Variants include enchanted books, potions, goat horns and firework flight durations. Servers can opt other mods’ survival items in via the `christmas:extra_wish_items` item tag. The server test suite exports the full value table to `build/run/gameTest/santa-wish-values.csv`.
+The [catalog rules](src/main/java/net/christmasmc/christmas/advent/WishCatalog.java) use enabled vanilla and Christmas items. Creative-only blocks, spawn eggs and arbitrary item components are excluded. Variants include enchanted books, potions, goat horns and firework flight durations. Servers can opt other mods’ survival items in via the `xmasjolly26:extra_wish_items` item tag. The server test suite exports the full value table to `build/run/gameTest/santa-wish-values.csv`.
 
 ## Versions
 
@@ -94,8 +102,9 @@ Run `./gradlew runManualQa -PqaScene=1` to open the first scenario. The launcher
 | 7 | Santa’s wish catalog, signed letters and coin exchanges, plus the Milk and Cookies arrival sequence |
 | 8 | Piping Bag icing, hanging and standing decorations, Gumdrop Blocks and drinks |
 | 9 | Advent day controls, locked tooltips and crafting, the outpost compass and a Solstice Blizzard |
+| 10 | Deluxe Christmas Tree placement, 12 ornament hooks, swapping, removal, Cozy and Survival drops |
 
-Supply the scene number as `-PqaScene=2` through `-PqaScene=9` to jump directly to a feature. Re-running any scene creates a clean copy. Prior QA saves remain available in Singleplayer under the QA client and on disk in `run/manual-qa/saves`.
+Supply the scene number as `-PqaScene=2` through `-PqaScene=10` to jump directly to a feature. Re-running any scene creates a clean copy. Prior QA saves remain available in Singleplayer under the QA client and on disk in `run/manual-qa/saves`.
 
 ## What's in it
 
@@ -117,7 +126,7 @@ Supply the scene number as `-PqaScene=2` through `-PqaScene=9` to jump directly 
 
 ### Fighting Krampus
 
-Day 10 unlocks Krampus. On Christmas Day, players with at least 65 naughtiness can face **Krampus Rex** in a nighttime ambush. Operators can rehearse both fights with `/christmas day 13`, then `/summon christmas:krampus ~ ~ ~9` or `/summon christmas:krampus_rex ~ ~ ~9`. Use Survival on a non-Peaceful difficulty.
+Day 10 unlocks Krampus. On Christmas Day, players with at least 65 naughtiness can face **Krampus Rex** in a nighttime ambush. Operators can rehearse both fights with `/christmas day 13`, then `/summon xmasjolly26:krampus ~ ~ ~9` or `/summon xmasjolly26:krampus_rex ~ ~ ~9`. Use Survival on a non-Peaceful difficulty.
 
 Watch the boss bar for the next move. A **green bar** gives you a short opening to attack.
 

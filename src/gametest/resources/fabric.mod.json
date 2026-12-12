@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "christmas-test",
+	"id": "xmasjolly26-test",
 	"version": "1.0.0",
 	"name": "Christmas game tests",
 	"environment": "*",
@@ -21,6 +21,6 @@
 		]
 	},
 	"depends": {
-		"christmas": "*"
+		"xmasjolly26": "*"
 	}
 }

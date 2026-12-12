@@ -1,0 +1,277 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:christmas_tree"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "tier": "0"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:red_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "north": "1"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:green_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "north": "2"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:blue_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "north": "3"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:gold_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "north": "4"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:red_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "east": "1"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:green_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "east": "2"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:blue_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "east": "3"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:gold_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "east": "4"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:red_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "south": "1"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:green_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "south": "2"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:blue_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "south": "3"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:gold_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "south": "4"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:red_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "west": "1"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:green_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "west": "2"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:blue_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "west": "3"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:gold_ornament"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "xmasjolly26:christmas_tree",
+        "state": {
+          "west": "4"
+        }
+      }
+    }
+  ]
+}

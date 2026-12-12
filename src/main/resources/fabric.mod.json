@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "christmas",
+	"id": "xmasjolly26",
 	"version": "${version}",
 	"name": "Christmas",
 	"description": "Candy canes, hot cocoa, gingerbread, presents, ornaments and fairy lights, plus elves, reindeer and Krampus.",
@@ -8,7 +8,7 @@
 		"Divine"
 	],
 	"license": "MIT",
-	"icon": "assets/christmas/icon.png",
+	"icon": "assets/xmasjolly26/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [

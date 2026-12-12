@@ -95,7 +95,7 @@ for y in range(py0, py0 + ph):
 
 img = c.img.resize((128, 128), Image.NEAREST)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = os.path.join(ROOT, 'src/main/resources/assets/christmas/icon.png')
+out = os.path.join(ROOT, 'src/main/resources/assets/xmasjolly26/icon.png')
 img.save(out)
 shutil.copy(out, os.path.join(ROOT, 'assets/icon.png'))
 print('wrote', out, 'and assets/icon.png')

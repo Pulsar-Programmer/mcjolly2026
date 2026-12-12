@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:target",
+    "minecraft:spruce_log",
+    "minecraft:firework_rocket",
+    "xmasjolly26:workshop_coin",
+    "xmasjolly26:cryo_ingot"
+  ],
+  "result": {
+    "id": "xmasjolly26:nutcracker_kit",
+    "count": 1
+  }
+}

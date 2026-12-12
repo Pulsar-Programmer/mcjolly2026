@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG",
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": "xmasjolly26:gingerbread_block"
+  },
+  "result": {
+    "id": "xmasjolly26:gingerbread_door",
+    "count": 3
+  }
+}

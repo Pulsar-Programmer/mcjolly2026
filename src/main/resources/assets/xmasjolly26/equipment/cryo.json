@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "xmasjolly26:cryo"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "xmasjolly26:cryo"
+      }
+    ]
+  }
+}

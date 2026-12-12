@@ -295,7 +295,7 @@ public class AdventInteractionGameTests {
 		for (String invalid : List.of("33 diamonds", "20 diamonds\n13 diamonds", "32 diamonds\n11 iron ingots",
 				"0 diamonds", "command_block", "minecraft:bedrock", "1 diamond[custom_data={}]", "999999 diamonds",
 				"coal\napple\nbread\ncarrot\npotato\nkelp\nbamboo\ncactus\nstone", "zombie_spawn_egg",
-				"christmas:elf_spawn_egg", "minecraft:barrier", "minecraft:spawner", "infested_stone", "potion of luck")) {
+				"xmasjolly26:elf_spawn_egg", "minecraft:barrier", "minecraft:spawner", "infested_stone", "potion of luck")) {
 			book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Wish List"),
 					player.getGameProfile().name(), 0, List.of(Filterable.passThrough(Component.literal(invalid))), true));
 			player.interactOn(santa, HAND, Vec3.ZERO);
@@ -406,7 +406,7 @@ public class AdventInteractionGameTests {
 		Files.writeString(Path.of("santa-wish-values.csv"), report);
 		for (String name : List.of("elytra", "netherite chestplate", "axolotl bucket", "bamboo", "mangrove propagule",
 				"sniffer egg", "jungle sapling", "enchanted book mending", "enchanted book fortune 3", "potion of healing",
-				"christmas:miracle_bell", "music_disc_11", "netherite_upgrade_smithing_template", "dragon egg")) {
+				"xmasjolly26:miracle_bell", "music_disc_11", "netherite_upgrade_smithing_template", "dragon egg")) {
 			helper.assertTrue(draft.find(name) >= 0, "Available wish " + name);
 		}
 		int diamond = draft.find("diamond"), emerald = draft.find("emerald");

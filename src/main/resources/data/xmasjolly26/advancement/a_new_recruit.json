@@ -1,0 +1,43 @@
+{
+  "parent": "xmasjolly26:reindeer_games",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:antler"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.a_new_recruit.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.a_new_recruit.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "breed_reindeer": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "xmasjolly26:reindeer"
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
+    }
+  },
+  "requirements": [
+    [
+      "breed_reindeer"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

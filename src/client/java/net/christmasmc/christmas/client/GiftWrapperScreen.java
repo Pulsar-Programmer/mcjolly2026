@@ -21,7 +21,7 @@ public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapper
 	}
 
 	private static Component label(String key) {
-		return Component.translatable("gui.christmas.wrapper." + key);
+		return Component.translatable("gui.xmasjolly26.wrapper." + key);
 	}
 
 	private Component styleName() {

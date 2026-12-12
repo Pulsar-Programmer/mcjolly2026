@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "K": "xmasjolly26:krampus_chain",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "K",
+    "K",
+    "S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "xmasjolly26:frost_sword"
+  }
+}

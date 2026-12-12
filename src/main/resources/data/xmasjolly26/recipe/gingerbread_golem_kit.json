@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmasjolly26:gingerbread_block",
+    "xmasjolly26:gingerbread_cookie",
+    "minecraft:carved_pumpkin",
+    "xmasjolly26:workshop_coin"
+  ],
+  "result": {
+    "id": "xmasjolly26:gingerbread_golem_kit",
+    "count": 1
+  }
+}

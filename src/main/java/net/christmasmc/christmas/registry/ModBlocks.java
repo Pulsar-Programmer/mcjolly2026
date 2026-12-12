@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.block.ChristmasTreeBlock;
 import net.christmasmc.christmas.block.FairyLightsBlock;
 import net.christmasmc.christmas.block.OrnamentBlock;
 import net.christmasmc.christmas.block.PresentBlock;
@@ -45,6 +46,11 @@ public final class ModBlocks {
 	public static final Block GREEN_ORNAMENT = register("green_ornament", OrnamentBlock::new, ornamentProperties(MapColor.COLOR_GREEN));
 	public static final Block BLUE_ORNAMENT = register("blue_ornament", OrnamentBlock::new, ornamentProperties(MapColor.COLOR_BLUE));
 	public static final Block GOLD_ORNAMENT = register("gold_ornament", OrnamentBlock::new, ornamentProperties(MapColor.GOLD));
+
+	public static final Block CHRISTMAS_TREE = register("christmas_tree", ChristmasTreeBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.6f).sound(BlockSoundSets.WOOD)
+					.pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)
+					.lightLevel(state -> ChristmasTreeBlock.decorated(state) ? 14 : 10).noOcclusion());
 
 	private ModBlocks() {
 	}

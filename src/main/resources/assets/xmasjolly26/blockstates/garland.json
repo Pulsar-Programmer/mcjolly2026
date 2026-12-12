@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "xmasjolly26:block/garland",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "xmasjolly26:block/garland"
+    },
+    "axis=z": {
+      "model": "xmasjolly26:block/garland",
+      "x": 90
+    }
+  }
+}

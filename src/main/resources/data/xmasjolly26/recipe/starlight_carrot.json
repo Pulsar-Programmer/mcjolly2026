@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:golden_carrot",
+    "xmasjolly26:peppermint_shard",
+    "minecraft:glowstone_dust",
+    "xmasjolly26:winter_spice"
+  ],
+  "result": {
+    "id": "xmasjolly26:starlight_carrot",
+    "count": 1
+  }
+}

@@ -5,7 +5,7 @@ so the UV layout of every cube always matches the texture.
 Run from the project root:  python3 tools/gen_entities.py
 Writes:
   src/client/java/net/christmasmc/christmas/client/model/{Elf,Reindeer,Krampus,Santa}Model.java
-  src/main/resources/assets/christmas/textures/entity/{elf,reindeer,krampus,santa,santa_smile,santa_grin}.png
+  src/main/resources/assets/xmasjolly26/textures/entity/{elf,reindeer,krampus,santa,santa_smile,santa_grin}.png
 """
 import math
 import os
@@ -17,7 +17,7 @@ from pixel import hexrgb, shade, jitter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA_DIR = os.path.join(ROOT, 'src/client/java/net/christmasmc/christmas/client/model')
-TEX_DIR = os.path.join(ROOT, 'src/main/resources/assets/christmas/textures/entity')
+TEX_DIR = os.path.join(ROOT, 'src/main/resources/assets/xmasjolly26/textures/entity')
 
 # ----------------------------------------------------------------------------- model spec
 
