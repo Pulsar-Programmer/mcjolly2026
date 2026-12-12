@@ -30,6 +30,7 @@ enum ManualQaScene {
 					give @s xmasjolly26:jingle_bell_bumper
 					give @s minecraft:shears
 					give @s xmasjolly26:stardust
+					give @s xmasjolly26:starlight_carrot 4
 					give @s xmasjolly26:santa_hat
 					give @s xmasjolly26:santa_coat
 					""",
@@ -37,7 +38,8 @@ enum ManualQaScene {
 			"Install the Gift Sack, then sneak-use the sleigh with an empty hand and store the cookies.",
 			"Install the bumper and drive into the husk at speed to check knockback. Try Stardust before hitching to check the rejection.",
 			"Tame the adults with golden carrots. Use a harness on each deer, then on the sleigh. Try a third hitch, then sneak-use shears to unhitch and reattach.",
-			"With the red-nosed deer hitched, apply Stardust. Use Space to climb and S to descend. Compare flight speed with and without both Santa pieces."
+			"With the red-nosed deer hitched, apply Stardust. Use Space to climb and S to descend. Compare flight speed with and without both Santa pieces.",
+			"Attach the plain deer first and red-nosed deer second. Check the red nose leads in flight. Compare the same straight run before feeding, after feeding each deer one Starlight Carrot, and after repeat feeding. Watch the team from a passenger or spectator view."
 	),
 	REINDEER(
 			"Reindeer taming, riding and red noses",
@@ -58,7 +60,7 @@ enum ManualQaScene {
 					give @s minecraft:saddle 3
 					""",
 			"Use the three adults to try carrots, golden carrots and Starlight Carrots. The red-nosed deer is the one farthest right at spawn.",
-			"Use a saddle on a tamed deer and mount with an empty hand. Ride and jump using Space.",
+			"Use a saddle on a tamed deer and mount with an empty hand. Ride and jump using Space. Compare the untamed and tamed models and listen for the collar bell while moving.",
 			"After taming, feed the first post-tame Starlight Carrot. Compare speed and jump strength before and after, then repeat the feeding and check that the stats stay put.",
 			"At night, give yourself Darkness and mount the red-nosed deer. Check that Darkness disappears and Night Vision appears."
 	),
@@ -107,7 +109,6 @@ enum ManualQaScene {
 					fill ~-2 ~ ~9 ~2 ~2 ~9 minecraft:spruce_planks
 					setblock ~-1 ~1 ~8 xmasjolly26:holiday_stocking[facing=north]
 					setblock ~1 ~ ~8 xmasjolly26:gift_wrapper
-					setblock ~2 ~ ~8 minecraft:redstone_block
 					give @s xmasjolly26:green_present 2
 					give @s minecraft:diamond 5
 					give @s xmasjolly26:green_wrapping_paper 8
@@ -184,21 +185,12 @@ enum ManualQaScene {
 			"Santa and the Wish List exchange",
 			"""
 					summon xmasjolly26:santa ~0.5 ~ ~3.5 {NoAI:1b,PersistenceRequired:1b}
-					setblock ~5 ~ ~11 xmasjolly26:chimney
-					setblock ~9 ~ ~11 xmasjolly26:fireplace_brick
-					setblock ~7 ~ ~13 minecraft:spruce_leaves[persistent=true]
-					setblock ~7 ~1 ~13 xmasjolly26:star_tree_topper
-					setblock ~6 ~ ~13 xmasjolly26:red_ornament
-					setblock ~8 ~ ~13 minecraft:spruce_planks
-					setblock ~8 ~ ~12 xmasjolly26:fairy_lights[facing=north]
 					give @s minecraft:writable_book 2
 					give @s xmasjolly26:workshop_coin 32
-					give @s xmasjolly26:milk_and_cookies 2
 					""",
-			"Visit empty-handed and listen for Ho ho ho! Search for elytra, then clear search and Shift-click diamonds for 32. Review and close without sending.",
+			"Visit empty-handed and listen for Ho ho ho! Try name and item-ID search, paging, Shift-click quantities and the 500-star limit. Review and close without sending, then reopen to check the draft was discarded.",
 			"Sign a Wish List with elytra, mending and 4 jungle saplings on separate lines. Review and send. Check the gifts and try a second wish.",
-			"Trade 16 Workshop Coins for a relic and Golden Present even after using your wish.",
-			"Optional arrival test. At the hearth on the right, set day 12 and midnight. Place Milk and Cookies on the floor between the Chimney and Fireplace Brick. Set day 13 and watch for another Santa."
+			"Trade 16 Workshop Coins for a relic and Golden Present even after using your wish. Watch Santa’s eyes and smile during the laugh, then check that his face returns to idle."
 	),
 	DECOR(
 			"Decor, icing and consumables",
@@ -226,6 +218,7 @@ enum ManualQaScene {
 					give @s xmasjolly26:blue_ornament 4
 					give @s xmasjolly26:gold_ornament 4
 					give @s xmasjolly26:snowglobe
+					give @s xmasjolly26:garland 8
 					give @s xmasjolly26:gumdrop_block 8
 					give @s xmasjolly26:candy_cane 8
 					give @s xmasjolly26:hot_cocoa 3
@@ -233,6 +226,7 @@ enum ManualQaScene {
 					""",
 			"Use the Piping Bag repeatedly on each gingerbread shape. Check all icing states and both halves of the door.",
 			"Try lights on the wall, standing and hanging ornaments under the eaves, the Snowglobe, and jumping onto Gumdrop Blocks.",
+			"Place garland horizontally and vertically. Compare snowglobe snowfall in the open and beneath the eaves, including through the clear top.",
 			"Eat Candy Cane for Speed. Get chilled in the powder snow behind the right-hand column, then compare Hot Cocoa and Spiced Cocoa."
 	),
 	ADVENT(
@@ -284,6 +278,95 @@ enum ManualQaScene {
 			"Right-click each tier up to four times per side. Use empty slot 9 to take the last ornament back. Stand nearby for Cozy.",
 			"The chest has crafting supplies. Stack string, glass and dye vertically. Use a gold nugget for gold. Mix any non-gold ornament with dye to recolor it.",
 			"Break one tier of your tree in Survival. Check that the whole tree comes down and drops one tree item and its remaining ornaments."
+	),
+	ARRIVAL(
+			"Santa’s offering and arrival recovery",
+			"""
+					setblock ~-2 ~ ~8 xmasjolly26:chimney
+					setblock ~2 ~ ~8 xmasjolly26:fireplace_brick
+					setblock ~ ~ ~10 minecraft:spruce_leaves[persistent=true]
+					setblock ~ ~1 ~10 xmasjolly26:star_tree_topper
+					setblock ~-1 ~ ~10 xmasjolly26:red_ornament
+					setblock ~1 ~ ~10 minecraft:spruce_planks
+					setblock ~1 ~ ~9 xmasjolly26:fairy_lights[facing=north]
+					setblock ~ ~-1 ~8 minecraft:gold_block
+					setblock ~3 ~-1 ~9 minecraft:emerald_block
+					give @s xmasjolly26:milk_and_cookies 4
+					give @s xmasjolly26:red_ornament 2
+					""",
+			"Place the plate on the gold marker while it is daytime on Day 12. Check the rejection message, then pick it back up.",
+			"Use the Midnight shortcut and place the plate again. Check that Santa’s milk and cookies are ready.",
+			"Remove the red ornament and switch to Day 13. Wait a few seconds within 24 blocks. Record the feedback while the plate is still there.",
+			"Restore the ornament. Check Santa appears above the emerald marker, the plate disappears once, and the arrival message and laugh play. For a second run, cover the emerald marker with a roof and record where Santa actually appears."
+	),
+	SHARED(
+			"Shared presents, sleighs and per-player wishes",
+			"""
+					setblock ~-4 ~ ~4 minecraft:anvil
+					setblock ~-5 ~ ~4 xmasjolly26:red_present{recipient:"QA_Other_Player"}
+					setblock ~ ~ ~3 minecraft:chest
+					item replace block ~ ~ ~3 container.0 with xmasjolly26:green_present 4
+					item replace block ~ ~ ~3 container.1 with minecraft:golden_carrot 4
+					item replace block ~ ~ ~3 container.2 with xmasjolly26:reindeer_harness 4
+					item replace block ~ ~ ~3 container.3 with minecraft:shears
+					item replace block ~ ~ ~3 container.4 with minecraft:shears
+					item replace block ~ ~ ~3 container.5 with xmasjolly26:gift_sack
+					item replace block ~ ~ ~3 container.6 with minecraft:cookie 8
+					summon xmasjolly26:sleigh ~0.5 ~ ~10.5
+					summon xmasjolly26:reindeer ~-3.5 ~ ~10.5 {NoAI:1b,advent_red_nose:0b}
+					summon xmasjolly26:reindeer ~3.5 ~ ~10.5 {NoAI:1b,advent_red_nose:1b}
+					summon xmasjolly26:santa ~0.5 ~ ~20.5 {NoAI:1b,PersistenceRequired:1b}
+					""",
+			"Bring a second player with /qa return. Each player can use /qa levels for the anvil. Player A names one present for B and another for a valid-looking typo. Try both gifts as both players. Record lock feedback and whether the contents stay put.",
+			"Each player tames one deer. Hitch A’s deer first, then B’s. Have A try shears while both deer are hitched, then let B unhitch and A retry. Check which deer and harness are returned.",
+			"Install the sack as A and put cookies inside. B opens it and tries taking or moving a stack while A has it open. Repeat with a third account if available, and compare what each viewer sees.",
+			"Both players open a wish draft at the same time. Have A claim, relog, and try again while B’s draft is open. Check B can still claim once and that each reward goes to the right player."
+	),
+	AUTOMATION(
+			"Gift Wrapper automation and concurrent viewers",
+			"""
+					setblock ~ ~ ~8 xmasjolly26:gift_wrapper
+					setblock ~ ~1 ~8 minecraft:hopper[facing=down]
+					setblock ~ ~2 ~8 minecraft:chest
+					setblock ~ ~-1 ~8 minecraft:hopper[facing=down]
+					setblock ~ ~-2 ~8 minecraft:chest
+					fill ~-1 ~-2 ~7 ~1 ~-1 ~7 minecraft:air
+					fill ~-1 ~-1 ~6 ~1 ~-1 ~6 minecraft:air
+					setblock ~2 ~ ~8 minecraft:stone
+					setblock ~1 ~ ~8 minecraft:lever[face=wall,facing=west,powered=false]
+					setblock ~-3 ~ ~4 minecraft:chest
+					item replace block ~-3 ~ ~4 container.0 with minecraft:cookie 16
+					item replace block ~-3 ~ ~4 container.1 with xmasjolly26:gold_wrapping_paper 8
+					item replace block ~-3 ~ ~4 container.2 with minecraft:shulker_box
+					""",
+			"The front-left chest holds supplies. Feed cookies and paper into the upper chest with the lever off. Verify input routing and that no gift is produced.",
+			"Switch the lever on and check the lower chest for a Golden Present. Open it and compare its contents and paper usage with the input. Try a filled shulker box and record whether the hopper or screen accepts it.",
+			"With the lever off, feed more supplies. A opens the wrapper, B switches power on and opens the wrapper too. A closes first. Check the lower chest before and after B closes, and report when wrapping resumed.",
+			"With power off, feed one stack of cookies and two papers. Open both screens and click Wrap gift at almost the same time. Check for exactly one gift in the output chest and one paper left."
+	),
+	ROLLOVER(
+			"Connected-client Advent unlocks",
+			"""
+					setblock ~-2 ~ ~4 minecraft:crafting_table
+					setblock ~2 ~ ~4 xmasjolly26:toymakers_workbench
+					setblock ~ ~ ~3 minecraft:chest
+					item replace block ~ ~ ~3 container.0 with xmasjolly26:permafrost_ore 16
+					item replace block ~ ~ ~3 container.1 with xmasjolly26:peppermint_shard 16
+					item replace block ~ ~ ~3 container.2 with xmasjolly26:milk_and_cookies 2
+					""",
+			"Start on Day 3. A keeps the inventory open with a seasonal item; B uses the Day 4 shortcut. Check the tooltip updates without reconnecting and the workbench opens.",
+			"Compare recipe visibility and actual crafting on both sides of the Cryo unlock. Have one player keep the workbench open while the other changes between Day 7 and Day 8.",
+			"Reconnect B and compare their day and tooltips with A. Reopen the saved world and check the override survives.",
+			"For the actual wall-clock test, use Auto, leave A connected across midnight Eastern during the event and have B join just after midnight. Compare /christmas day, tooltips, recipes and server acceptance with the menus already open."
+	),
+	FLYBY(
+			"Santa’s sleigh flyby",
+			"""
+					fill ~-26 ~-1 ~-4 ~26 ~-1 ~35 minecraft:snow_block
+					tp @s ~0.5 ~ ~0.5 0 -24
+					""",
+			"Watch the sky ahead. Santa flies in from the right after six seconds.",
+			"Follow the sparkling trail and collect four Golden Presents. Use /qa flyby to replay."
 	);
 
 	private static String ornamentSupplies() {
@@ -329,6 +412,10 @@ enum ManualQaScene {
 		throw new IllegalArgumentException("Choose a Minecraft QA scene from 1 to " + values().length + ".");
 	}
 
+	String worldName() {
+		return "Christmas QA " + (ordinal() + 1) + " - " + title;
+	}
+
 	BlockPos origin(long seed) {
 		if (this != ADVENT) return new BlockPos(0, 100, 0);
 		RandomSource random = RandomSource.create(seed);
@@ -336,7 +423,8 @@ enum ManualQaScene {
 	}
 
 	void install(ServerLevel level, ServerPlayer player, BlockPos origin, boolean configureWorld) {
-		for (int x = (origin.getX() - 12) >> 4; x <= (origin.getX() + 12) >> 4; x++) {
+		int radius = this == FLYBY ? 26 : 12;
+		for (int x = (origin.getX() - radius) >> 4; x <= (origin.getX() + radius) >> 4; x++) {
 			for (int z = (origin.getZ() - 12) >> 4; z <= (origin.getZ() + 35) >> 4; z++) {
 				level.getChunk(x, z);
 			}
@@ -345,7 +433,12 @@ enum ManualQaScene {
 		CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withLevel(level)
 				.withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
 		Stream<String> arenaCommands = Stream.of(PLATFORM, POSITION_PLAYER, commands).flatMap(String::lines);
-		Stream<String> setup = configureWorld ? Stream.concat(WORLD_SETTINGS.lines(), arenaCommands) : arenaCommands;
+		Stream<String> settings = WORLD_SETTINGS.lines().map(command -> {
+			if (command.equals("christmas day 13") && this == ARRIVAL) return "christmas day 12";
+			if (command.equals("christmas day 13") && this == ROLLOVER) return "christmas day 3";
+			return command;
+		});
+		Stream<String> setup = configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands;
 		for (String command : setup.toList()) {
 			boolean[] success = new boolean[1];
 			server.getCommands().performPrefixedCommand(source.withCallback((ok, result) -> success[0] = ok), command);

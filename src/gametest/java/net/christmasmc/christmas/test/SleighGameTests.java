@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventWorld;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.entity.ReindeerEntity;
 import net.christmasmc.christmas.entity.SleighEntity;
@@ -29,6 +30,29 @@ public class SleighGameTests {
 	private static final Input TURN = new Input(true, false, false, true, false, false, false);
 	private static final Input HOP = new Input(true, false, false, false, true, false, false);
 	private static final BlockPos START = new BlockPos(3, 1, 2);
+
+	@GameTest
+	public void santaFliesWithARedNosedLeader(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var start = helper.absolutePos(START).above(20);
+		helper.assertTrue(AdventWorld.startFlyby(level, start), "Santa should start his flight");
+		var area = new net.minecraft.world.phys.AABB(start).inflate(6);
+		var sleigh = level.getEntitiesOfClass(SleighEntity.class, area).getFirst();
+		var team = level.getEntitiesOfClass(ReindeerEntity.class, area);
+		helper.assertTrue(team.size() == 2 && team.stream().allMatch(ReindeerEntity::isHitchedToSleigh),
+				"Both reindeer should be hitched");
+		var lead = team.stream().filter(ReindeerEntity::isRedNosed).findFirst().orElseThrow();
+		var partner = team.stream().filter(deer -> !deer.isRedNosed()).findFirst().orElseThrow();
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(sleigh.getX() > start.getX() + 1 && lead.getX() > partner.getX() && partner.getX() > sleigh.getX(),
+					"The red-nosed reindeer should lead the moving sleigh");
+			sleigh.ejectPassengers();
+			sleigh.tick();
+			helper.assertTrue(lead.isRemoved() && partner.isRemoved(), "Santa’s team should leave after dismount");
+			sleigh.discard();
+			helper.succeed();
+		});
+	}
 
 	@GameTest
 	public void sleighGlidesDriftsAndBrakes(GameTestHelper helper) {

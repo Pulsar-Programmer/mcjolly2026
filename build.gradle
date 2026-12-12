@@ -36,12 +36,21 @@ fabricApi {
 }
 
 def qaScene = providers.gradleProperty("qaScene").orElse("1").get()
+def qaWorld = providers.gradleProperty("qaWorld").orElse("qa-${qaScene}").get()
 loom.runs {
 	manualQa {
 		client()
 		source sourceSets.gametest
 		runDir "run/manual-qa"
 		property "christmas.qa.scene", qaScene
+	}
+	manualQaServer {
+		server()
+		source sourceSets.gametest
+		runDir "run/manual-qa-server"
+		property "christmas.qa.scene", qaScene
+		property "christmas.qa.dedicated", "true"
+		programArgs "--world", qaWorld, "nogui"
 	}
 }
 

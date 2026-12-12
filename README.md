@@ -24,6 +24,7 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 - Feed a **tamed** reindeer one Starlight Carrot for a permanent boost to running and jumping. Each upgraded reindeer adds 25% to sleigh acceleration and top speed on land and to forward flight speed (50% for two). Craft one with a golden carrot, Peppermint Shard, glowstone dust and Winter Spice in any arrangement.
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
+- On Advent Day 13, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by with two reindeer and dropping four Golden Presents. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
 
 ### Holiday exploration
 
@@ -110,22 +111,31 @@ To play in a dev client: `./gradlew runClient`.
 
 ## Manual UX test worlds
 
-Run `./gradlew runManualQa -PqaScene=1` to open the first scenario. The launcher creates a fresh Survival world, sets `/christmas day 13`, and puts the supplies and test subjects near spawn. Press **T** to see the scenario checklist and any command shortcuts. Quit Minecraft before opening the next scenario.
+Run `./gradlew runManualQa -PqaScene=1` to open a fresh Survival world with supplies near spawn. Most scenes start on Advent Day 13. Press **T** to see the checklist and shortcuts, or type `/qa` to bring them back. Use `/qa return` to reach the fixture. Quit Minecraft before launching another scene. Earlier saves are available in the QA client's Singleplayer menu and under `run/manual-qa/saves`.
 
 | Scene | What to test |
 | --- | --- |
-| 1 | Sleigh handling on stone, snow and ice, hopping, snow spray, the Gift Sack, bumper, hitching and flight |
-| 2 | Carrot taming, saddle riding, the one-time Starlight Carrot boost and red-nosed riding effects |
+| 1 | Sleigh handling, snow spray, two-deer hitching, red-nosed flight lead, Starlight Carrot speed boosts and Santa gear |
+| 2 | Carrot taming, the tamed collar and bell, saddle riding, the one-time Starlight Carrot boost and red-nosed riding effects |
 | 3 | Baker and Tinker trades across three levels, daily deliveries and catalyst crafting |
-| 4 | Four present colors, recipient locks, the stocking and the powered Gift Wrapper |
+| 4 | Four present colors, recipient locks, the stocking and manual Gift Wrapper controls |
 | 5 | Combat tools, the Miracle Bell, Naughtiness and the two Krampus bosses |
 | 6 | Nutcracker targeting and the Gingerbread Golem harvest and storage cycle |
-| 7 | Santa’s wish catalog, signed letters and coin exchanges, plus the Milk and Cookies arrival sequence |
-| 8 | Piping Bag icing, hanging and standing decorations, Gumdrop Blocks and drinks |
-| 9 | Advent day controls, locked tooltips and crafting, the outpost compass and a Solstice Blizzard |
+| 7 | Santa’s wish catalog, signed letters, coin exchanges and laugh animation |
+| 8 | Icing, ornaments, garland, snowglobe clearance, Gumdrop Blocks and drinks |
+| 9 | Advent overrides, locked tooltips, the outpost compass and a Solstice Blizzard |
 | 10 | Deluxe Christmas Trees, all 17 ornaments, crafting supplies, removal, Cozy and Survival drops |
+| 11 | Santa’s Day 12 plate registration, invalid hearth feedback, Day 13 recovery and spawn location |
+| 12 | Shared recipient locks, mixed-owner sleigh teams, simultaneous Gift Sack access and per-player wishes |
+| 13 | Powered hopper-fed wrapping, rejected inputs, and automation while two players view the wrapper |
+| 14 | Live Advent menu and recipe updates, along with reconnect and real midnight checks |
+| 15 | A red-nosed reindeer leads Santa’s two-reindeer team across the sky after six seconds and drops four Golden Presents. Use `/qa flyby` to replay. |
 
-Supply the scene number as `-PqaScene=2` through `-PqaScene=10` to jump directly to a feature. Re-running any scene creates a clean copy. Prior QA saves remain available in Singleplayer under the QA client and on disk in `run/manual-qa/saves`.
+Scenes 12–14 work with two modded clients. For a LAN pass, launch the scene as above, open the world to LAN, and have the second player join and use `/qa return`. In scene 12, each player can use `/qa levels` for the anvil.
+
+For a dedicated-server pass, run `./gradlew runManualQaServer -PqaScene=14`. The run uses `run/manual-qa-server`. On first setup, review the generated `eula.txt`, accept the Minecraft EULA there if you agree, and set `level-type=minecraft:flat` and `spawn-protection=0` in `server.properties` before creating the world. Restart the task and join with the same mod and Fabric versions. The first join installs the scene. Use the server console for Advent day changes while a player keeps a screen open. A dedicated QA save is reused on restart. Pass a fresh name with `-PqaWorld=qa-14-retry` for a clean fixture, and use a different save name for each scene.
+
+Use Day 3 → 4 and Day 7 → 8 to rehearse scene 14 at any time. For the real rollover, switch to `christmas day auto` in the console before midnight Eastern during the December event. Record what the connected player sees before and after midnight, then compare it with what the joining player sees. For multiplayer issues, record each player's role, the current Advent day, and what each screen showed.
 
 ## What's in it
 

@@ -5,6 +5,9 @@
 	"name": "Christmas game tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"net.christmasmc.christmas.test.ManualQaSession"
+		],
 		"client": [
 			"net.christmasmc.christmas.test.ManualQaClient"
 		],

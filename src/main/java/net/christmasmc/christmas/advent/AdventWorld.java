@@ -39,8 +39,8 @@ public final class AdventWorld {
 	private static final AttachmentType<List<BlockPos>> OFFERINGS = positions("offerings");
 	private static final AttachmentType<Long> CALMED = AttachmentRegistry.<Long>builder()
 			.persistent(Codec.LONG).buildAndRegister(ChristmasMod.id("blizzard_calmed_until"));
-	private static final AttachmentType<Boolean> FLYBY = AttachmentRegistry.<Boolean>builder()
-			.persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ChristmasMod.id("santa_flyby"));
+	private static final AttachmentType<Long> LAST_FLYBY_DAY = AttachmentRegistry.<Long>builder()
+			.persistent(Codec.LONG).copyOnDeath().buildAndRegister(ChristmasMod.id("last_santa_flyby_day"));
 
 	private AdventWorld() {}
 
@@ -56,6 +56,8 @@ public final class AdventWorld {
 	}
 
 	public static void initialize() {
+		// The old lifetime flag has no date and also counted visits to the hearth.
+		AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).buildAndRegister(ChristmasMod.id("santa_flyby"));
 		// Older saves carry this decoration bitmask on explored chunks. Keep it readable.
 		AttachmentRegistry.<Integer>builder().persistent(Codec.INT).buildAndRegister(ChristmasMod.id("advent_generated"));
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
@@ -204,25 +206,31 @@ public final class AdventWorld {
 			level.removeBlock(plate, false);
 			level.setAttached(OFFERINGS, List.copyOf(updated));
 			player.sendSystemMessage(Component.literal("Santa has arrived! Visit empty-handed to make your Christmas wish."), false);
-			player.setAttached(FLYBY, true);
 			return;
 		}
-		if (player.getAttachedOrElse(FLYBY, false) || !level.canSeeSky(player.blockPosition())
-				|| !level.getBiome(player.blockPosition()).is(ConventionalBiomeTags.IS_SNOWY) || level.getRandom().nextInt(90) != 0) return;
-		BlockPos air = player.blockPosition().offset(-20, 18, 0);
-		if (!level.isLoaded(air) || !level.getBlockState(air).isAir()) return;
+		long today = Math.floorDiv(level.getOverworldClockTime(), 24_000);
+		if (player.getAttachedOrElse(LAST_FLYBY_DAY, Long.MIN_VALUE) >= today
+				|| !level.canSeeSky(player.blockPosition()) || level.getRandom().nextInt(90) != 0) return;
+		if (startFlyby(level, player.blockPosition().offset(-20, 18, 0))) {
+			player.setAttached(LAST_FLYBY_DAY, today);
+		}
+	}
+
+	public static boolean startFlyby(ServerLevel level, BlockPos air) {
+		if (!level.isLoaded(air) || !level.getBlockState(air).isAir()) return false;
 		var santa = AdventEntities.SANTA.create(level, EntitySpawnReason.EVENT);
 		var sleigh = ModEntities.SLEIGH.create(level, EntitySpawnReason.EVENT);
-		if (santa == null || sleigh == null) return;
+		if (santa == null || sleigh == null) return false;
 		santa.snapTo(air, -90, 0);
 		sleigh.snapTo(air, -90, 0);
 		sleigh.setNoGravity(true);
-		if (level.addFreshEntity(sleigh) && level.addFreshEntity(santa) && santa.startRiding(sleigh, true, true)) {
+		if (level.addFreshEntity(sleigh) && level.addFreshEntity(santa) && santa.startRiding(sleigh, true, true)
+				&& sleigh.hitchSantaTeam(level)) {
 			santa.startFlyby();
-			player.setAttached(FLYBY, true);
-		} else {
-			santa.discard();
-			sleigh.discard();
+			return true;
 		}
+		santa.discard();
+		sleigh.discard();
+		return false;
 	}
 }

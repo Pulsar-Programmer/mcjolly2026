@@ -54,6 +54,7 @@ public class ReindeerEntity extends AbstractHorse {
 
 	public boolean isStarlightFed() { return entityData.get(STARLIGHT_FED); }
 	public boolean isRedNosed() { return entityData.get(RED_NOSE); }
+	void setRedNosed(boolean redNosed) { entityData.set(RED_NOSE, redNosed); }
 	public void setHitchedSleighId(int sleighId) { entityData.set(HITCHED_SLEIGH_ID, sleighId); }
 	public boolean isHitchedToSleigh() { return entityData.get(HITCHED_SLEIGH_ID) != -1; }
 

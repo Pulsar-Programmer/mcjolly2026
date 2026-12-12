@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import net.christmasmc.christmas.world.SleighCourse;
 import net.christmasmc.christmas.advent.AdventContent;
+import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.minecraft.core.BlockPos;
@@ -39,9 +40,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import net.christmasmc.christmas.registry.ModSounds;
+import net.christmasmc.christmas.registry.ModEntities;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 /** A two-seat runner sled with the boat's mounting, collision and vehicle synchronization. */
 public class SleighEntity extends Boat {
+	private static final String SANTA_TEAM = "christmas.santa_team";
 	private static final int BUMPER = 1;
 	private static final int SACK = 2;
 	private static final int FLIGHT = 4;
@@ -102,6 +106,7 @@ public class SleighEntity extends Boat {
 
 	@Override public void remove(RemovalReason reason) {
 		if (level() instanceof ServerLevel serverLevel) {
+			if (reason.shouldDestroy() && entityTags().contains(SANTA_TEAM)) dismissSantaTeam(serverLevel);
 			for (var uuid : new UUID[]{firstDeer, secondDeer}) {
 				if (uuid != null && serverLevel.getEntity(uuid) instanceof ReindeerEntity deer) {
 					deer.removeAttached(HITCHED_TO);
@@ -171,6 +176,7 @@ public class SleighEntity extends Boat {
 			return InteractionResult.SUCCESS;
 		}
 		if (stack.is(AdventContent.REINDEER_HARNESS)) {
+			if (entityTags().contains(SANTA_TEAM)) return InteractionResult.FAIL;
 			if (player instanceof ServerPlayer owner) {
 				if (secondDeer != null) {
 					owner.sendSystemMessage(Component.literal("Your sleigh already has two reindeer hitched."), true);
@@ -189,15 +195,7 @@ public class SleighEntity extends Boat {
 					owner.sendSystemMessage(Component.literal("Right-click a tamed adult reindeer you own, or bring one within 10 blocks."), true);
 					return InteractionResult.FAIL;
 				}
-				if (firstDeer == null) {
-					firstDeer = deer.getUUID();
-					entityData.set(FIRST_DEER_ID, deer.getId());
-				} else {
-					secondDeer = deer.getUUID();
-					entityData.set(SECOND_DEER_ID, deer.getId());
-				}
-				deer.setAttached(HITCHED_TO, getUUID());
-				deer.setHitchedSleighId(getId());
+				hitch(deer);
 				if (deer.isRedNosed()) showFlightHint(owner);
 				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
@@ -237,6 +235,54 @@ public class SleighEntity extends Boat {
 	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<UUID> HITCHED_TO =
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.<UUID>builder().persistent(net.minecraft.core.UUIDUtil.CODEC)
 					.buildAndRegister(net.christmasmc.christmas.ChristmasMod.id("hitched_sleigh"));
+
+	private void hitch(ReindeerEntity deer) {
+		if (firstDeer == null) {
+			firstDeer = deer.getUUID();
+			entityData.set(FIRST_DEER_ID, deer.getId());
+		} else {
+			secondDeer = deer.getUUID();
+			entityData.set(SECOND_DEER_ID, deer.getId());
+		}
+		deer.setAttached(HITCHED_TO, getUUID());
+		deer.setHitchedSleighId(getId());
+	}
+
+	public boolean hitchSantaTeam(ServerLevel level) {
+		var lead = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
+		var partner = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
+		if (lead == null || partner == null) return false;
+		lead.setRedNosed(true);
+		var leadPosition = resolveDeerTarget(lead, 4.3, 0);
+		var partnerPosition = resolveDeerTarget(partner, 2.3, 0);
+		if (leadPosition == null || partnerPosition == null) return false;
+		lead.snapTo(leadPosition, getYRot(), 0);
+		partner.snapTo(partnerPosition, getYRot(), 0);
+		lead.addTag(SANTA_TEAM);
+		partner.addTag(SANTA_TEAM);
+		if (!level.addFreshEntity(lead) || !level.addFreshEntity(partner)) {
+			lead.discard();
+			partner.discard();
+			return false;
+		}
+		addTag(SANTA_TEAM);
+		hitch(lead);
+		hitch(partner);
+		return true;
+	}
+
+	private void dismissSantaTeam(ServerLevel level) {
+		removeTag(SANTA_TEAM);
+		setNoGravity(false);
+		for (UUID id : new UUID[]{firstDeer, secondDeer}) {
+			if (id != null && level.getEntity(id) instanceof ReindeerEntity deer && deer.entityTags().contains(SANTA_TEAM)) {
+				level.sendParticles(ParticleTypes.SNOWFLAKE, deer.getX(), deer.getY() + 1, deer.getZ(), 18, .4, .5, .4, .04);
+				deer.discard();
+			}
+		}
+		firstDeer = null;
+		secondDeer = null;
+	}
 
 	private ReindeerEntity deer(ServerLevel level, UUID uuid) {
 		return uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer && deer.isAlive() && !deer.isVehicle() ? deer : null;
@@ -397,6 +443,9 @@ public class SleighEntity extends Boat {
 		this.driverInput = Input.EMPTY;
 		super.tick();
 		if (level() instanceof ServerLevel level) {
+			if (entityTags().contains(SANTA_TEAM) && !(getFirstPassenger() instanceof AdventEntities.Santa)) {
+				dismissSantaTeam(level);
+			}
 			updateTeamAndBumper(level);
 			if (!(getControllingPassenger() instanceof ServerPlayer driver)) {
 				course = null;
