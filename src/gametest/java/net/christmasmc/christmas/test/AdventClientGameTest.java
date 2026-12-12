@@ -104,6 +104,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			input.holdKeyFor(options -> options.keyShift, 2);
 			context.waitFor(client -> !client.player.isPassenger());
 
+			testGrapple(context, world);
 			testCannon(context, world);
 			testSantaArrival(context, world);
 			testSnowyChunk(context, world);
@@ -162,6 +163,51 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> connection.getServerPlayer().containerMenu.getSlot(0).getItem().is(Items.DIAMOND));
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null);
+	}
+
+	private static void testGrapple(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("tp @a 6.5 181 0.5 0 0");
+		server.runCommand("fill 6 181 17 6 184 17 minecraft:packed_ice");
+		server.runCommand("item replace entity @a hotbar.0 with christmas:chain_grapple");
+		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.CHAIN_GRAPPLE));
+		context.getInput().lookAt(0, 0);
+		context.waitTicks(6);
+		context.runOnClient(client -> client.gui.toastManager().clear());
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitFor(client -> client.player.getCooldowns().isOnCooldown(client.player.getMainHandItem()));
+		context.waitTicks(4);
+		context.takeScreenshot("grapple");
+		server.waitFor(s -> world.getConnection().getServerPlayer().getZ() > 3);
+		context.waitFor(client -> !client.player.getCooldowns().isOnCooldown(client.player.getMainHandItem()));
+		server.runCommand("fill 6 181 17 6 184 17 minecraft:air");
+
+		server.runCommand("tp @a 6.5 181 0.5 0 4");
+		server.runCommand("summon minecraft:cow 6.5 181 10.5 {NoAI:1b}");
+		world.getConnection().waitForClientboundEntityUpdates(EntityTypes.COW);
+		context.getInput().lookAt(0, 4);
+		context.getInput().pressKey(options -> options.keyUse);
+		server.waitFor(s -> {
+			var player = world.getConnection().getServerPlayer();
+			return !player.level().getEntities(EntityTypes.COW, player.getBoundingBox().inflate(12),
+					cow -> cow.hasEffect(MobEffects.SLOWNESS)).isEmpty();
+		});
+		context.waitTicks(4);
+		context.takeScreenshot("grapple_mob");
+		context.waitTicks(14);
+
+		// Verify holding right-click fires again once cooldown expires.
+		context.waitFor(client -> !client.player.getCooldowns().isOnCooldown(client.player.getMainHandItem()));
+		server.runCommand("tp @a 6.5 181 0.5 0 0");
+		server.runCommand("fill 6 181 17 6 184 17 minecraft:packed_ice");
+		context.getInput().lookAt(0, 0);
+		context.waitTicks(2);
+		context.getInput().holdKeyFor(options -> options.keyUse, 40);
+		check(context.computeOnClient(client -> client.player.getCooldowns().isOnCooldown(client.player.getMainHandItem())),
+				"Holding right-click should re-fire grapple after cooldown");
+		server.waitFor(s -> world.getConnection().getServerPlayer().getZ() > 3);
+		context.waitFor(client -> !client.player.getCooldowns().isOnCooldown(client.player.getMainHandItem()));
+		server.runCommand("fill 6 181 17 6 184 17 minecraft:air");
 	}
 
 	private static void testCannon(ClientGameTestContext context, TestSingleplayerContext world) {

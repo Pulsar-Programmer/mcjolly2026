@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import net.minecraft.resources.Identifier;
 import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.GrapplePayload;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -24,6 +26,7 @@ public class ChristmasMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		AdventSchedule.initialize();
+		PayloadTypeRegistry.clientboundPlay().register(GrapplePayload.TYPE, GrapplePayload.CODEC);
 		ModSounds.initialize();
 		ModEntities.initialize();
 		ModBlocks.initialize();

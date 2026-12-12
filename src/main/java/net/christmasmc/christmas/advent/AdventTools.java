@@ -55,10 +55,7 @@ public final class AdventTools {
 
 		@Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
-			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-			ServerLevel world = serverPlayer.level();
 			if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
-			int cooldown;
 			if (stack.is(AdventContent.CHAIN_GRAPPLE)) {
 				BlockHitResult block = (BlockHitResult) player.pick(22, 0, false);
 				Vec3 origin = player.getEyePosition();
@@ -66,19 +63,28 @@ public final class AdventTools {
 				EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, origin, end,
 						player.getBoundingBox().expandTowards(end.subtract(origin)).inflate(1.0),
 						entity -> entity instanceof LivingEntity && entity.isPickable(), origin.distanceToSqr(end));
+				if ((hit == null || !(hit.getEntity() instanceof LivingEntity)) && block.getType() == HitResult.Type.MISS) {
+					return InteractionResult.FAIL;
+				}
+				if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
 				if (hit != null && hit.getEntity() instanceof LivingEntity mob) {
 					Vec3 pull = player.position().subtract(mob.position()).normalize().scale(1.15);
 					mob.push(pull.x, Math.max(.24, pull.y), pull.z);
 					mob.syncVelocity = true;
 					chill(mob, 100);
-				} else if (block.getType() != HitResult.Type.MISS) {
+				} else {
 					Vec3 pull = end.subtract(origin).normalize().scale(1.30);
 					player.push(pull.x, Math.max(.28, pull.y), pull.z);
 					player.syncVelocity = true;
-				} else return InteractionResult.FAIL;
-				world.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 9, .2, .2, .2, .03);
-				cooldown = 30;
-			} else if (stack.is(AdventContent.SNOWBALL_CANNON)) {
+				}
+				GrapplePayload.broadcast(serverPlayer, hand, hit, end);
+				player.getCooldowns().addCooldown(stack, 30);
+				return InteractionResult.SUCCESS;
+			}
+			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
+			ServerLevel world = serverPlayer.level();
+			int cooldown;
+			if (stack.is(AdventContent.SNOWBALL_CANNON)) {
 				ItemStack ammo = player.getInventory().getNonEquipmentItems().stream()
 						.filter(item -> item.is(Items.PACKED_ICE) || item.is(Items.BLUE_ICE)).findFirst().orElse(ItemStack.EMPTY);
 				if (ammo.isEmpty() && !player.isCreative()) return InteractionResult.FAIL;
