@@ -34,6 +34,15 @@ public final class AdventTools {
 
 	public static class IcicleBow extends BowItem {
 		public IcicleBow(Properties properties) { super(properties); }
+
+		@Override public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
+			super.onUseTick(level, user, stack, remaining);
+			// The remaining duration is decremented after this callback.
+			if (level instanceof ServerLevel && getUseDuration(stack, user) - remaining + 1 == MAX_DRAW_DURATION) {
+				level.playSound(null, user.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .6f, 1.5f);
+			}
+		}
+
 		@Override protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float velocity,
 				float inaccuracy, float angle, LivingEntity target) {
 			projectile.addTag("christmas.icicle");

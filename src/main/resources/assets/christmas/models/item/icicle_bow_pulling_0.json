@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "christmas:item/icicle_bow_pulling_0"
+  }
+}

@@ -69,7 +69,7 @@ public final class AdventContent {
 	public static final Item CRYO_CHESTPLATE = armor("cryo_chestplate", ArmorType.CHESTPLATE);
 	public static final Item CRYO_LEGGINGS = armor("cryo_leggings", ArmorType.LEGGINGS);
 	public static final Item CRYO_BOOTS = armor("cryo_boots", ArmorType.BOOTS);
-	public static final Item ICICLE_BOW = ModItems.register("icicle_bow", AdventTools.IcicleBow::new, new Item.Properties().durability(512));
+	public static final Item ICICLE_BOW = ModItems.register("icicle_bow", AdventTools.IcicleBow::new, new Item.Properties().durability(512).enchantable(1));
 	public static final Item SNOWBALL_CANNON = tool("snowball_cannon");
 	public static final Item NUTCRACKER_KIT = item("nutcracker_kit");
 	public static final Item GINGERBREAD_GOLEM_KIT = item("gingerbread_golem_kit");
