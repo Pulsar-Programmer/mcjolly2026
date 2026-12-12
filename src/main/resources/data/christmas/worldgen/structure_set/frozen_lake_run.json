@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "christmas:frozen_lake_run",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246103,
+    "spacing": 24,
+    "separation": 12
+  }
+}

@@ -36,6 +36,8 @@ public final class ModCreativeTab {
 				output.accept(ModItems.KRAMPUS_CHAIN);
 				output.accept(ModItems.FROST_SWORD);
 				output.accept(ModItems.SLEIGH);
+				output.accept(ModItems.SLEIGH_BELL);
+				output.accept(ModItems.FESTIVE_HARNESS);
 				output.accept(ModItems.ELF_SPAWN_EGG);
 				output.accept(ModItems.REINDEER_SPAWN_EGG);
 				output.accept(ModItems.KRAMPUS_SPAWN_EGG);

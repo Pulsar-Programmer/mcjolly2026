@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "christmas:holiday_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246106,
+    "spacing": 24,
+    "separation": 12
+  }
+}

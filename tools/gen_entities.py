@@ -462,6 +462,31 @@ write_model('ReindeerModel', 'ReindeerRenderState', 'net.christmasmc.christmas.c
              (['right_hind_leg'], 'rightHindLeg'), (['left_hind_leg'], 'leftHindLeg')],
             REINDEER_ANIM, seed=22)
 
+def bell_collar(face, i, j, w, h, rng):
+    base = deer_neck(face, i, j, w, h, rng)
+    if face == 'front' and h - 4 <= j <= h - 1 and (j == h - 2 or i in (1, 2)):
+        return jitter(GOLD, rng, 0.08)
+    return base
+
+
+def festive_straps(face, i, j, w, h, rng):
+    base = deer_body(face, i, j, w, h, rng)
+    if face == 'up' and (j in (3, 4, 12, 13) or i in (4, 5)):
+        return jitter(COLLAR, rng, 0.08)
+    if face in ('left', 'right') and i in (3, 4, 5, 12, 13, 14) and j < h - 2:
+        return jitter(GOLD if j in (1, 2) or i in (3, 14) else COLLAR, rng, 0.08)
+    return base
+
+
+for cube, paint, variant in (
+        (reindeer_parts[1].cubes[0], bell_collar, 'bell'),
+        (reindeer_parts[0].cubes[0], festive_straps, 'harness')):
+    original = cube.paint
+    cube.paint = paint
+    render_texture(reindeer_parts, 128, 64, 22).save(os.path.join(TEX_DIR, f'reindeer_{variant}.png'))
+    cube.paint = original
+
+
 # ----------------------------------------------------------------------------- krampus
 
 KFUR = hexrgb('3a2a22')

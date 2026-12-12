@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "christmas:sleigh_wreck",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246102,
+    "spacing": 12,
+    "separation": 6
+  }
+}

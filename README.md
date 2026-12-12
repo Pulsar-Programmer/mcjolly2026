@@ -51,6 +51,24 @@ To play in a dev client: `./gradlew runClient`.
 
 Spawn eggs for all three mobs are in the Christmas creative tab.
 
+## Holiday exploration
+
+Start at an elf in a snowy village or a holiday village. Right-click with an empty hand for directions, or give an emerald for the usual treat trade.
+
+| Activity | How to play |
+| --- | --- |
+| Santa's Lost Sack | Give an elf a blank map. Follow the red X to a sleigh wreck on a frozen river, then follow the scattered presents. Use the elf's map on the wreck's barrel and return the sack to an elf for a Sleigh Bell. |
+| Gingerbread Cabins | Look for small cabins in snowy taigas and groves. Use the bed, check the barrel for cocoa and an explorer map, and look under the stairs for a hidden present. |
+| Frozen Lake Sleigh Runs | Ride a sleigh through the first lit gate to start. Pass all five gates in order within 100 seconds to earn a banner. Both riders earn one in co-op, and the passenger gets directions to call out. The supplies barrel has a sleigh. |
+| Krampus's Hideout | Follow the coal and dropped ornaments into the mountain hideout. Ring its bell to summon Krampus and defeat him for a filled Stolen Present. |
+| Village Tree Lighting | Find the big spruce in a holiday village. Use one red, green, blue, and gold ornament on the bell to light the star and leave a filled present under the tree. |
+| Reindeer Rescue | Show an elf a compass to get a map to the reindeer pen. Open the gate and lead the reindeer to an elf with a carrot or lead. Show the elf a carrot with the reindeer close by to earn a Festive Harness. |
+| Christmas Post Office | Give an elf paper to get an addressed parcel and an explorer map. Deliver it to an elf or villager at the marked snowy village for emeralds, cookies, and another stop when one is within reach. |
+
+Use a Sleigh Bell or Festive Harness on your own tamed reindeer to equip it. Sneak and right-click empty-handed to remove the accessory. The saddle has its own slot.
+
+Landmarks appear as you explore newly generated Overworld chunks. In a world that has already been explored, travel beyond the existing terrain to find them.
+
 ## Choices I made where the feature list didn't say
 
 - Recipe outputs: candy cane, hot cocoa, ornament and present make 1 each. Fairy lights make 3, stairs 4, slabs 6.
@@ -70,4 +88,5 @@ python3 gen_entities.py   # mob models (Java) and mob textures
 python3 gen_sleigh.py     # sleigh texture
 python3 gen_assets.py     # item/block textures, models, blockstates, recipes, loot, tags, lang
 python3 gen_sounds.py     # .ogg sounds
+python3 gen_exploration.py # landmark templates and worldgen data (after a Gradle build has downloaded Minecraft)
 ```

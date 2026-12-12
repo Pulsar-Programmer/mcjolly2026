@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "christmas:gingerbread_cabin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246101,
+    "spacing": 14,
+    "separation": 7
+  }
+}

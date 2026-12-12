@@ -1,0 +1,256 @@
+package net.christmasmc.christmas.test;
+
+import java.util.List;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import net.christmasmc.christmas.ChristmasMod;
+import net.christmasmc.christmas.block.PresentBlockEntity;
+import net.christmasmc.christmas.registry.ModBlocks;
+import net.christmasmc.christmas.registry.ModEntities;
+import net.christmasmc.christmas.registry.ModItems;
+import net.christmasmc.christmas.world.HolidayExploration;
+import net.christmasmc.christmas.world.SleighCourse;
+
+public class ExplorationGameTests {
+	@GameTest
+	public void landmarksGenerateAStartingPiece(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		var generator = level.getChunkSource().getGenerator();
+		var randomState = level.getChunkSource().randomState();
+		for (String landmark : List.of("gingerbread_cabin", "sleigh_wreck", "frozen_lake_run",
+				"krampus_hideout", "reindeer_rescue", "holiday_village")) {
+			var structure = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, ChristmasMod.id(landmark)));
+			var start = structure.value().generate(structure, level.dimension(), level.registryAccess(), generator,
+					generator.getBiomeSource(), randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState,
+					level.getStructureTemplateManager(), level.getSeed(), ChunkPos.containing(helper.absolutePos(BlockPos.ZERO)),
+					level, biome -> true);
+			helper.assertTrue(!start.getPieces().isEmpty(), "Expected " + landmark + " to generate a starting piece");
+		}
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:gingerbread_cabin")
+	public void cabinHasShelterAndSupplies(GameTestHelper helper) {
+		BlockPos barrel = new BlockPos(6, 1, 2);
+		helper.assertBlockPresent(Blocks.BED.red(), new BlockPos(2, 1, 2));
+		var loot = helper.getBlockEntity(barrel, BarrelBlockEntity.class).getLootTable();
+		helper.assertTrue(ResourceKey.create(Registries.LOOT_TABLE, ChristmasMod.id("chests/gingerbread_cabin")).equals(loot),
+				"Cabin barrel should use the supplies and explorer map loot table");
+		var present = helper.getBlockEntity(new BlockPos(6, 1, 5), PresentBlockEntity.class);
+		helper.assertTrue(present.getItem(0).is(ModItems.CANDY_CANE), "The hidden present should have candy");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:sleigh_wreck")
+	public void lostSackRequiresTheRightMapAndRewardsABell(GameTestHelper helper) {
+		BlockPos barrel = new BlockPos(11, 3, 5);
+		BlockPos wreck = helper.absolutePos(barrel);
+		ServerPlayer player = playerAt(helper, barrel.south());
+		ItemStack map = MapItem.create(helper.getLevel(), wreck.getX(), wreck.getZ(), (byte) 2, true, true);
+		address(map, "lost_sack", wreck.east(100), wreck.west(50));
+		useBlock(helper, player, barrel, map);
+		helper.assertFalse(map.isEmpty(), "A map for a different wreck should be kept");
+		helper.assertFalse(has(player, ModItems.LOST_SACK), "A map for a different wreck should not open the sack");
+
+		address(map, "lost_sack", wreck, wreck.west(50));
+		useBlock(helper, player, barrel, map);
+		helper.assertTrue(map.isEmpty(), "Opening the sack should consume its map");
+		ItemStack sack = find(player, ModItems.LOST_SACK);
+		helper.assertTrue(sack.is(ModItems.LOST_SACK), "The wreck barrel should award the sack");
+		var elf = helper.spawn(ModEntities.ELF, barrel.south());
+		useEntity(player, elf, sack);
+		helper.assertTrue(sack.isEmpty() && has(player, ModItems.SLEIGH_BELL), "The elf should swap the sack for a bell");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:holiday_village")
+	public void treeLightsOnceAfterAllFourColors(GameTestHelper helper) {
+		BlockPos bell = new BlockPos(12, 1, 14);
+		BlockPos star = new BlockPos(12, 8, 9);
+		BlockPos gift = new BlockPos(12, 1, 7);
+		ServerPlayer player = playerAt(helper, bell.south());
+		helper.findOneEntity(ModEntities.ELF);
+		for (Block ornament : List.of(ModBlocks.RED_ORNAMENT, ModBlocks.GREEN_ORNAMENT, ModBlocks.BLUE_ORNAMENT)) {
+			ItemStack stack = new ItemStack(ornament);
+			useBlock(helper, player, bell, stack);
+			helper.assertTrue(stack.isEmpty(), "The bell should hang the ornament");
+		}
+		ItemStack duplicate = new ItemStack(ModBlocks.RED_ORNAMENT);
+		useBlock(helper, player, bell, duplicate);
+		helper.assertFalse(duplicate.isEmpty(), "A duplicate ornament should stay in hand");
+		helper.assertBlockPresent(Blocks.REDSTONE_LAMP, star);
+		useBlock(helper, player, bell, new ItemStack(ModBlocks.GOLD_ORNAMENT));
+		helper.assertBlockPresent(Blocks.OCHRE_FROGLIGHT, star);
+		var present = helper.getBlockEntity(gift, PresentBlockEntity.class);
+		helper.assertTrue(present.getItem(0).is(ModItems.CANDY_CANE), "The tree should leave a filled present");
+		helper.setBlock(gift, Blocks.AIR);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		helper.assertBlockPresent(Blocks.AIR, gift);
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:reindeer_rescue")
+	public void rescuingAReindeerAwardsAndEquipsAHarness(GameTestHelper helper) {
+		BlockPos nearElf = new BlockPos(6, 1, 10);
+		ServerPlayer player = playerAt(helper, nearElf.south());
+		var elf = helper.spawn(ModEntities.ELF, nearElf);
+		var reindeer = helper.findOneEntity(ModEntities.REINDEER);
+		helper.assertTrue(reindeer.entityTags().contains(HolidayExploration.STRANDED_REINDEER), "Camp needs a stranded reindeer");
+		useEntity(player, reindeer, new ItemStack(Items.GOLDEN_CARROT));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CARROT));
+		player.interactOn(elf, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertFalse(reindeer.entityTags().contains(HolidayExploration.STRANDED_REINDEER), "Elf should accept the rescued reindeer");
+		ItemStack harness = find(player, ModItems.FESTIVE_HARNESS);
+		helper.assertTrue(harness.is(ModItems.FESTIVE_HARNESS), "Rescue should award the harness");
+		useEntity(player, reindeer, harness);
+		helper.assertTrue(reindeer.getItemBySlot(EquipmentSlot.BODY).is(ModItems.FESTIVE_HARNESS),
+				"The player can equip their tamed reindeer");
+		useEntity(player, elf, new ItemStack(Items.CARROT));
+		helper.assertFalse(has(player, ModItems.FESTIVE_HARNESS), "A rescued reindeer should count once");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:krampus_hideout")
+	public void hideoutBellSpawnsOneBossAndDropsAFilledPresent(GameTestHelper helper) {
+		BlockPos bell = new BlockPos(7, 1, 3);
+		ServerPlayer player = playerAt(helper, bell.south());
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		var boss = helper.findOneEntity(ModEntities.KRAMPUS);
+		boss.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000.0f);
+		var drops = helper.getLevel().getEntities(EntityTypes.ITEM, boss.getBoundingBox().inflate(4),
+				entity -> entity.getItem().is(ModBlocks.RED_PRESENT.asItem()));
+		helper.assertTrue(drops.size() == 1, "A challenge kill should drop a stolen present");
+		ItemStack gift = drops.getFirst().getItem();
+		helper.assertTrue(gift.has(DataComponents.CONTAINER), "The stolen present should contain loot");
+		drops.getFirst().discard();
+		BlockPos place = new BlockPos(7, 1, 5);
+		var pos = helper.absolutePos(place.below());
+		player.setItemInHand(InteractionHand.MAIN_HAND, gift);
+		player.gameMode.useItemOn(player, helper.getLevel(), gift, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+		helper.assertTrue(helper.getBlockEntity(place, PresentBlockEntity.class).getItem(0).is(ModItems.GINGERBREAD_COOKIE),
+				"Placing the stolen present should keep its contents");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "christmas:frozen_lake_run")
+	public void sleighCourseRequiresOrderedGatesAndRewardsBothRiders(GameTestHelper helper) {
+		List<BlockPos> gates = List.of(new BlockPos(8, 1, 35), new BlockPos(8, 1, 25),
+				new BlockPos(19, 1, 25), new BlockPos(19, 1, 14), new BlockPos(28, 1, 8));
+		var sleigh = helper.spawn(ModEntities.SLEIGH, gates.getFirst());
+		ServerPlayer driver = playerAt(helper, gates.getFirst().south());
+		ServerPlayer navigator = playerAt(helper, gates.getFirst().south());
+		helper.assertTrue(driver.startRiding(sleigh) && navigator.startRiding(sleigh), "Sleigh should seat two players");
+		moveTo(helper, sleigh, gates.getFirst());
+		SleighCourse course = SleighCourse.start(helper.getLevel(), sleigh);
+		helper.assertTrue(course != null, "The first gate should start the run");
+		moveTo(helper, sleigh, gates.getLast());
+		helper.assertTrue(course.tick(helper.getLevel(), sleigh, driver), "Skipping to the last gate should not finish");
+		helper.assertFalse(has(driver, Items.BANNER.red()), "Skipping gates should not award the pennant");
+		for (BlockPos gate : gates.subList(1, gates.size())) {
+			moveTo(helper, sleigh, gate);
+			boolean active = course.tick(helper.getLevel(), sleigh, driver);
+			helper.assertTrue(active == !gate.equals(gates.getLast()), "Only the last ordered gate should finish");
+		}
+		helper.assertTrue(has(driver, Items.BANNER.red()) && has(navigator, Items.BANNER.red()), "Both riders should earn pennants");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void parcelPaysOnlyAtItsDestination(GameTestHelper helper) {
+		BlockPos near = new BlockPos(2, 1, 2);
+		var villager = helper.spawn(EntityTypes.VILLAGER, near);
+		ServerPlayer player = playerAt(helper, near.south());
+		ItemStack parcel = new ItemStack(ModItems.CHRISTMAS_PARCEL);
+		address(parcel, "post", helper.absolutePos(near).east(400), helper.absolutePos(near));
+		player.setItemInHand(InteractionHand.MAIN_HAND, parcel);
+		var delivery = new ServerboundInteractPacket(villager.getId(), InteractionHand.MAIN_HAND, Vec3.ZERO, false);
+		player.connection.handleInteract(delivery);
+		helper.assertFalse(parcel.isEmpty(), "A villager outside the destination should not take the parcel");
+		helper.assertFalse(has(player, Items.EMERALD), "The wrong village should not grant the reward");
+		address(parcel, "post", helper.absolutePos(near), helper.absolutePos(near).west(400));
+		player.connection.handleInteract(delivery);
+		helper.assertTrue(parcel.isEmpty() && has(player, Items.EMERALD) && has(player, ModItems.GINGERBREAD_COOKIE),
+				"The destination should accept the parcel and pay the courier");
+		helper.succeed();
+	}
+
+	private static void address(ItemStack stack, String kind, BlockPos destination, BlockPos departure) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("holiday_route", kind);
+		tag.putLong("destination", destination.asLong());
+		tag.putLong("departure", departure.asLong());
+		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+	}
+
+	@SuppressWarnings("removal")
+	private static ServerPlayer playerAt(GameTestHelper helper, BlockPos pos) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.setGameMode(GameType.SURVIVAL);
+		moveTo(helper, player, pos);
+		return player;
+	}
+
+	private static void moveTo(GameTestHelper helper, Entity entity, BlockPos local) {
+		Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(local));
+		entity.snapTo(pos.x, pos.y, pos.z, 0, 0);
+	}
+
+	private static void useBlock(GameTestHelper helper, ServerPlayer player, BlockPos local, ItemStack stack) {
+		BlockPos pos = helper.absolutePos(local);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+	}
+
+	private static void useEntity(ServerPlayer player, Entity entity, ItemStack stack) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+		player.interactOn(entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
+	}
+
+	private static boolean has(ServerPlayer player, Item item) {
+		return player.getInventory().contains(stack -> stack.is(item));
+	}
+
+	private static ItemStack find(ServerPlayer player, Item item) {
+		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+			ItemStack stack = player.getInventory().getItem(i);
+			if (stack.is(item)) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+}

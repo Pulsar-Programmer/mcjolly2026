@@ -14,6 +14,7 @@ import net.christmasmc.christmas.registry.ModEntities;
 import net.christmasmc.christmas.registry.ModEvents;
 import net.christmasmc.christmas.registry.ModItems;
 import net.christmasmc.christmas.registry.ModSounds;
+import net.christmasmc.christmas.world.HolidayExploration;
 import net.christmasmc.christmas.world.ModSpawns;
 
 public class ChristmasMod implements ModInitializer {
@@ -30,6 +31,7 @@ public class ChristmasMod implements ModInitializer {
 		ModCreativeTab.initialize();
 		ModEvents.initialize();
 		ModSpawns.initialize();
+		HolidayExploration.initialize();
 
 		LOGGER.info("Ho ho ho! Christmas mod loaded.");
 	}

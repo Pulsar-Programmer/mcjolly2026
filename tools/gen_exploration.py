@@ -1,0 +1,333 @@
+"""Generate the holiday landmark templates and their datapack entries."""
+from gzip import compress
+from pathlib import Path
+from struct import pack
+import json
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'src/main/resources/data/christmas'
+
+
+def write_json(path, value):
+    path = DATA / (path + '.json')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + '\n')
+
+
+def nbt(value):
+    if isinstance(value, int):
+        return 3, pack('>i', value)
+    if isinstance(value, float):
+        return 6, pack('>d', value)
+    if isinstance(value, str):
+        encoded = value.encode()
+        return 8, pack('>H', len(encoded)) + encoded
+    if isinstance(value, list):
+        elements = [nbt(item) for item in value]
+        kind = elements[0][0] if elements else 0
+        assert all(other == kind for other, _ in elements)
+        return 9, pack('>Bi', kind, len(elements)) + b''.join(data for _, data in elements)
+    if isinstance(value, dict):
+        tags = []
+        for key, item in value.items():
+            kind, data = nbt(item)
+            tags.append(bytes([kind]) + nbt(key)[1] + data)
+        return 10, b''.join(tags) + b'\0'
+    raise TypeError(value)
+
+
+def block(name, **properties):
+    return {'id': name if ':' in name else 'minecraft:' + name, **(
+        {'properties': properties} if properties else {})}
+
+
+class Template:
+    def __init__(self, width, height, depth):
+        self.size = [width, height, depth]
+        self.blocks = {}
+        self.entities = []
+
+    def put(self, x, y, z, name, properties=None, data=None):
+        assert all(0 <= coord < size for coord, size in zip((x, y, z), self.size)), (x, y, z)
+        self.blocks[x, y, z] = (block(name, **(properties or {})), data)
+
+    def fill(self, x1, y1, z1, x2, y2, z2, name):
+        for y in range(y1, y2 + 1):
+            for z in range(z1, z2 + 1):
+                for x in range(x1, x2 + 1):
+                    self.put(x, y, z, name)
+
+    def entity(self, x, y, z, entity, tag=None):
+        pos = [x + .5, y + 0., z + .5]
+        data = {'id': entity}
+        if tag:
+            data['Tags'] = ['christmas.' + tag]
+        self.entities.append({'pos': pos, 'blockPos': [x, y, z], 'nbt': data})
+
+    def marker(self, x, y, z, tag):
+        self.entity(x, y, z, 'minecraft:marker', tag)
+
+    def chest(self, x, y, z, loot):
+        self.put(x, y, z, 'barrel', {'facing': 'up'}, {'id': 'minecraft:barrel', 'LootTable': 'christmas:chests/' + loot})
+
+    def sign(self, x, y, z, *lines):
+        text = list(lines) + [''] * (4 - len(lines))
+        assert len(text) == 4
+        self.put(x, y, z, 'spruce_sign', {'rotation': '0'}, {'id': 'minecraft:sign', 'front_text': {'messages': text}})
+
+    def save(self, name, data_version):
+        palette = []
+        blocks = []
+        for pos, (state, data) in sorted(self.blocks.items(), key=lambda item: (item[0][1], item[0][2], item[0][0])):
+            if state not in palette:
+                palette.append(state)
+            entry = {'pos': list(pos), 'state': palette.index(state)}
+            if data:
+                entry['nbt'] = data
+            blocks.append(entry)
+        root = {'DataVersion': data_version, 'size': self.size, 'palette': palette,
+                'blocks': blocks, 'entities': self.entities}
+        path = DATA / 'structure' / (name + '.nbt')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(compress(b'\x0a\0\0' + nbt(root)[1], mtime=0))
+
+
+def landmark(name, template, biomes, data_version, salt, spacing, offset=-1):
+    template.save(name, data_version)
+    write_json('tags/worldgen/biome/has_structure/' + name, {'values': ['minecraft:' + biome for biome in biomes]})
+    write_json('tags/worldgen/structure/' + name, {'values': ['christmas:' + name]})
+    # A jigsaw depth of zero returns before Minecraft adds the starting piece.
+    write_json('worldgen/structure/' + name, {
+        'type': 'minecraft:jigsaw', 'biomes': '#christmas:has_structure/' + name,
+        'step': 'surface_structures', 'terrain_adaptation': 'beard_thin', 'spawn_overrides': {},
+        'start_pool': 'christmas:' + name, 'size': 1, 'start_height': {'absolute': offset},
+        'project_start_to_heightmap': 'WORLD_SURFACE_WG', 'max_distance_from_center': 48,
+        'use_expansion_hack': False,
+    })
+    write_json('worldgen/template_pool/' + name, {
+        'fallback': 'minecraft:empty', 'elements': [{'weight': 1, 'element': {
+            'element_type': 'minecraft:single_pool_element', 'location': 'christmas:' + name,
+            'processors': {'processors': []}, 'projection': 'rigid',
+        }}],
+    })
+    write_json('worldgen/structure_set/' + name, {
+        'structures': [{'structure': 'christmas:' + name, 'weight': 1}],
+        'placement': {'type': 'minecraft:random_spread', 'salt': salt,
+                      'spacing': spacing, 'separation': spacing // 2},
+    })
+
+
+def cabin_materials(t, x, z, gingerbread=False):
+    wall = 'christmas:gingerbread_block' if gingerbread else 'spruce_planks'
+    roof = 'christmas:gingerbread_stairs' if gingerbread else 'spruce_stairs'
+    t.fill(x, 0, z, x + 6, 0, z + 6, 'spruce_planks')
+    t.fill(x, 1, z, x + 6, 3, z + 6, wall)
+    t.fill(x + 1, 1, z + 1, x + 5, 3, z + 5, 'air')
+    for dx in (0, 6):
+        for dz in (0, 6):
+            t.fill(x + dx, 0, z + dz, x + dx, 3, z + dz, 'stripped_spruce_log')
+    for y, inset in ((4, 0), (5, 1), (6, 2)):
+        for dz in range(-1, 8):
+            t.put(x + inset, y, z + dz, roof, {'facing': 'east'})
+            t.put(x + 6 - inset, y, z + dz, roof, {'facing': 'west'})
+        t.fill(x + inset + 1, y, z, x + 5 - inset, y, z + 6, wall)
+    for dz in range(-1, 8):
+        t.put(x + 3, 7, z + dz, 'snow_block' if gingerbread else 'spruce_slab')
+    t.put(x + 3, 1, z + 6, 'spruce_door', {'facing': 'south', 'half': 'lower'})
+    t.put(x + 3, 2, z + 6, 'spruce_door', {'facing': 'south', 'half': 'upper'})
+    t.put(x + 3, 0, z + 7, 'spruce_stairs', {'facing': 'north'})
+    t.put(x + 1, 1, z + 2, 'red_bed', {'facing': 'north', 'part': 'foot'})
+    t.put(x + 1, 1, z + 1, 'red_bed', {'facing': 'north', 'part': 'head'})
+    t.put(x + 1, 2, z + 6, 'white_stained_glass')
+    t.put(x + 5, 2, z + 6, 'white_stained_glass')
+    t.put(x + 3, 2, z, 'white_stained_glass')
+    t.put(x + 3, 3, z + 3, 'lantern', {'hanging': 'true'})
+    t.put(x + 1, 3, z + 5, 'christmas:fairy_lights', {'facing': 'north'})
+    t.put(x + 5, 3, z + 5, 'christmas:fairy_lights', {'facing': 'north'})
+
+
+def cabin(hidden):
+    t = Template(9, 8, 10)
+    cabin_materials(t, 1, 1, gingerbread=True)
+    t.chest(6, 1, 2, 'gingerbread_cabin')
+    t.put(5, 1, 5, 'christmas:gingerbread_stairs', {'facing': 'east'})
+    if hidden:
+        t.put(6, 1, 5, 'christmas:green_present', data={
+            'id': 'christmas:present', 'Items': [{'Slot': 0, 'id': 'christmas:candy_cane', 'count': 4}],
+        })
+    return t
+
+
+def crash():
+    t = Template(15, 5, 15)
+    for x, z in ((2, 12), (4, 10), (5, 8), (7, 7), (9, 6), (10, 5), (12, 3)):
+        t.put(x, 0, z, 'packed_ice')
+        t.put(x, 1, z, 'air')
+    for x, z, color in ((2, 12, 'red'), (5, 8, 'blue'), (7, 7, 'green')):
+        t.put(x, 1, z, 'christmas:' + color + '_present')
+    t.fill(8, 0, 2, 13, 0, 6, 'packed_ice')
+    t.fill(8, 1, 2, 13, 4, 6, 'air')
+    t.fill(9, 1, 2, 9, 1, 6, 'dark_oak_slab')
+    t.fill(12, 1, 2, 12, 1, 5, 'dark_oak_slab')
+    t.fill(9, 2, 3, 12, 2, 5, 'red_wool')
+    t.put(9, 3, 4, 'red_wool')
+    t.put(12, 3, 5, 'red_wool')
+    t.put(11, 3, 3, 'spruce_trapdoor', {'facing': 'west', 'open': 'true'})
+    t.put(11, 3, 5, 'barrel', data={'id': 'minecraft:barrel', 'CustomName': 'Santa’s Lost Sack'})
+    t.marker(11, 3, 5, 'lost_sack')
+    t.put(10, 3, 3, 'lantern')
+    return t
+
+
+GATES = [(8, 35), (8, 25), (19, 25), (19, 14), (28, 8)]
+
+
+def course():
+    t = Template(36, 6, 44)
+    for z in range(44):
+        for x in range(36):
+            if ((x - 17.5) / 19) ** 2 + ((z - 21.5) / 24) ** 2 <= 1:
+                t.put(x, 0, z, 'packed_ice')
+                t.fill(x, 1, z, x, 4, z, 'air')
+    for index, (x, z) in enumerate(GATES):
+        for offset in range(-3, 4):
+            if index == 2:
+                post_x, post_z, facing = x, z + offset, 'east'
+            else:
+                post_x, post_z, facing = x + offset, z, 'south'
+            t.put(post_x, 4, post_z, 'spruce_planks')
+            if abs(offset) == 3:
+                t.fill(post_x, 1, post_z, post_x, 3, post_z, 'spruce_log')
+            else:
+                dx, dz = (1, 0) if facing == 'east' else (0, 1)
+                t.put(post_x + dx, 4, post_z + dz, 'christmas:fairy_lights', {'facing': facing})
+        t.marker(x, 1, z, 'gate_' + str(index))
+    t.sign(11, 1, 37, 'Frozen Lake Run', 'Ride through the', 'five lit gates', 'in order')
+    t.chest(5, 1, 37, 'sleigh_course')
+    return t
+
+
+def hideout():
+    t = Template(15, 8, 18)
+    t.fill(1, 0, 1, 13, 6, 12, 'stone')
+    t.fill(2, 1, 2, 12, 4, 11, 'air')
+    t.fill(3, 5, 3, 11, 5, 10, 'air')
+    t.fill(3, 7, 3, 11, 7, 10, 'snow_block')
+    t.fill(6, 1, 11, 8, 3, 12, 'air')
+    for x in (2, 5, 9, 12):
+        t.put(x, 0, 11, 'coal_block')
+    for x, z in ((6, 14), (8, 15), (7, 17)):
+        t.put(x, 0, z, 'coal_block')
+        t.put(x, 1, z, 'air')
+    for x, z, color in ((8, 13, 'red'), (6, 16, 'blue')):
+        t.put(x, 0, z, 'stone')
+        t.put(x, 1, z, 'christmas:' + color + '_ornament', {'hanging': 'false'})
+    t.put(4, 1, 5, 'soul_lantern')
+    t.put(10, 1, 5, 'soul_lantern')
+    t.put(7, 1, 3, 'bell', {'facing': 'south', 'attachment': 'floor'})
+    t.marker(7, 1, 3, 'challenge')
+    t.marker(7, 1, 7, 'krampus_spawn')
+    t.sign(3, 1, 10, 'Krampus', 'Ring the bell', 'to challenge him')
+    return t
+
+
+def rescue():
+    t = Template(13, 5, 13)
+    t.fill(3, 0, 2, 9, 0, 8, 'snow_block')
+    t.fill(3, 1, 2, 9, 4, 8, 'air')
+    for x in range(3, 10):
+        for z in (2, 8):
+            t.put(x, 1, z, 'spruce_fence')
+    for z in range(3, 8):
+        for x in (3, 9):
+            t.put(x, 1, z, 'spruce_fence')
+    t.put(6, 1, 8, 'spruce_fence_gate', {'facing': 'south'})
+    t.put(4, 1, 3, 'hay_block')
+    t.put(8, 1, 3, 'lantern')
+    t.chest(8, 1, 7, 'reindeer_rescue')
+    for x, z in ((4, 12), (6, 11), (6, 10), (6, 9)):
+        t.put(x, 0, z, 'packed_ice')
+        t.put(x, 1, z, 'air')
+    t.sign(4, 1, 9, 'Stranded reindeer', 'Open the gate', 'and lead it', 'to a village elf')
+    t.entity(6, 1, 5, 'christmas:reindeer', 'stranded_reindeer')
+    return t
+
+
+def village():
+    t = Template(25, 10, 19)
+    cabin_materials(t, 1, 3)
+    cabin_materials(t, 17, 3)
+    t.fill(8, 0, 4, 16, 0, 16, 'stone_bricks')
+    t.fill(8, 1, 4, 16, 8, 16, 'air')
+    t.fill(11, 1, 8, 13, 1, 10, 'spruce_planks')
+    t.fill(12, 2, 9, 12, 7, 9, 'spruce_log')
+    for y, extent in ((4, 3), (5, 2), (6, 2), (7, 1)):
+        for x in range(-extent, extent + 1):
+            for z in range(-extent, extent + 1):
+                if 0 < abs(x) + abs(z) <= extent + 1:
+                    t.put(12 + x, y, 9 + z, 'spruce_leaves', {'persistent': 'true'})
+    t.put(12, 8, 9, 'redstone_lamp')
+    t.marker(12, 8, 9, 'tree_star')
+    for x, z, color in ((9, 9, 'red'), (12, 6, 'green'), (15, 9, 'blue'), (12, 12, 'gold')):
+        t.put(x, 4, z, 'spruce_log')
+        t.marker(x, 3, z, 'socket_' + color)
+    t.marker(12, 1, 7, 'tree_gift')
+    t.put(12, 1, 14, 'bell', {'facing': 'south', 'attachment': 'floor'})
+    t.marker(12, 1, 14, 'tree')
+    t.sign(9, 1, 15, 'Village Tree', 'Bring one ornament', 'of each color', 'to the bell')
+    t.sign(15, 1, 15, 'Christmas Post', 'Give an elf paper', 'to start a', 'delivery route')
+    t.entity(15, 1, 13, 'christmas:elf')
+    t.chest(3, 1, 4, 'holiday_village')
+    return t
+
+
+def loot(name, supplies, maps=()):
+    pools = [{
+        'rolls': 1,
+        'entries': [{'type': 'minecraft:item', 'name': item, **(
+            {'modifier': [{'type': 'minecraft:set_count', 'count': count}]} if count != 1 else {})}],
+    } for item, count in supplies]
+    if maps:
+        pools.append({'rolls': 1, 'entries': [{
+            'type': 'minecraft:item', 'name': 'minecraft:map',
+            'modifier': [{
+                'type': 'minecraft:exploration_map', 'decoration': 'minecraft:red_x',
+                'destination': '#christmas:' + destination, 'skip_existing_chunks': False, 'zoom': 2, 'search_radius': 16,
+            }, {'type': 'minecraft:filtered', 'item_filter': {'predicates': {'minecraft:map_id': {}}},
+                'on_fail': {'type': 'minecraft:discard'}}],
+        } for destination in maps]})
+    write_json('loot_table/chests/' + name, {'type': 'minecraft:chest', 'pools': pools})
+
+
+def main():
+    settings = dict(line.split('=', 1) for line in
+                    (ROOT / 'gradle.properties').read_text().splitlines() if '=' in line and not line.startswith('#'))
+    game_version = settings['minecraft_version']
+    jar = Path.home() / '.gradle/caches/fabric-loom' / game_version / 'minecraft-common.jar'
+    with zipfile.ZipFile(jar) as game:
+        version = json.loads(game.read('version.json'))['world_version']
+    snow = ['snowy_plains', 'snowy_taiga', 'grove']
+    landmark('gingerbread_cabin', cabin(True), ['snowy_taiga', 'grove'], version, 7246101, 14)
+    cabin(False).save('gingerbread_cabin_plain', version)
+    pool = DATA / 'worldgen/template_pool/gingerbread_cabin.json'
+    values = json.loads(pool.read_text())
+    plain = values['elements'][0]['element'] | {'location': 'christmas:gingerbread_cabin_plain'}
+    values['elements'].append({'weight': 2, 'element': plain})
+    write_json('worldgen/template_pool/gingerbread_cabin', values)
+    landmark('sleigh_wreck', crash(), ['frozen_river'], version, 7246102, 12)
+    landmark('frozen_lake_run', course(), ['snowy_plains', 'frozen_river'], version, 7246103, 24)
+    landmark('krampus_hideout', hideout(), ['snowy_slopes', 'frozen_peaks', 'grove'], version, 7246104, 18)
+    landmark('reindeer_rescue', rescue(), snow, version, 7246105, 18)
+    landmark('holiday_village', village(), ['snowy_plains', 'snowy_taiga'], version, 7246106, 24)
+    write_json('tags/worldgen/structure/post_offices', {'values': ['christmas:holiday_village', 'minecraft:village_snowy']})
+    loot('gingerbread_cabin', [('christmas:hot_cocoa', 1), ('christmas:gingerbread_cookie', 4)],
+         ['frozen_lake_run', 'krampus_hideout', 'holiday_village', 'reindeer_rescue'])
+    loot('sleigh_course', [('christmas:sleigh', 1), ('christmas:hot_cocoa', 1)])
+    loot('reindeer_rescue', [('minecraft:carrot', 6), ('minecraft:lead', 1)])
+    loot('holiday_village', [('minecraft:paper', 3), ('minecraft:map', 1), ('minecraft:compass', 1)],
+         ['gingerbread_cabin'])
+
+
+if __name__ == '__main__':
+    main()

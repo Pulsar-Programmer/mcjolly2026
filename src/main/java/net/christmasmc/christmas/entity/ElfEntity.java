@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Prediction;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.registry.ModItems;
 import net.christmasmc.christmas.registry.ModSounds;
+import net.christmasmc.christmas.world.HolidayExploration;
 
 /**
  * A cheerful little helper that turns up around snowy villages.
@@ -94,6 +96,12 @@ public class ElfEntity extends PathfinderMob {
 		ItemStack held = player.getItemInHand(hand);
 
 		if (!held.is(Items.EMERALD)) {
+			if (player instanceof ServerPlayer serverPlayer && this.level() instanceof ServerLevel serverLevel) {
+				InteractionResult result = HolidayExploration.talkToElf(serverLevel, serverPlayer, this, held);
+				if (result.consumesAction()) {
+					return result;
+				}
+			}
 			return super.mobInteract(player, hand);
 		}
 

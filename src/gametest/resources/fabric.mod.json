@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"net.christmasmc.christmas.test.ChristmasGameTests"
+			"net.christmasmc.christmas.test.ChristmasGameTests",
+			"net.christmasmc.christmas.test.ExplorationGameTests"
 		]
 	},
 	"depends": {

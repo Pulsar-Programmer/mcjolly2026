@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "christmas:reindeer_rescue",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 7246105,
+    "spacing": 18,
+    "separation": 9
+  }
+}

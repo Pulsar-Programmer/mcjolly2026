@@ -687,9 +687,86 @@ def tags():
     tag('entity_type', 'minecraft', 'can_equip_saddle', [f'{NS}:reindeer'])
 
 
+
+def exploration_items():
+    palette = {'g': hexrgb('e0a832'), 'h': hexrgb('ffe78c'), 'd': hexrgb('794418'), 'r': hexrgb('b63532')}
+    sprites = {
+        'sleigh_bell': [
+            '.......rr.......',
+            '......rrrr......',
+            '.....rr..rr.....',
+            '.......gg.......',
+            '......ghgg......',
+            '.....ghgggg.....',
+            '.....ghgggg.....',
+            '....ghgggggd....',
+            '....ghgggggd....',
+            '...ghgggggggd...',
+            '..ghgggggggggd..',
+            '..dddddddddddd..',
+            '......gggd......',
+            '.......dd.......',
+        ],
+        'festive_harness': [
+            '..rr........rr..',
+            '..rgr......rgr..',
+            '..rrgr....rgrr..',
+            '...rrgr..rgrr...',
+            '....rrgrrgrr....',
+            '.....rrggrr.....',
+            '.....rghhgr.....',
+            '.....rghhgr.....',
+            '.....rrggrr.....',
+            '....rrgrrgrr....',
+            '...rrgr..rgrr...',
+            '..rrgr....rgrr..',
+            '..rgr......rgr..',
+            '..rr........rr..',
+        ],
+        'christmas_parcel': [
+            '................',
+            '................',
+            '....ggggggg.....',
+            '...gghgggggd....',
+            '..gghgrrggggd...',
+            '..gggrrrggggd...',
+            '..gggrrrggggd...',
+            '..ddrrrrddddd...',
+            '..gddrrrgggdd...',
+            '..gddrrrghhdd...',
+            '..gddrrrghhdd...',
+            '..gddrrrgggdd...',
+            '..ddddddddddd...',
+        ],
+        'lost_sack': [
+            '................',
+            '.....rrr.rr.....',
+            '.....rrrrrr.....',
+            '......rrrd......',
+            '......gggd......',
+            '.....gghggd.....',
+            '.....rhrgrd.....',
+            '....rhrrrrrd....',
+            '...rrhrrrrrrd...',
+            '...rhrrrrrrrd...',
+            '..rrhrrrrrrrrd..',
+            '..rhrrrrrrrrrd..',
+            '..rrhrrrrrrrrd..',
+            '...dddddddddd...',
+        ],
+    }
+    for seed, (name, rows) in enumerate(sprites.items(), 125):
+        from_ascii(['.' * 16, *rows, *(['.' * 16] * (15 - len(rows)))], palette, seed).save(tex_path('item', name))
+        item_model(name)
+
+
 def lang():
     entries = {
         'itemGroup.christmas': 'Christmas',
+        'item.christmas.sleigh_bell': 'Sleigh Bell',
+        'item.christmas.festive_harness': 'Festive Harness',
+        'item.christmas.christmas_parcel': 'Christmas Parcel',
+        'item.christmas.lost_sack': 'Lost Sack',
         'item.christmas.candy_cane': 'Candy Cane',
         'item.christmas.hot_cocoa': 'Hot Cocoa',
         'item.christmas.gingerbread_cookie': 'Gingerbread Cookie',
@@ -716,7 +793,45 @@ def lang():
         'entity.christmas.krampus': 'Krampus',
         'entity.christmas.sleigh': 'Sleigh',
         'subtitles.christmas.block.present.open': 'Present bursts open',
-        'subtitles.christmas.entity.elf.jingle': 'Elf jingles',
+        'subtitles.christmas.entity.elf.jingle': 'Bells jingle',
+        'exploration.christmas.sleigh_wreck_map': 'Map to Santa’s Lost Sack',
+        'exploration.christmas.reindeer_rescue_map': 'Stranded Reindeer Map',
+        'exploration.christmas.post_map': 'Christmas Post Route',
+        'exploration.christmas.elf_help': 'Elf: Bring me a blank map for Santa’s lost sack, a compass for a reindeer rescue, or paper for a postal route!',
+        'exploration.christmas.sleigh_wreck_hint': 'Elf: Follow the scattered presents to the wreck at %s, %s. Show this map at the sleigh’s barrel.',
+        'exploration.christmas.reindeer_rescue_hint': 'Elf: Look for hoofprints and listen for jingling near %s, %s. Lead the reindeer to an elf and show the elf a carrot.',
+        'exploration.christmas.no_landmark': 'Elf: I couldn’t find that landmark near here.',
+        'exploration.christmas.sack_needs_map': 'Use the elf’s map to open Santa’s sack.',
+        'exploration.christmas.sack_recovered': 'You recovered Santa’s sack! Return it to an elf.',
+        'exploration.christmas.sack_returned': 'Elf: You found it! This Sleigh Bell is for your tamed reindeer.',
+        'exploration.christmas.bring_reindeer': 'Elf: Lead the stranded reindeer close to me and show me a carrot.',
+        'exploration.christmas.reindeer_returned': 'Elf: You brought the reindeer home! Try this Festive Harness on a reindeer you’ve tamed.',
+        'exploration.christmas.no_post_office': 'Elf: There’s no other snowy village on my route from here.',
+        'exploration.christmas.addressed_parcel': 'Christmas Parcel for %s, %s',
+        'exploration.christmas.parcel_issued': 'Elf: Take this parcel to an elf or villager near %s, %s. The red X marks the village.',
+        'exploration.christmas.parcel_wrong_village': 'This parcel is addressed to the snowy village near %s, %s.',
+        'exploration.christmas.parcel_unaddressed': 'This parcel needs an address from a Christmas Post elf.',
+        'exploration.christmas.parcel_next_stop': 'Parcel delivered! Take the next one to the village near %s, %s.',
+        'exploration.christmas.parcel_last_stop': 'Parcel delivered! You’ve reached the end of this route.',
+        'exploration.christmas.tree_needs_ornaments': 'The tree needs %s more ornament colors. Use each color on the bell.',
+        'exploration.christmas.tree_socket_occupied': 'That branch’s ornament spot is occupied or missing.',
+        'exploration.christmas.tree_clear_space': 'Make room for the gift under the tree and leave the lamp on top.',
+        'exploration.christmas.tree_lit': 'You lit the village tree! There’s a present under the branches.',
+        'exploration.christmas.tree_already_lit': 'The village tree is already lit.',
+        'exploration.christmas.hideout_peaceful': 'Krampus won’t answer in Peaceful difficulty.',
+        'exploration.christmas.hideout_blocked': 'Clear the middle of the hideout so Krampus can enter.',
+        'exploration.christmas.hideout_active': 'Krampus has already answered this bell.',
+        'exploration.christmas.hideout_challenged': 'Krampus heard the bell!',
+        'exploration.christmas.stolen_present': 'Krampus’s Stolen Present',
+        'exploration.christmas.course_reset': 'Sleigh run reset. Return to the first gate.',
+        'exploration.christmas.course_gate': 'Gate %s of %s · Head %s',
+        'exploration.christmas.course_driver_gate': 'Gate %s of %s',
+        'exploration.christmas.course_finished': 'You finished the Frozen Lake Run! Hang your pennant at home.',
+        'exploration.christmas.sleigh_pennant': 'Frozen Lake Run Pennant',
+        'exploration.christmas.direction_north': 'north',
+        'exploration.christmas.direction_east': 'east',
+        'exploration.christmas.direction_south': 'south',
+        'exploration.christmas.direction_west': 'west',
         'advancements.christmas.root.title': 'Christmas',
         'advancements.christmas.root.description': 'Get your hands on a festive item.',
         'advancements.christmas.holiday_sampler.title': 'Holiday Sampler',
@@ -789,6 +904,7 @@ def main():
     for name in ('candy_cane', 'hot_cocoa', 'gingerbread_cookie', 'antler', 'krampus_chain', 'sleigh',
                  'elf_spawn_egg', 'reindeer_spawn_egg', 'krampus_spawn_egg'):
         item_model(name)
+    exploration_items()
     item_model('frost_sword', parent='minecraft:item/handheld')
     for color in PRESENTS:
         present_model(color)
