@@ -242,7 +242,7 @@ public class ChristmasGameTests {
 		player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
 		helper.assertFalse(earned(player, "no_peeking"), "An ordinary chest should not count as a present");
 		player.closeContainer();
-		for (Block present : List.of(ModBlocks.RED_PRESENT, ModBlocks.GREEN_PRESENT, ModBlocks.BLUE_PRESENT)) {
+		for (Block present : ModBlocks.PRESENTS.asList()) {
 			helper.setBlock(ORIGIN, present);
 			player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
 			helper.assertTrue(earned(player, "no_peeking"), "Every present color should count");

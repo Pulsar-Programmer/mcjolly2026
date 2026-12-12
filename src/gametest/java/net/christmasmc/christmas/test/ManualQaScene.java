@@ -110,13 +110,13 @@ enum ManualQaScene {
 					setblock ~2 ~ ~8 minecraft:redstone_block
 					give @s xmasjolly26:green_present 2
 					give @s minecraft:diamond 5
-					give @s xmasjolly26:wrapping_paper 8
+					give @s xmasjolly26:green_wrapping_paper 8
 					experience add @s 20 levels
 					""",
 			"Open the four gifts in the front row with an empty hand. Listen for a jingle, watch for confetti and check the storage UI.",
 			"Try the red gift behind the row on the left. Look for Slowness, smoke and the Naughtiness message.",
 			"Rename a green present to your exact player name at the anvil, place it and open it. Make a second one for another name and try it yourself.",
-			"Open the stocking on the back wall. Shift-click diamonds into the Gift Wrapper, choose a color and click Wrap gift. Check that one paper was used from inventory. Place and open the gift."
+			"Open the stocking on the back wall. Shift-click diamonds into the Gift Wrapper, check the green preview, enter your username and click Wrap gift. Check that one paper was used from inventory. Place and open the gift."
 	),
 	COMBAT(
 			"Combat tools, bosses and Naughtiness",

@@ -84,23 +84,33 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			server.runCommand("christmas day 12");
 			server.runCommand("setblock 0 182 3 xmasjolly26:gift_wrapper");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:cookie 8");
-			server.runCommand("item replace entity @a hotbar.2 with xmasjolly26:wrapping_paper 2");
+			server.runCommand("item replace entity @a hotbar.2 with xmasjolly26:red_wrapping_paper 2");
 			context.waitFor(client -> client.level.getBlockState(new BlockPos(0, 182, 3)).is(AdventContent.WRAPPER)
-					&& client.player.getInventory().countItem(AdventContent.WRAPPING_PAPER) == 2);
+					&& client.player.getInventory().countItem(AdventContent.WRAPPING_PAPERS.red()) == 2);
 			input.pressKey(options -> options.keyUse);
 			context.waitForScreen(GiftWrapperScreen.class);
 			clickSlot(context, 55, ContainerInput.QUICK_MOVE);
 			context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().is(Items.COOKIE));
 			context.waitTicks(3);
-			context.clickScreenButton("block.xmasjolly26.golden_present");
 			context.runOnClient(client -> client.gui.toastManager().clear());
 			context.waitTicks(3);
+			context.runOnClient(client -> {
+				var screen = (GiftWrapperScreen) client.gui.screen();
+				var field = screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+				var click = new MouseButtonEvent(field.getX() + 7, field.getY() + 7, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+				screen.mouseClicked(click, false);
+				screen.mouseReleased(click);
+			});
+			input.typeChars("Steve");
 			context.takeScreenshot("gift-wrapper");
 			context.clickScreenButton("gui.xmasjolly26.wrapper.wrap");
-			context.waitFor(client -> client.player.containerMenu.getSlot(1).getItem().is(ModBlocks.RED_PRESENT.asItem()));
+			context.waitFor(client -> {
+				var gift = client.player.containerMenu.getSlot(1).getItem();
+				return gift.is(ModBlocks.RED_PRESENT.asItem()) && "Steve".equals(gift.get(AdventStorage.RECIPIENT));
+			});
 			clickSlot(context, 1, ContainerInput.QUICK_MOVE);
 			server.waitFor(s -> connection.getServerPlayer().getInventory().countItem(ModBlocks.RED_PRESENT.asItem()) == 1
-					&& connection.getServerPlayer().getInventory().countItem(AdventContent.WRAPPING_PAPER) == 1);
+					&& connection.getServerPlayer().getInventory().countItem(AdventContent.WRAPPING_PAPERS.red()) == 1);
 			input.pressKey(InputConstants.KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null);
 			testIcingPrediction(context, world);

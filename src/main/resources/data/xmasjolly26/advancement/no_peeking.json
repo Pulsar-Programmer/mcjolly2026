@@ -21,7 +21,21 @@
           "blocks": [
             "xmasjolly26:red_present",
             "xmasjolly26:green_present",
-            "xmasjolly26:blue_present"
+            "xmasjolly26:blue_present",
+            "xmasjolly26:white_present",
+            "xmasjolly26:orange_present",
+            "xmasjolly26:magenta_present",
+            "xmasjolly26:light_blue_present",
+            "xmasjolly26:yellow_present",
+            "xmasjolly26:lime_present",
+            "xmasjolly26:pink_present",
+            "xmasjolly26:gray_present",
+            "xmasjolly26:light_gray_present",
+            "xmasjolly26:cyan_present",
+            "xmasjolly26:purple_present",
+            "xmasjolly26:brown_present",
+            "xmasjolly26:black_present",
+            "xmasjolly26:golden_present"
           ]
         }
       }

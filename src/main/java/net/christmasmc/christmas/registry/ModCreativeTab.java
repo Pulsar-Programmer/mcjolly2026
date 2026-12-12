@@ -23,9 +23,6 @@ public final class ModCreativeTab {
 				output.accept(ModItems.GINGERBREAD_COOKIE);
 				ModBlocks.ORNAMENTS.forEach(output::accept);
 				output.accept(ModBlocks.FAIRY_LIGHTS);
-				output.accept(ModBlocks.RED_PRESENT);
-				output.accept(ModBlocks.GREEN_PRESENT);
-				output.accept(ModBlocks.BLUE_PRESENT);
 				output.accept(ModBlocks.GINGERBREAD_BLOCK);
 				output.accept(ModBlocks.GINGERBREAD_STAIRS);
 				output.accept(ModBlocks.GINGERBREAD_SLAB);
@@ -36,8 +33,8 @@ public final class ModCreativeTab {
 				output.accept(ModItems.ELF_SPAWN_EGG);
 				output.accept(ModItems.REINDEER_SPAWN_EGG);
 				output.accept(ModItems.KRAMPUS_SPAWN_EGG);
-				var original = java.util.Set.of("candy_cane", "hot_cocoa", "gingerbread_cookie", "fairy_lights", "red_present", "green_present",
-						"blue_present", "gingerbread_block", "gingerbread_stairs", "gingerbread_slab", "antler",
+				var original = java.util.Set.of("candy_cane", "hot_cocoa", "gingerbread_cookie", "fairy_lights",
+						"wrapping_paper", "gingerbread_block", "gingerbread_stairs", "gingerbread_slab", "antler",
 						"krampus_chain", "frost_sword", "sleigh", "elf_spawn_egg", "reindeer_spawn_egg", "krampus_spawn_egg");
 				BuiltInRegistries.ITEM.stream().filter(item -> {
 					var id = BuiltInRegistries.ITEM.getKey(item);

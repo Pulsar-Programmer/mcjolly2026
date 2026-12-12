@@ -111,7 +111,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	@Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
 		if (!recipient.isEmpty()) return false;
 		if (!getBlockState().is(AdventContent.WRAPPER)) return true;
-		return slot == 2 ? stack.is(AdventContent.WRAPPING_PAPER) : slot == 0 && GiftWrapperMenu.acceptsGift(stack);
+		return slot == 2 ? GiftWrapperMenu.isPaper(stack) : slot == 0 && GiftWrapperMenu.acceptsGift(stack);
 	}
 	@Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
 		return recipient.isEmpty() && (!getBlockState().is(AdventContent.WRAPPER) || slot == 1);
@@ -128,11 +128,11 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 			}
 		}
 		if (getBlockState().is(AdventContent.WRAPPER)
-				&& level.hasNeighborSignal(getBlockPos()) && getItem(1).isEmpty()
-				&& !getItem(0).isEmpty() && GiftWrapperMenu.acceptsGift(getItem(0)) && getItem(2).is(AdventContent.WRAPPING_PAPER)
+				&& getItem(GiftWrapperMenu.OUTPUT).isEmpty()
+				&& GiftWrapperMenu.isPaper(getItem(GiftWrapperMenu.PAPER))
+				&& level.hasNeighborSignal(getBlockPos())
 				&& level.players().stream().noneMatch(player -> player.containerMenu instanceof GiftWrapperMenu menu && menu.uses(this))) {
-			setItem(1, GiftWrapperMenu.wrapped(AdventContent.GOLDEN_PRESENT, java.util.List.of(removeItemNoUpdate(0))));
-			removeItem(2, 1);
+			GiftWrapperMenu.wrapPowered(this);
 		}
 	}
 

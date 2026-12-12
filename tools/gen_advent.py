@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageDraw
 
+from gen_assets import ORNAMENT_GLASS, PRESENTS
 from advent_armor import wearable
 from advent_art import block_art, compass, cozy, gold_present, icicle_bow, sprite
 from advent_mobs import write_mobs
@@ -63,9 +64,7 @@ RECIPES = {
     'garland': (['iron_chain', 'spruce_leaves', christmas('fairy_lights')], 3),
     'star_tree_topper': (['glowstone_dust', 'gold_ingot', 'gold_nugget', 'glass'], 1),
     'toymakers_workbench': (['crafting_table', christmas('workshop_coin'), christmas('gingerbread_block')], 1),
-    'wrapping_paper': (['paper', 'paper', 'red_dye', christmas('frosted_sugar')], 4),
     'ribbon': (['string', 'string', 'red_dye'], 3),
-    'golden_present': ([christmas('wrapping_paper'), christmas('ribbon'), 'chest', 'gold_ingot'], 1),
     'holiday_stocking': (['red_wool', 'white_wool', christmas('ribbon')], 1),
     'starlight_carrot': (['golden_carrot', christmas('peppermint_shard'), 'glowstone_dust', christmas('winter_spice')], 1),
     'reindeer_harness': (['leather', 'leather', 'lead', christmas('antler')], 1),
@@ -80,7 +79,7 @@ RECIPES = {
     'north_pole_compass': (['compass', christmas('peppermint_shard'), christmas('cryo_ingot')], 1),
     'chimney': (['bricks', 'campfire', christmas('fireplace_brick')], 1),
     'fireplace_brick': (['bricks', 'charcoal', 'glowstone_dust'], 3),
-    'gift_wrapper': (['hopper', 'redstone', christmas('wrapping_paper'), christmas('toymakers_workbench')], 1),
+    'gift_wrapper': (['hopper', 'redstone', '#xmasjolly26:wrapping_papers', christmas('toymakers_workbench')], 1),
     'milk_and_cookies': (['bowl', christmas('gingerbread_cookie'), 'milk_bucket'], 1),
 }
 
@@ -132,7 +131,8 @@ def icon(name):
     if name == 'nutcracker_kit':
         write(ASSET, f'models/item/{name}', nutcracker_kit(ASSET / 'textures/item'))
         return item_model(name, f'item/{name}')
-    sprite(name).save(ASSET / f'textures/item/{name}.png')
+    palette = ORNAMENT_GLASS[name.removesuffix('_wrapping_paper')] if name.endswith('_wrapping_paper') else None
+    sprite(name, palette).save(ASSET / f'textures/item/{name}.png')
     item = {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}}
     if name == 'snowball_cannon':
         # The barrel points toward the sprite's upper-right corner. Minecraft
@@ -149,7 +149,7 @@ def icon(name):
 
 ICONS = (
     'peppermint_crystal', 'peppermint_shard', 'frosted_sugar', 'piping_bag',
-    'spiced_cocoa', 'workshop_coin', 'winter_spice', 'wrapping_paper',
+    'spiced_cocoa', 'workshop_coin', 'winter_spice', *(f'{color}_wrapping_paper' for color in ORNAMENT_GLASS),
     'ribbon', 'antler_crown', 'starlight_carrot', 'reindeer_harness',
     'jingle_bell_bumper', 'gift_sack', 'cryo_ingot', 'cryo_helmet',
     'cryo_chestplate', 'cryo_leggings', 'cryo_boots', 'icicle_bow',
@@ -411,6 +411,9 @@ def advancements(calendar):
                     adv['requirements'] = [list(adv['criteria'])]
             else:
                 adv = read(DATA, f'advancement/{name}')
+            if name == 'no_peeking':
+                adv['criteria']['open_present']['conditions']['location']['blocks'] = [
+                    christmas(block) for block in [*PRESENTS, 'golden_present']]
             if name == 'root':
                 obtainable = [christmas(item) for date in calendar for item in date['items'].split()
                               if (ASSET / f'items/{item}.json').exists()]
@@ -537,6 +540,16 @@ def main():
         structure(json.loads(vanilla.read('version.json'))['world_version'])
     for name in ICONS:
         icon(name)
+    item_model('wrapping_paper', 'item/red_wrapping_paper')
+    papers = []
+    for color in ORNAMENT_GLASS:
+        paper = f'{color}_wrapping_paper'
+        dye = 'gold_ingot' if color == 'gold' else f'{color}_dye'
+        present = 'golden_present' if color == 'gold' else f'{color}_present'
+        papers.append(christmas(paper))
+        recipe(paper, ['paper', 'paper', dye, christmas('frosted_sugar')], 4)
+        recipe(present, [christmas(paper), christmas('ribbon'), 'chest'])
+    write(DATA, 'tags/item/wrapping_papers', {'values': papers + [christmas('wrapping_paper')]})
     for name, (materials, count) in RECIPES.items():
         recipe(name, materials, count)
     for name, (pattern, key, count) in SHAPED.items():
@@ -593,6 +606,9 @@ def main():
                              'gingerbread_golem', 'krampus_rex'])]:
         for name in names:
             lang[f'{category}.xmasjolly26.{name}'] = labels.get(name, name.replace('_', ' ').title())
+    lang.pop('gui.xmasjolly26.wrapper.change', None)
+    lang['item.xmasjolly26.wrapping_paper'] = 'Red Wrapping Paper (Legacy)'
+    lang['tag.item.xmasjolly26.wrapping_papers'] = 'Wrapping Papers'
     lang.update({'effect.xmasjolly26.cozy': 'Cozy', 'item.xmasjolly26.advent.locked': 'Unlocks Dec %s',
                  'item.xmasjolly26.present.recipient': 'For %s', 'tag.item.xmasjolly26.frosting_ice': 'Frosting Ice',
                  'tag.item.xmasjolly26.repairs_frost_sword': 'Frost Sword Repair Materials'})
@@ -602,7 +618,9 @@ def main():
         "gui.xmasjolly26.wrapper.gifts": "Gift contents",
         "gui.xmasjolly26.wrapper.paper": "Paper",
         "gui.xmasjolly26.wrapper.result": "Present",
-        "gui.xmasjolly26.wrapper.change": "Click to change the present color",
+        "gui.xmasjolly26.wrapper.color": "Pick a paper",
+        "gui.xmasjolly26.wrapper.name": "Optional name",
+        "gui.xmasjolly26.wrapper.name_hint": "A username locks the gift to that player. Use spaces for a public label.",
         "gui.xmasjolly26.wrapper.wrap": "Wrap gift",
         "gui.xmasjolly26.wrapper.collect": "Take your gift!",
         "gui.xmasjolly26.wrapper.invalid": "Remove invalid item",

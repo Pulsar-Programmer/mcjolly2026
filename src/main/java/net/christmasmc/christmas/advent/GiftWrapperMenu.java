@@ -1,13 +1,19 @@
 package net.christmasmc.christmas.advent;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.block.PresentBlock;
 import net.christmasmc.christmas.block.PresentBlockEntity;
-import net.christmasmc.christmas.registry.ModBlocks;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.StringUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -21,20 +27,36 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.level.block.Block;
 
 public final class GiftWrapperMenu extends AbstractContainerMenu {
 	public static final MenuType<GiftWrapperMenu> TYPE = Registry.register(BuiltInRegistries.MENU, ChristmasMod.id("gift_wrapper"),
 			new MenuType<>(GiftWrapperMenu::new, FeatureFlags.DEFAULT_FLAGS));
-	public static final List<Block> STYLES = List.of(AdventContent.GOLDEN_PRESENT, ModBlocks.RED_PRESENT,
-			ModBlocks.GREEN_PRESENT, ModBlocks.BLUE_PRESENT);
 	// Keep the existing block inventory indices for saved worlds and hoppers.
 	public static final int OUTPUT = 1, PAPER = 2;
 	private static final int SIZE = PresentBlockEntity.SIZE;
 	private final Container wrapper;
 	private final Inventory inventory;
 
-	public static void initialize() {}
+	public static final int MAX_NAME = 50;
+
+	public record WrapRequest(int menuId, String name) implements CustomPacketPayload {
+		public static final Type<WrapRequest> TYPE = new Type<>(ChristmasMod.id("wrap_gift"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, WrapRequest> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, WrapRequest::menuId,
+				ByteBufCodecs.stringUtf8(MAX_NAME), WrapRequest::name, WrapRequest::new);
+
+		@Override public Type<WrapRequest> type() { return TYPE; }
+	}
+
+	public static void initialize() {
+		PayloadTypeRegistry.serverboundPlay().register(WrapRequest.TYPE, WrapRequest.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(WrapRequest.TYPE, (request, context) -> {
+			var player = context.player();
+			if (player.containerMenu instanceof GiftWrapperMenu menu && menu.containerId == request.menuId()) {
+				menu.wrap(player, request.name());
+			}
+		});
+	}
 
 	private GiftWrapperMenu(int id, Inventory inventory) {
 		this(id, inventory, new SimpleContainer(SIZE));
@@ -51,7 +73,7 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 				});
 			} else if (i == PAPER) {
 				addSlot(new Slot(wrapper, i, 122, 35, Slot.Section.SECOND_INPUT) {
-					@Override public boolean mayPlace(ItemStack stack) { return stack.is(AdventContent.WRAPPING_PAPER); }
+					@Override public boolean mayPlace(ItemStack stack) { return isPaper(stack); }
 				});
 			} else {
 				int cell = i == 0 ? 0 : i - 2;
@@ -63,8 +85,24 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 		addStandardInventorySlots(inventory, 28, 144);
 	}
 
+	public static boolean isPaper(ItemStack stack) {
+		return AdventContent.PAPER_TO_PRESENT.containsKey(stack.getItem());
+	}
+
+	public ItemStack preview() {
+		ItemStack result = wrapper.getItem(OUTPUT);
+		if (!result.isEmpty()) return result;
+		ItemStack paper = wrapper.getItem(PAPER);
+		if (!isPaper(paper)) {
+			int slot = findPaper(inventory);
+			if (slot < 0) return ItemStack.EMPTY;
+			paper = inventory.getItem(slot);
+		}
+		return new ItemStack(AdventContent.PAPER_TO_PRESENT.get(paper.getItem()));
+	}
+
 	public static boolean acceptsGift(ItemStack stack) {
-		return !stack.has(DataComponents.CONTAINER) && !stack.is(AdventContent.WRAPPING_PAPER);
+		return !stack.has(DataComponents.CONTAINER) && !isPaper(stack);
 	}
 
 	public boolean uses(Container storage) { return wrapper == storage; }
@@ -80,7 +118,7 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 		ItemStack original = stack.copy();
 		if (index < SIZE) {
 			if (!moveItemStackTo(stack, SIZE, slots.size(), true)) return ItemStack.EMPTY;
-		} else if (stack.is(AdventContent.WRAPPING_PAPER)) {
+		} else if (isPaper(stack)) {
 			if (!moveItemStackTo(stack, PAPER, PAPER + 1, false)) return ItemStack.EMPTY;
 		} else {
 			if (!acceptsGift(stack)) return ItemStack.EMPTY;
@@ -99,12 +137,12 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 
 	private static int findPaper(Inventory inventory) {
 		for (int i = 0; i < 36; i++) {
-			if (inventory.getItem(i).is(AdventContent.WRAPPING_PAPER)) return i;
+			if (isPaper(inventory.getItem(i))) return i;
 		}
 		return -1;
 	}
 
-	public Status status() {
+	private static Status machineStatus(Container wrapper) {
 		if (!wrapper.getItem(OUTPUT).isEmpty()) return Status.COLLECT;
 		boolean empty = true;
 		for (int i = 0; i < SIZE; i++) {
@@ -113,30 +151,44 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 			empty = false;
 		}
 		if (empty) return Status.EMPTY;
-		if (wrapper.getItem(PAPER).is(AdventContent.WRAPPING_PAPER)) return Status.READY;
-		return findPaper(inventory) >= 0 ? Status.FROM_INVENTORY : Status.NEED_PAPER;
+		if (isPaper(wrapper.getItem(PAPER))) return Status.READY;
+		return Status.NEED_PAPER;
 	}
 
-	@Override public boolean clickMenuButton(Player player, int style) {
+	public Status status() {
+		Status status = machineStatus(wrapper);
+		return status == Status.NEED_PAPER && findPaper(inventory) >= 0 ? Status.FROM_INVENTORY : status;
+	}
+
+	public static void wrapPowered(PresentBlockEntity machine) {
+		if (machineStatus(machine) == Status.READY) {
+			pack(machine, machine.removeItem(PAPER, 1), "");
+		}
+	}
+
+	public boolean wrap(Player player, String name) {
 		if (!(wrapper instanceof PresentBlockEntity machine) || !(player.level() instanceof ServerLevel level)
-				|| player.isSpectator() || !stillValid(player) || style < 0 || style >= STYLES.size()) return false;
+				|| player.isSpectator() || !stillValid(player)) return false;
 		Status state = status();
 		if (state != Status.READY && state != Status.FROM_INVENTORY) return false;
-		if (state == Status.FROM_INVENTORY) inventory.removeItem(findPaper(inventory), 1);
-		else wrapper.removeItem(PAPER, 1);
-		var contents = new ArrayList<ItemStack>();
-		for (int i = 0; i < SIZE; i++) {
-			if (i != OUTPUT && i != PAPER && !wrapper.getItem(i).isEmpty()) contents.add(wrapper.removeItemNoUpdate(i));
-		}
-		wrapper.setItem(OUTPUT, wrapped(STYLES.get(style), contents));
+		ItemStack paper = state == Status.FROM_INVENTORY ? inventory.removeItem(findPaper(inventory), 1) : wrapper.removeItem(PAPER, 1);
+		pack(wrapper, paper, StringUtil.filterText(name).trim());
 		PresentBlock.burstConfetti(level, machine.getBlockPos());
 		broadcastChanges();
 		return true;
 	}
 
-	public static ItemStack wrapped(Block style, List<ItemStack> contents) {
-		ItemStack present = new ItemStack(style);
+	private static void pack(Container wrapper, ItemStack paper, String name) {
+		var contents = new ArrayList<ItemStack>();
+		for (int i = 0; i < SIZE; i++) {
+			if (i != OUTPUT && i != PAPER && !wrapper.getItem(i).isEmpty()) contents.add(wrapper.removeItemNoUpdate(i));
+		}
+		ItemStack present = new ItemStack(AdventContent.PAPER_TO_PRESENT.get(paper.getItem()));
 		present.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents));
-		return present;
+		if (!name.isBlank()) {
+			present.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+			if (AdventStorage.validRecipient(name)) present.set(AdventStorage.RECIPIENT, name);
+		}
+		wrapper.setItem(OUTPUT, present);
 	}
 }

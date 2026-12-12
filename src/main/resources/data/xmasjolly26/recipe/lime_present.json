@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmasjolly26:lime_wrapping_paper",
+    "xmasjolly26:ribbon",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "xmasjolly26:lime_present",
+    "count": 1
+  }
+}

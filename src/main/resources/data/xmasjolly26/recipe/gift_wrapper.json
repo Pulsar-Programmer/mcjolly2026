@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:hopper",
     "minecraft:redstone",
-    "xmasjolly26:wrapping_paper",
+    "#xmasjolly26:wrapping_papers",
     "xmasjolly26:toymakers_workbench"
   ],
   "result": {

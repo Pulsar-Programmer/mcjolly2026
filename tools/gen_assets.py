@@ -469,6 +469,17 @@ ORNAMENT_GLASS = {
 }
 
 
+# Use the same color families as the ornaments, with contrasting ribbon and print.
+for color, (_, shadow, mid, light, highlight) in ORNAMENT_GLASS.items():
+    if color in WRAPPING or color == 'gold':
+        continue
+    WRAPPING[color] = (mid, shadow if color in ('white', 'yellow', 'lime', 'light_gray') else light)
+    trim = ('green' if color in ('white', 'lime', 'yellow', 'light_blue') else
+            'blue' if color in ('orange', 'magenta', 'pink', 'cyan', 'brown') else 'red')
+    RIBBONS[color] = RIBBONS[trim]
+    WRAP_PATTERNS[color] = WRAP_PATTERNS[trim]
+
+
 def ornament_block(color):
     c = Canvas(32, 32)
     glass = tuple(map(hexrgb, ORNAMENT_GLASS[color]))
@@ -694,10 +705,6 @@ def recipes():
                       [f'#{NS}:dyeable_ornaments', f'minecraft:{dye}'], f'{NS}:{color}_ornament')
         shaped(f'{color}_ornament', 'building', ['S', 'G', 'D'],
                {'S': 'minecraft:string', 'G': 'minecraft:glass', 'D': f'minecraft:{dye}'}, f'{NS}:{color}_ornament')
-    for color, dye in (('red', 'red_dye'), ('green', 'green_dye'), ('blue', 'blue_dye')):
-        shaped(f'{color}_present', 'building', ['PDP', 'DCD', 'PDP'],
-               {'P': 'minecraft:paper', 'D': f'minecraft:{dye}', 'C': 'minecraft:chest'}, f'{NS}:{color}_present')
-
     shaped('gingerbread_block', 'building', ['CC', 'CC'], {'C': f'{NS}:gingerbread_cookie'}, f'{NS}:gingerbread_block')
     shaped('gingerbread_stairs', 'building', ['G  ', 'GG ', 'GGG'], {'G': f'{NS}:gingerbread_block'},
            f'{NS}:gingerbread_stairs', 4)
@@ -744,7 +751,8 @@ def count_pool(item, lo, hi, looting=True):
     return {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': item, 'modifier': modifiers}]}
 
 
-BLOCKS = ['red_present', 'green_present', 'blue_present', 'gingerbread_block', 'gingerbread_stairs',
+PRESENTS = [f'{c}_present' for c in WRAPPING]
+BLOCKS = PRESENTS + ['gingerbread_block', 'gingerbread_stairs',
           'gingerbread_slab', 'fairy_lights'] + [f'{c}_ornament' for c in ORNAMENT_GLASS]
 
 
@@ -765,8 +773,7 @@ def tags():
     tag('item', NS, 'repairs_frost_sword', [f'{NS}:krampus_chain'])
     tag('item', 'minecraft', 'swords', [f'{NS}:frost_sword'])
     tag('block', 'minecraft', 'mineable/axe',
-        [f'{NS}:{b}' for b in ('red_present', 'green_present', 'blue_present', 'gingerbread_block',
-                                'gingerbread_stairs', 'gingerbread_slab', 'christmas_tree')])
+        [f'{NS}:{b}' for b in [*PRESENTS, 'gingerbread_block', 'gingerbread_stairs', 'gingerbread_slab', 'christmas_tree']])
     tag('block', 'minecraft', 'mineable/pickaxe', [f'{NS}:{c}_ornament' for c in ORNAMENT_GLASS])
     tag('item', NS, 'dyeable_ornaments', [f'{NS}:{c}_ornament' for c in ORNAMENT_GLASS if c != 'gold'])
     tag('block', 'minecraft', 'stairs', [f'{NS}:gingerbread_stairs'])
@@ -790,9 +797,7 @@ def lang():
         'item.xmasjolly26.elf_spawn_egg': 'Elf Spawn Egg',
         'item.xmasjolly26.reindeer_spawn_egg': 'Reindeer Spawn Egg',
         'item.xmasjolly26.krampus_spawn_egg': 'Krampus Spawn Egg',
-        'block.xmasjolly26.red_present': 'Red Present',
-        'block.xmasjolly26.green_present': 'Green Present',
-        'block.xmasjolly26.blue_present': 'Blue Present',
+        **{f'block.{NS}.{name}': name.replace('_', ' ').title() for name in PRESENTS},
         'block.xmasjolly26.gingerbread_block': 'Gingerbread Block',
         'block.xmasjolly26.gingerbread_stairs': 'Gingerbread Stairs',
         'block.xmasjolly26.gingerbread_slab': 'Gingerbread Slab',

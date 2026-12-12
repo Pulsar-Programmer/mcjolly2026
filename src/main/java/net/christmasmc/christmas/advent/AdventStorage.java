@@ -38,10 +38,8 @@ public final class AdventStorage {
 	public static void initialize() {}
 
 	public static boolean isGift(ItemStack stack) {
-		return stack.is(net.christmasmc.christmas.registry.ModBlocks.RED_PRESENT.asItem())
-				|| stack.is(net.christmasmc.christmas.registry.ModBlocks.BLUE_PRESENT.asItem())
-				|| stack.is(net.christmasmc.christmas.registry.ModBlocks.GREEN_PRESENT.asItem())
-				|| stack.is(AdventContent.GOLDEN_PRESENT.asItem());
+		return stack.getItem() instanceof net.minecraft.world.item.BlockItem item
+				&& AdventContent.PAPER_TO_PRESENT.containsValue(item.getBlock());
 	}
 
 	public static boolean validRecipient(String name) {
@@ -80,7 +78,8 @@ public final class AdventStorage {
 	private static <T extends BlockEntity> BlockEntityTicker<T> ticker(Level level, BlockEntityType<T> type) {
 		if (level.isClientSide() || type != ModBlockEntities.PRESENT) return null;
 		return (world, pos, state, entity) -> {
-			if (world.getGameTime() % 20 == 0 && world instanceof ServerLevel server && entity instanceof PresentBlockEntity storage) {
+			if ((state.is(AdventContent.WRAPPER) || world.getGameTime() % 20 == 0)
+					&& world instanceof ServerLevel server && entity instanceof PresentBlockEntity storage) {
 				storage.tickAdventStorage(server);
 			}
 		};

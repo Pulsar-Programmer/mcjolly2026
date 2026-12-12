@@ -9,6 +9,7 @@ import net.minecraft.references.BlockItemId;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -23,9 +24,12 @@ import net.christmasmc.christmas.block.PresentBlock;
 
 public final class ModBlocks {
 	// Presents: hold 27 stacks like a chest and burst into confetti when opened.
-	public static final Block RED_PRESENT = register("red_present", PresentBlock::new, presentProperties(MapColor.COLOR_RED));
-	public static final Block GREEN_PRESENT = register("green_present", PresentBlock::new, presentProperties(MapColor.COLOR_GREEN));
-	public static final Block BLUE_PRESENT = register("blue_present", PresentBlock::new, presentProperties(MapColor.COLOR_BLUE));
+	public static final ColorCollection<Block> PRESENTS = ColorCollection.zipMap(ColorCollection.NAMES,
+			MapColor.DYE_TO_DEFAULT_COLOR, (color, mapColor) ->
+					register(color + "_present", PresentBlock::new, presentProperties(mapColor)));
+	public static final Block RED_PRESENT = PRESENTS.red();
+	public static final Block GREEN_PRESENT = PRESENTS.green();
+	public static final Block BLUE_PRESENT = PRESENTS.blue();
 
 	// Gingerbread building set.
 	public static final Block GINGERBREAD_BLOCK = register("gingerbread_block", net.christmasmc.christmas.advent.AdventDecor.FrostedBlock::new, gingerbreadProperties());

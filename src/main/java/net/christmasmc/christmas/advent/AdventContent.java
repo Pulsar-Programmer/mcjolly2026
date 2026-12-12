@@ -57,7 +57,20 @@ public final class AdventContent {
 	public static final Item PIPING_BAG = item("piping_bag", new Item.Properties().stacksTo(1));
 	public static final Item WORKSHOP_COIN = item("workshop_coin");
 	public static final Item WINTER_SPICE = item("winter_spice");
-	public static final Item WRAPPING_PAPER = item("wrapping_paper");
+	public static final ColorCollection<Item> WRAPPING_PAPERS = ColorCollection.NAMES.map(color -> item(color + "_wrapping_paper"));
+	public static final Item GOLD_WRAPPING_PAPER = item("gold_wrapping_paper");
+	// Preserve existing stacks from the old red-dye recipe.
+	public static final Item LEGACY_PAPER = item("wrapping_paper");
+	public static final java.util.Map<Item, Block> PAPER_TO_PRESENT = paperToPresent();
+
+	private static java.util.Map<Item, Block> paperToPresent() {
+		var styles = new java.util.HashMap<Item, Block>();
+		ColorCollection.zipApply(WRAPPING_PAPERS, ModBlocks.PRESENTS, styles::put);
+		styles.put(GOLD_WRAPPING_PAPER, GOLDEN_PRESENT);
+		styles.put(LEGACY_PAPER, ModBlocks.RED_PRESENT);
+		return java.util.Map.copyOf(styles);
+	}
+
 	public static final Item RIBBON = item("ribbon");
 	public static final Item ANTLER_CROWN = armor("antler_crown", ArmorType.HELMET);
 	public static final Item STARLIGHT_CARROT = item("starlight_carrot");

@@ -4,6 +4,9 @@ import java.util.Locale;
 
 import net.christmasmc.christmas.advent.GiftWrapperMenu;
 import net.christmasmc.christmas.advent.GiftWrapperMenu.Status;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -13,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 
 public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapperMenu> {
 	private static final int GOLD = 0xffffd47c, CREAM = 0xfffff3d4, PINE = 0xff16483e;
-	private int style;
 	private Button wrap;
+	private EditBox name;
 
 	public GiftWrapperScreen(GiftWrapperMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, 216, 228);
@@ -24,20 +27,26 @@ public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapper
 		return Component.translatable("gui.xmasjolly26.wrapper." + key);
 	}
 
-	private Component styleName() {
-		return GiftWrapperMenu.STYLES.get(style).getName();
+	@Override protected void init() {
+		String previous = name == null ? "" : name.getValue();
+		super.init();
+		name = addRenderableWidget(new EditBox(font, leftPos + 108, topPos + 55, 98, 17, label("name")));
+		name.setMaxLength(GiftWrapperMenu.MAX_NAME);
+		name.setHint(label("name"));
+		name.setValue(previous);
+		name.setTooltip(net.minecraft.client.gui.components.Tooltip.create(label("name_hint")));
+		wrap = addRenderableWidget(Button.builder(label("wrap"), button -> {
+			ClientPlayNetworking.send(new GiftWrapperMenu.WrapRequest(menu.containerId, name.getValue()));
+		}).bounds(leftPos + 108, topPos + 95, 98, 18).build());
+		updateButton();
 	}
 
-	@Override protected void init() {
-		super.init();
-		addRenderableWidget(Button.builder(styleName(), button -> {
-			style = (style + 1) % GiftWrapperMenu.STYLES.size();
-			button.setMessage(styleName());
-		}).bounds(leftPos + 108, topPos + 59, 98, 20).tooltip(label("change")).build());
-		wrap = addRenderableWidget(Button.builder(label("wrap"), button -> {
-			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, style);
-		}).bounds(leftPos + 108, topPos + 83, 98, 20).build());
-		updateButton();
+	@Override public boolean keyPressed(KeyEvent event) {
+		if (name.isFocused() && !event.isEscape() && !event.isCycleFocus()) {
+			name.keyPressed(event);
+			return true;
+		}
+		return super.keyPressed(event);
 	}
 
 	@Override protected void containerTick() {
@@ -47,6 +56,8 @@ public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapper
 
 	private void updateButton() {
 		Status status = menu.status();
+		name.active = status != Status.COLLECT;
+		if (!name.active && !name.getValue().isEmpty()) name.setValue("");
 		wrap.active = status == Status.READY || status == Status.FROM_INVENTORY;
 	}
 
@@ -60,8 +71,12 @@ public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapper
 		g.fill(x + 3, y + 19, x + 213, y + 20, GOLD);
 		g.fill(x + 3, y + 128, x + 213, y + 225, 0xff10362f);
 		g.centeredText(font, title, x + 108, y + 7, CREAM);
-		g.item(new ItemStack(GiftWrapperMenu.STYLES.get(style)), x + 13, y + 3);
-		g.item(new ItemStack(GiftWrapperMenu.STYLES.get(style)), x + 187, y + 3);
+		ItemStack preview = menu.preview();
+		if (!preview.isEmpty()) {
+			g.item(preview, x + 13, y + 3);
+			g.item(preview, x + 187, y + 3);
+		}
+		g.centeredText(font, preview.isEmpty() ? label("color") : preview.getItem().getName(preview), x + 157, y + 80, CREAM);
 		g.centeredText(font, label("gifts"), x + 55, y + 24, CREAM);
 		g.centeredText(font, label("paper"), x + 130, y + 24, CREAM);
 		g.centeredText(font, label("result"), x + 183, y + 24, GOLD);
@@ -74,7 +89,7 @@ public final class GiftWrapperScreen extends AbstractContainerScreen<GiftWrapper
 			g.fill(sx, sy, sx + 16, sy + 16, slot.index == GiftWrapperMenu.OUTPUT ? 0xff82502d : 0xff536e66);
 		}
 		Status status = menu.status();
-		g.centeredText(font, label(status.name().toLowerCase(Locale.ROOT)), x + 157, y + 110,
+		g.centeredText(font, label(status.name().toLowerCase(Locale.ROOT)), x + 157, y + 116,
 				status == Status.NEED_PAPER || status == Status.INVALID ? 0xffffaaa2 : GOLD);
 		g.text(font, playerInventoryTitle, x + 27, y + 132, CREAM, false);
 		g.text(font, label("hint"), x + 189 - font.width(label("hint")), y + 132, 0xffabd9c6, false);

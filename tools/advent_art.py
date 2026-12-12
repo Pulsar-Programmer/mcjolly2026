@@ -173,7 +173,7 @@ def starlight_blade():
     return canvas.img
 
 
-def sprite(name):
+def sprite(name, paper_palette=None):
     if name == 'north_pole_compass':
         return compass()
     if name in ARMOR_ICONS:
@@ -268,12 +268,13 @@ def sprite(name):
         line(SUN, (5, 2), (9, 2))
         poly(SUN, (7, 4), (8, 6), (10, 7), (8, 8), (7, 10), (6, 8), (5, 7), (6, 6))
         dots(CREAM, (7, 7), (3, 6))
-    elif name == 'wrapping_paper':
-        shape(PINE, (1, 13), (3, 10), (3, 4), (5, 2), (13, 2), (14, 3), (14, 5), (12, 6), (11, 12), (9, 14), (2, 14))
-        poly(GREEN, (4, 5), (12, 4), (10, 12), (3, 12))
-        line(MINT, (5, 3), (12, 3), (13, 4))
+    elif paper_palette:
+        _, edge, base, glint, accent = ('#' + shade for shade in paper_palette)
+        shape(edge, (1, 13), (3, 10), (3, 4), (5, 2), (13, 2), (14, 3), (14, 5), (12, 6), (11, 12), (9, 14), (2, 14))
+        poly(base, (4, 5), (12, 4), (10, 12), (3, 12))
+        line(glint, (5, 3), (12, 3), (13, 4))
         line(CREAM, (2, 13), (8, 13))
-        dots(ROSE, (5, 6), (8, 8), (5, 10), (10, 5))
+        dots(accent, (5, 6), (8, 8), (5, 10), (10, 5))
         dots(CREAM, (6, 6), (9, 8), (6, 10), (10, 10))
     elif name == 'ribbon':
         shape(BERRY, (1, 4), (3, 2), (6, 3), (8, 5), (11, 2), (14, 3), (15, 6), (13, 8), (10, 8), (13, 13), (10, 12), (9, 14), (7, 9), (4, 14), (4, 12), (1, 13), (5, 8), (2, 8))

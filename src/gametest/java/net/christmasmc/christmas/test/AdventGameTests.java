@@ -12,6 +12,9 @@ import net.christmasmc.christmas.advent.ToymakerMenu;
 import net.christmasmc.christmas.advent.GiftWrapperMenu;
 import net.christmasmc.christmas.block.PresentBlockEntity;
 import net.christmasmc.christmas.registry.ModItems;
+import net.christmasmc.christmas.registry.ModBlocks;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -119,29 +122,82 @@ public class AdventGameTests {
 		helper.useBlock(POS, player);
 		helper.assertTrue(player.containerMenu instanceof GiftWrapperMenu, "Wrapper must open its own menu");
 		var menu = (GiftWrapperMenu) player.containerMenu;
-		var paper = new ItemStack(AdventContent.WRAPPING_PAPER, 2);
+		var paper = new ItemStack(AdventContent.GOLD_WRAPPING_PAPER, 2);
 		helper.assertFalse(machine.canPlaceItemThroughFace(0, paper, Direction.UP), "Paper cannot clog the gift input");
 		helper.assertFalse(menu.getSlot(1).mayPlace(paper), "Output is take-only");
 		player.getInventory().setItem(9, paper);
 		menu.quickMoveStack(player, 27);
 		helper.assertTrue(machine.getItem(2).getCount() == 2, "Shift-click should stock the paper slot");
-		helper.assertFalse(menu.clickMenuButton(player, 0), "No empty presents");
+		helper.assertFalse(menu.wrap(player, ""), "No empty presents");
 		machine.setItem(0, new ItemStack(Items.COOKIE, 8));
 		machine.setItem(26, new ItemStack(Items.DIAMOND, 3));
-		helper.assertFalse(menu.clickMenuButton(player, 99), "Reject unknown colors");
-		helper.assertTrue(menu.clickMenuButton(player, 0), "Manual wrapping needs no power");
+		player.getInventory().setItem(0, new ItemStack(AdventContent.WRAPPING_PAPERS.purple()));
+		helper.assertTrue(menu.preview().is(AdventContent.GOLDEN_PRESENT.asItem()), "Paper slot overrides inventory color");
+		helper.assertTrue(menu.wrap(player, " GiftRecipient "), "Manual wrapping needs no power");
 		var result = machine.getItem(1);
+		helper.assertValueEqual(result.get(DataComponents.CUSTOM_NAME).getString(), "GiftRecipient", "Display name");
+		helper.assertValueEqual(result.get(AdventStorage.RECIPIENT), "GiftRecipient", "Recipient lock");
 		var contents = result.get(DataComponents.CONTAINER).itemCopies().toList();
 		helper.assertTrue(contents.size() == 2 && contents.get(0).getCount() == 8 && contents.get(1).getCount() == 3,
 				"Keep both stacks and their counts");
 		helper.assertFalse(menu.getSlot(0).mayPlace(result), "Cannot nest filled presents");
 		machine.setItem(0, new ItemStack(Items.COOKIE));
-		helper.assertFalse(menu.clickMenuButton(player, 1), "Do not overwrite an unclaimed gift");
+		helper.assertFalse(menu.wrap(player, ""), "Do not overwrite an unclaimed gift");
 		helper.assertTrue(machine.getItem(2).getCount() == 1 && machine.getItem(26).isEmpty(), "Use exactly one sheet");
 		menu.quickMoveStack(player, 1);
 		helper.assertTrue(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()) == 1, "Collect wrapped gift");
+		helper.assertTrue(menu.wrap(player, "Happy Holidays"), "Allow a public label");
+		helper.assertFalse(machine.getItem(1).has(AdventStorage.RECIPIENT), "Public labels must not lock gifts");
 		player.closeContainer();
 		helper.succeed();
+	}
+
+	@GameTest
+	public void matchingWrappingRecipes(GameTestHelper helper) {
+		helper.setBlock(POS, AdventContent.WRAPPER);
+		var machine = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		for (DyeColor color : DyeColor.values()) {
+			checkWrapping(helper, machine, Items.DYE.pick(color), AdventContent.WRAPPING_PAPERS.pick(color), ModBlocks.PRESENTS.pick(color));
+		}
+		checkWrapping(helper, machine, Items.GOLD_INGOT, AdventContent.GOLD_WRAPPING_PAPER, AdventContent.GOLDEN_PRESENT);
+		helper.succeed();
+	}
+
+	private static void checkWrapping(GameTestHelper helper, PresentBlockEntity machine, Item dye, Item paper, Block present) {
+		var level = helper.getLevel();
+		var sheets = CraftingInput.of(2, 2, List.of(new ItemStack(Items.PAPER), new ItemStack(Items.PAPER),
+				new ItemStack(dye), new ItemStack(AdventContent.FROSTED_SUGAR)));
+		var result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, sheets, level).orElseThrow()
+				.value().assemble(sheets);
+		helper.assertTrue(result.is(paper) && result.getCount() == 4, "Wrong paper for " + dye);
+		var gift = CraftingInput.of(3, 1, List.of(result, new ItemStack(AdventContent.RIBBON), new ItemStack(Items.CHEST)));
+		var crafted = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, gift, level).orElseThrow()
+				.value().assemble(gift);
+		helper.assertTrue(crafted.is(present.asItem()) && AdventStorage.isGift(crafted), "Wrong gift for " + paper);
+		helper.assertTrue(machine.canPlaceItemThroughFace(GiftWrapperMenu.PAPER, result, Direction.UP), "Hopper rejected " + paper);
+		machine.setItem(GiftWrapperMenu.PAPER, result);
+		machine.setItem(0, new ItemStack(Items.COOKIE));
+		GiftWrapperMenu.wrapPowered(machine);
+		helper.assertTrue(machine.removeItemNoUpdate(GiftWrapperMenu.OUTPUT).is(present.asItem()), "Wrong wrapper output for " + paper);
+	}
+
+	@GameTest
+	public void shortPulseWrapsWholeGrid(GameTestHelper helper) {
+		helper.setBlock(POS, AdventContent.WRAPPER);
+		var machine = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		machine.setItem(3, new ItemStack(Items.COOKIE, 8));
+		machine.setItem(26, new ItemStack(Items.DIAMOND, 3));
+		machine.setItem(GiftWrapperMenu.PAPER, new ItemStack(AdventContent.WRAPPING_PAPERS.cyan(), 2));
+		helper.pulseRedstone(POS.east(), 3);
+		helper.runAfterDelay(5, () -> {
+			var gift = machine.getItem(GiftWrapperMenu.OUTPUT);
+			helper.assertTrue(gift.is(ModBlocks.PRESENTS.cyan().asItem()), "Short pulse should wrap even with first slot empty");
+			var contents = gift.get(DataComponents.CONTAINER).itemCopies().toList();
+			helper.assertTrue(contents.size() == 2 && contents.getFirst().getCount() == 8 && contents.getLast().getCount() == 3,
+					"Powered wrapping should preserve every stack");
+			helper.assertTrue(machine.getItem(GiftWrapperMenu.PAPER).getCount() == 1, "Consume one sheet per gift");
+			helper.succeed();
+		});
 	}
 
 	@SuppressWarnings("removal")
@@ -162,7 +218,7 @@ public class AdventGameTests {
 		helper.setBlock(wrapper.east(), Blocks.REDSTONE_BLOCK);
 		var machine = helper.getBlockEntity(wrapper, PresentBlockEntity.class);
 		machine.setItem(0, new ItemStack(Items.DIAMOND, 5));
-		machine.setItem(2, new ItemStack(AdventContent.WRAPPING_PAPER));
+		machine.setItem(2, new ItemStack(AdventContent.GOLD_WRAPPING_PAPER));
 		machine.tickAdventStorage(helper.getLevel());
 		var wrapped = machine.getItem(1);
 		helper.assertTrue(wrapped.is(AdventContent.GOLDEN_PRESENT.asItem()), "Powered wrapper should produce a present");

@@ -17,7 +17,9 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 [Portrait server calendar](assets/mcjolly-advent-calendar.png) · [Landscape server calendar](assets/mcjolly-advent-calendar-alternate.png)
 
 - At the Toymaker’s Workbench, put Peppermint Shards in the catalyst slot. Each advanced craft consumes one shard.
-- Rename a present to the recipient’s Minecraft username in an anvil, then place it. A powered Gift Wrapper uses slot 1 for the item stack, slot 2 for the finished gift and slot 3 for Wrapping Paper.
+- The Gift Wrapper previews the present that matches your wrapping paper. Put a sheet in the paper slot to choose a color. If the slot is empty, **Wrap gift** uses the first wrapping paper in your inventory.
+- In the Gift Wrapper, enter a Minecraft username before clicking **Wrap gift** to lock the placed present to that player. Leave the name blank or use a label with spaces for a public gift. Anvils still work too.
+- For redstone wrapping, put Wrapping Paper in the paper slot, close the menu and press a button. The wrapper packs the entire grid into one unnamed present in the paper’s color using one sheet. Hoppers feed gifts into slot 1 and paper into slot 3, and extract the result from slot 2 below.
 - Use a harness on a tamed reindeer you own, then use it on the sleigh. When paired with an ordinary reindeer, the red-nosed one leads regardless of hitch order. Sneak-click the sleigh to open an attached Gift Sack. Sneak-click with shears to unhitch your reindeer.
 - Feed a **tamed** reindeer one Starlight Carrot for a permanent boost to running and jumping. Each upgraded reindeer adds 25% to sleigh acceleration and top speed on land and to forward flight speed (50% for two). Craft one with a golden carrot, Peppermint Shard, glowstone dust and Winter Spice in any arrangement.
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
@@ -116,7 +118,8 @@ Supply the scene number as `-PqaScene=2` through `-PqaScene=10` to jump directly
 
 ### Blocks
 - **Ornaments** unlock on Advent day 3. Stack string, a glass block and any dye vertically in a crafting table. Use a gold nugget in place of dye for a metallic gold ornament. Combine any non-gold ornament with a dye in any arrangement to recolor it. Ornaments stand on blocks or hang like lanterns and emit light level 6.
-- **Presents** (red, green, blue): paper, dye and a chest (`PDP / DCD / PDP`). Hold 27 slots of items, like a chest. Opening one bursts it into confetti with a jingle. Breaking one drops what's inside.
+- **Wrapping paper** comes in all 16 dye colors plus gold. Combine two paper, one Frosted Sugar and one dye or gold ingot in any order to make four matching sheets.
+- **Presents** use one matching sheet of wrapping paper, one ribbon and one chest in any order. Dyed presents hold 27 stacks and golden presents hold 54. Opening one releases confetti with a jingle. Breaking one drops what’s inside.
 - **Gingerbread block:** 4 cookies in a square. Plus **gingerbread stairs** (6 blocks makes 4) and **slabs** (3 blocks makes 6).
 - **Fairy lights:** 3 glowstone dust + 3 string + 3 of any dye makes 3. A thin strand that hangs flat on a wall, like a ladder, and gives light 10.
 
@@ -147,7 +150,7 @@ Spawn eggs for all three mobs are in the Christmas creative tab.
 ## Choices I made where the feature list didn't say
 
 - Recipe outputs: candy cane, hot cocoa, ornament and present make 1 each. Fairy lights make 3, stairs 4, slabs 6.
-- Ornaments come in all 16 dye colors plus gold. Deck the Halls still requires red, green, blue and gold ornaments and fairy lights. Presents use red, green or blue dye.
+- Ornaments come in all 16 dye colors plus gold. Deck the Halls still requires red, green, blue and gold ornaments and fairy lights.
 - The elf's trade is a right-click gift for one emerald, rather than a full villager trading screen.
 - Krampus rarity: spawn weight 3 in snowy biomes plus an extra 1-in-6 roll. It needs darkness like any monster, so it mostly shows up at night, and it never spawns on Peaceful.
 - The Frost sword and Sleigh recipes are my own, since the list only said what they're made from.

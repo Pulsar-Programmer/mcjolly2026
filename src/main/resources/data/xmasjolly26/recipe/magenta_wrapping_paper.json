@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:magenta_dye",
+    "xmasjolly26:frosted_sugar"
+  ],
+  "result": {
+    "id": "xmasjolly26:magenta_wrapping_paper",
+    "count": 4
+  }
+}

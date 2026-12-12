@@ -4,11 +4,11 @@
   "ingredients": [
     "minecraft:paper",
     "minecraft:paper",
-    "minecraft:red_dye",
+    "minecraft:lime_dye",
     "xmasjolly26:frosted_sugar"
   ],
   "result": {
-    "id": "xmasjolly26:wrapping_paper",
+    "id": "xmasjolly26:lime_wrapping_paper",
     "count": 4
   }
 }

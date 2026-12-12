@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xmasjolly26:item/light_gray_wrapping_paper"
+  }
+}
