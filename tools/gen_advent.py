@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from advent_armor import wearable
 from advent_art import block_art, compass, cozy, gold_present, icicle_bow, sprite
 from advent_mobs import write_mobs
+from nutcracker import kit as nutcracker_kit
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'src/main/resources'
@@ -128,6 +129,9 @@ def bow_models():
 def icon(name):
     if name == 'icicle_bow':
         return bow_models()
+    if name == 'nutcracker_kit':
+        write(ASSET, f'models/item/{name}', nutcracker_kit(ASSET / 'textures/item'))
+        return item_model(name, f'item/{name}')
     sprite(name).save(ASSET / f'textures/item/{name}.png')
     write(ASSET, f'models/item/{name}', {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}})
     item_model(name, f'item/{name}')

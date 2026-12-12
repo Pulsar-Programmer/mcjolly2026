@@ -1,7 +1,12 @@
 package net.christmasmc.christmas.advent;
 
+import java.util.List;
+import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Monster;
@@ -18,12 +24,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SplashPotionItem;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -50,6 +61,30 @@ public final class AdventTools {
 		}
 	}
 
+	public static final class FrostbitePotion extends SplashPotionItem {
+		private static final double RADIUS = 2.75;
+
+		public FrostbitePotion(Properties properties) {
+			super(properties.component(DataComponents.POTION_CONTENTS,
+					new PotionContents(Optional.empty(), Optional.of(0x83DEFF), List.of(), Optional.empty())));
+		}
+
+		// PotionItem normally creates a water bottle and derives its name from the brew.
+		@Override public ItemStack getDefaultInstance() { return new ItemStack(this); }
+		@Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()); }
+
+		private static void splash(ServerLevel level, Projectile projectile, Vec3 point) {
+			var area = AABB.ofSize(point, RADIUS * 2, RADIUS * 2, RADIUS * 2);
+			var owner = projectile.getOwner();
+			for (var target : level.getEntitiesOfClass(LivingEntity.class, area,
+					entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
+							&& entity.getBoundingBox().distanceToSqr(point) <= RADIUS * RADIUS)) {
+				chill(target, 160);
+			}
+			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 40, .65, .35, .65, .07);
+		}
+	}
+
 	public static class Tool extends Item {
 		public Tool(Properties p) { super(p); }
 
@@ -57,8 +92,10 @@ public final class AdventTools {
 			ItemStack stack = player.getItemInHand(hand);
 			if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
 			if (stack.is(AdventContent.CHAIN_GRAPPLE)) {
-				BlockHitResult block = (BlockHitResult) player.pick(22, 0, false);
 				Vec3 origin = player.getEyePosition();
+				Vec3 aim = Entity.calculateViewVector(player.getXRot(), player.getYRot());
+				BlockHitResult block = level.clip(new ClipContext(origin, origin.add(aim.scale(22)),
+						ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 				Vec3 end = block.getLocation();
 				EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, origin, end,
 						player.getBoundingBox().expandTowards(end.subtract(origin)).inflate(1.0),
@@ -92,10 +129,6 @@ public final class AdventTools {
 				if (!player.isCreative()) ammo.shrink(1);
 				shoot(world, player, sprite, sprite == Items.BLUE_ICE ? "blue_slug" : "slug", 2.4f, null);
 				cooldown = 16;
-			} else if (stack.is(AdventContent.FROSTBITE_POTION)) {
-				shoot(world, player, Items.SPLASH_POTION, "frostbite", 0.85f, null);
-				stack.consume(1, player);
-				return InteractionResult.SUCCESS;
 			} else if (stack.is(AdventContent.NORTH_POLE_COMPASS)) {
 				AdventWorld.pointToWorkshop(serverPlayer, stack);
 				cooldown = 20;
@@ -144,12 +177,15 @@ public final class AdventTools {
 		if (!(projectile.level() instanceof ServerLevel level)) return;
 		var tags = projectile.entityTags();
 		boolean icicle = tags.contains("christmas.icicle");
-		boolean frostbite = tags.contains("christmas.frostbite");
+		if (projectile instanceof ThrownSplashPotion potion && potion.getItem().is(AdventContent.FROSTBITE_POTION)) {
+			FrostbitePotion.splash(level, projectile, hit.getLocation());
+			return;
+		}
 		boolean starlight = tags.contains("christmas.starlight");
 		boolean walnut = tags.contains("christmas.walnut");
 		boolean blue = tags.contains("christmas.blue_slug");
 		boolean slug = blue || tags.contains("christmas.slug");
-		if (!(icicle || frostbite || starlight || walnut || slug)) return;
+		if (!(icicle || starlight || walnut || slug)) return;
 		if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity target) {
 			if (slug || starlight) {
 				target.hurtServer(level, level.damageSources().mobProjectile(projectile,
@@ -159,11 +195,10 @@ public final class AdventTools {
 		}
 		BlockPos center = BlockPos.containing(hit.getLocation());
 		if (icicle || slug) freezeWater(level, center, 1, false);
-		if (frostbite || walnut) {
-			for (var entity : level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(2.75),
-					entity -> entity != projectile.getOwner() && (!walnut || entity instanceof Monster))) {
-				if (frostbite) chill(entity, 160);
-				else entity.hurtServer(level, level.damageSources().mobProjectile(projectile,
+		if (walnut) {
+			for (var entity : level.getEntitiesOfClass(Monster.class, projectile.getBoundingBox().inflate(2.75),
+					entity -> entity != projectile.getOwner())) {
+				entity.hurtServer(level, level.damageSources().mobProjectile(projectile,
 						projectile.getOwner() instanceof LivingEntity owner ? owner : null), 6);
 			}
 		}

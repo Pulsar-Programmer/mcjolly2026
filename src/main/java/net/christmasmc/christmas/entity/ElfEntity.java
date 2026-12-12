@@ -97,7 +97,6 @@ public class ElfEntity extends PathfinderMob {
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
 
-		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 4)) return InteractionResult.FAIL;
 		if (player instanceof net.minecraft.server.level.ServerPlayer trader
 				&& net.christmasmc.christmas.advent.AdventEvents.elfTrade(this, trader, held, tinker, tradeExperience)) {
 			tradeExperience++;

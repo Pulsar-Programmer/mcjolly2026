@@ -1,5 +1,6 @@
 package net.christmasmc.christmas.client.renderer;
 
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
@@ -19,7 +20,11 @@ public class ElfRenderer extends MobRenderer<ElfEntity, ElfRenderState, ElfModel
 	}
 
 	public ElfRenderer(EntityRendererProvider.Context context, String skin, float size) {
-		super(context, new ElfModel(context.bakeLayer(ModModelLayers.ELF)), 0.3f * size);
+		this(context, skin, size, ModModelLayers.ELF);
+	}
+
+	public ElfRenderer(EntityRendererProvider.Context context, String skin, float size, ModelLayerLocation layer) {
+		super(context, new ElfModel(context.bakeLayer(layer)), 0.3f * size);
 		this.texture = ChristmasMod.id("textures/entity/" + skin + ".png");
 		this.size = size;
 	}

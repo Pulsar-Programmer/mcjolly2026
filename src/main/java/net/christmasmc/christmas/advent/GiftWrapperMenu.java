@@ -70,7 +70,7 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 	public boolean uses(Container storage) { return wrapper == storage; }
 
 	@Override public boolean stillValid(Player player) {
-		return wrapper.stillValid(player) && AdventSchedule.unlocked(player.level(), 11);
+		return wrapper.stillValid(player);
 	}
 
 	@Override public ItemStack quickMoveStack(Player player, int index) {

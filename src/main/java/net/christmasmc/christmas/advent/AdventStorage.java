@@ -62,8 +62,7 @@ public final class AdventStorage {
 		}
 
 		@Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-			if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof PresentBlockEntity storage
-					&& AdventSchedule.unlocked(level, 5)) {
+			if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof PresentBlockEntity storage) {
 				if (!storage.isEmpty()) AdventSchedule.progress(serverPlayer, "signed_sealed_delivered", "stocking");
 				player.openMenu(storage);
 			}

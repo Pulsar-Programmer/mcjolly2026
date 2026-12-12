@@ -51,19 +51,14 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			server.runCommand("christmas day 3");
 			server.runCommand("setblock 0 182 3 christmas:toymakers_workbench");
 			connection.waitForChunksRender();
-			context.waitFor(client -> benchLocked(client.player));
-
-			var input = context.getInput();
-			input.lookAt(new BlockPos(0, 182, 3));
-			input.pressKey(options -> options.keyUse);
-			context.waitTicks(5);
-			check(context.computeOnClient(client -> client.gui.screen() == null), "Day 3 must refuse to open the workbench");
-			server.runCommand("christmas day 4");
-			context.waitFor(client -> !benchLocked(client.player));
 			server.runCommand("item replace entity @a hotbar.1 with christmas:permafrost_ore");
 			server.runCommand("item replace entity @a hotbar.2 with christmas:peppermint_shard");
 			context.waitFor(client -> client.player.getInventory().countItem(AdventContent.PEPPERMINT_SHARD) == 1
-					&& client.player.getInventory().countItem(AdventContent.PERMAFROST_ORE.asItem()) == 1);
+					&& client.player.getInventory().countItem(AdventContent.PERMAFROST_ORE.asItem()) == 1
+					&& !benchHasLockedTooltip(client.player));
+
+			var input = context.getInput();
+			input.lookAt(new BlockPos(0, 182, 3));
 			input.pressKey(options -> options.keyUse);
 			context.waitForScreen(ToymakerScreen.class);
 			testWorkbenchCraft(context, world);
@@ -71,8 +66,9 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			context.waitTick();
 			context.takeScreenshot("toymaker");
 
-			server.runCommand("christmas day 3");
-			context.waitFor(client -> client.gui.screen() == null && benchLocked(client.player));
+			context.runOnClient(client -> client.player.closeContainer());
+			context.waitFor(client -> client.gui.screen() == null);
+			server.waitFor(s -> connection.getServerPlayer().containerMenu == connection.getServerPlayer().inventoryMenu);
 			server.runCommand("christmas day 12");
 			server.runCommand("setblock 0 182 3 christmas:gift_wrapper");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:cookie 8");
@@ -443,9 +439,9 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		context.getInput().pressKey(options -> options.keyUse);
 	}
 
-	private static boolean benchLocked(net.minecraft.world.entity.player.Player player) {
+	private static boolean benchHasLockedTooltip(net.minecraft.world.entity.player.Player player) {
 		return new ItemStack(AdventContent.WORKBENCH).getTooltipLines(Item.TooltipContext.EMPTY, player, TooltipFlag.NORMAL)
-				.stream().anyMatch(line -> line.getString().contains("Unlocks Dec 16"));
+				.stream().anyMatch(line -> line.getString().contains("Unlocks Dec"));
 	}
 
 	private static void check(boolean condition, String message) {

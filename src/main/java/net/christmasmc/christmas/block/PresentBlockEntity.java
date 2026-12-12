@@ -104,8 +104,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	}
 
 	@Override public int[] getSlotsForFace(Direction side) {
-		int unlockDay = AdventSchedule.itemDay(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()));
-		if (isLockedGift() || !AdventSchedule.unlocked(getLevel(), unlockDay)) return new int[0];
+		if (isLockedGift()) return new int[0];
 		if (getBlockState().is(AdventContent.WRAPPER)) return side == Direction.DOWN ? new int[]{1} : new int[]{0, 2};
 		return java.util.stream.IntStream.range(0, items.size()).toArray();
 	}
@@ -119,7 +118,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	}
 
 	public void tickAdventStorage(ServerLevel level) {
-		if (getBlockState().is(AdventContent.STOCKING) && AdventSchedule.unlocked(level, 5)) {
+		if (getBlockState().is(AdventContent.STOCKING)) {
 			long day = Math.floorDiv(level.getOverworldClockTime(), 24_000);
 			if (day > lastStocked && isEmpty()) {
 				var loot = new ItemStack(level.getRandom().nextBoolean() ? AdventContent.WORKSHOP_COIN : Items.COOKIE, 2);
@@ -128,7 +127,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 				setChanged();
 			}
 		}
-		if (getBlockState().is(AdventContent.WRAPPER) && AdventSchedule.unlocked(level, 11)
+		if (getBlockState().is(AdventContent.WRAPPER)
 				&& level.hasNeighborSignal(getBlockPos()) && getItem(1).isEmpty()
 				&& !getItem(0).isEmpty() && GiftWrapperMenu.acceptsGift(getItem(0)) && getItem(2).is(AdventContent.WRAPPING_PAPER)
 				&& level.players().stream().noneMatch(player -> player.containerMenu instanceof GiftWrapperMenu menu && menu.uses(this))) {

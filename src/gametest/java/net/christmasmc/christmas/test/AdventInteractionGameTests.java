@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
@@ -41,6 +42,48 @@ import net.minecraft.world.phys.Vec3;
 public class AdventInteractionGameTests {
 	private static final BlockPos POS = new BlockPos(3, 1, 3);
 	private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
+
+	@GameTest
+	public void frostbiteKeepsItsBottleAndSplashesAtImpact(GameTestHelper helper) {
+		var player = player(helper);
+		player.setXRot(90);
+		helper.setBlock(POS.south().below(), Blocks.STONE);
+		var nearby = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
+		var distant = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north(2).west(2));
+		var bottle = AdventContent.FROSTBITE_POTION.getDefaultInstance();
+		bottle.set(DataComponents.CUSTOM_NAME, Component.literal("Deep Freeze"));
+		var expected = bottle.copy();
+		player.setItemInHand(HAND, bottle);
+		player.gameMode.useItem(player, helper.getLevel(), bottle, HAND);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "Survival should consume the bottle");
+		var shots = helper.getEntities(EntityTypes.SPLASH_POTION);
+		helper.assertValueEqual(shots.size(), 1, "Thrown splash potions");
+		var shot = shots.getFirst();
+		helper.assertTrue(ItemStack.matches(expected, shot.getItem()), "Flight should preserve the named Frostbite bottle");
+		helper.succeedWhen(() -> {
+			helper.assertTrue(shot.isRemoved(), "The bottle should break on the ground");
+			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.getTicksFrozen() > 0,
+					"The splash should slow and freeze nearby mobs");
+			helper.assertFalse(player.hasEffect(MobEffects.SLOWNESS), "The thrower should be safe");
+			helper.assertFalse(distant.hasEffect(MobEffects.SLOWNESS), "The splash should have a limited radius");
+		});
+	}
+
+	@GameTest
+	public void chainGrapplePullsMobAfterTurning(GameTestHelper helper) {
+		var player = player(helper);
+		var cow = helper.spawnWithNoFreeWill(EntityTypes.COW, POS.north(2));
+		double startDistance = cow.distanceToSqr(player);
+		hold(player, AdventContent.CHAIN_GRAPPLE, 1);
+		player.setOldPosAndRot();
+		player.setYRot(180);
+		player.setXRot(12);
+		player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), HAND);
+
+		helper.assertTrue(cow.hasEffect(MobEffects.SLOWNESS), "The grapple should chill the mob in the player's current aim");
+		helper.succeedWhen(() -> helper.assertTrue(cow.distanceToSqr(player) < startDistance - 1,
+				"The grapple should move the mob toward the player"));
+	}
 
 	@GameTest
 	public void icicleBowChargesAndKeepsItsFrostEffect(GameTestHelper helper) {

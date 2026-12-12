@@ -48,7 +48,7 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
 		registerRenderer(ModEntities.SLEIGH, SleighRenderer::new);
 		registerRenderer(AdventEntities.SANTA, context -> new ElfRenderer(context, "santa", 1.35f));
-		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", 1.1f));
+		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", .95f, ModModelLayers.NUTCRACKER));
 		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
 		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
@@ -68,10 +68,6 @@ public class ChristmasModClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> adventDay = -1);
 		ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> {
 			var item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-			int required = AdventSchedule.itemDay(item);
-			if (required > 0 && required > adventDay)
-				lines.add(Component.translatable("item.christmas.advent.locked", required + 12)
-						.withStyle(net.minecraft.ChatFormatting.GOLD));
 			if (ToymakerMenu.requiresBench(item))
 				lines.add(Component.translatable("item.christmas.workbench_recipe").withStyle(net.minecraft.ChatFormatting.GRAY));
 			if (stack.has(AdventStorage.RECIPIENT))
