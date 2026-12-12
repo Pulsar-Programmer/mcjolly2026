@@ -5,7 +5,7 @@ so the UV layout of every cube always matches the texture.
 Run from the project root:  python3 tools/gen_entities.py
 Writes:
   src/client/java/net/christmasmc/christmas/client/model/{Elf,Reindeer,Krampus,Santa}Model.java
-  src/main/resources/assets/christmas/textures/entity/{elf,reindeer,krampus,santa}.png
+  src/main/resources/assets/christmas/textures/entity/{elf,reindeer,krampus,santa,santa_smile,santa_grin}.png
 """
 import math
 import os
@@ -705,12 +705,15 @@ beard = fur(hexrgb('fff6e7'), .035, .085)
 boot = bands({0: hexrgb('664239'), -1: hexrgb('211928')}, LEATHER)
 
 
-def santa_face(x, y, w, h):
-    # Snowy brows, twinkling eyes, rosy cheeks and a smile under the moustache.
-    pixel = ('ffffffffff', 'fssssssssf', 'fwwsssswwf', 'fssessessf', 'fwbessebwf',
-             'frrssssrrf', 'ffssrrssff', 'fffmmmmfff', 'ffffttffff')[y][x]
-    return hexrgb(dict(f='ebdcd0', w='fffbef', s='efad86', e='302137', b='467086',
-                       r='e7746c', m='592337', t='eb7973')[pixel])
+def santa_face(mouth, tongue):
+    rows = ('ffffffffff', 'fssssssssf', 'fwwsssswwf', 'fssssssssf', 'fwbwsswbwf',
+            'frrssssrrf', 'ffssrrssff', *mouth)
+    colors = dict(f='ebdcd0', w='fffbef', s='efad86', b='467086',
+                  r='e7746c', m='592337', d='fbd9c7', t=tongue)
+    return with_front(fleece, lambda x, y, w, h: hexrgb(colors[rows[y][x]]))
+
+
+santa_head = Cube(-5, -9, -4, 10, 9, 8, santa_face(('fffmmmmfff', 'ffffttffff'), 'eb7973'))
 
 
 def santa_coat(x, y, w, h):
@@ -767,15 +770,10 @@ santa_parts = [
         ], rot=(.09, 0, .14)),
     ]),
     Part('head', (0, -1, -1.5), [
-        Cube(-5, -9, -4, 10, 9, 8, with_front(fleece, santa_face)),
+        santa_head,
         Cube(-4, -6.9, -4.5, 3, 1, 1, beard),
         Cube(1, -6.9, -4.5, 3, 1, 1, beard),
         Cube(-1, -4.3, -5.7, 2, 2, 2, solid(hexrgb('e87c67'))),
-        Cube(-4, -2.8, -5.2, 4, 1, 2, beard),
-        Cube(0, -2.8, -5.2, 4, 1, 2, beard),
-        Cube(-5, -2, -4.6, 3, 4, 2, beard),
-        Cube(2, -2, -4.6, 3, 4, 2, beard),
-        Cube(-4, -.5, -5.0, 8, 4, 3, beard),
         Cube(-3, 2.5, -5.3, 6, 2, 3, beard),
         Cube(-1.5, 4, -5.5, 3, 2, 2, beard),
         Cube(-6, -10, -5, 12, 3, 10, fleece),
@@ -784,6 +782,17 @@ santa_parts = [
         Cube(-5, -10.5, -5.4, 3, 2, 1, solid(hexrgb('22835d'))),
         Cube(-4, -9.5, -5.9, 2, 2, 1, solid(SCARLET)),
     ], children=[
+        Part('moustache', (0, -2.8, 0), [
+            Cube(-4, 0, -5.2, 4, 1, 2, beard),
+            Cube(0, 0, -5.2, 4, 1, 2, beard),
+        ]),
+        Part('whiskers', (0, -2, 0), [
+            Cube(-5, 0, -4.6, 3, 4, 2, beard),
+            Cube(2, 0, -4.6, 3, 4, 2, beard),
+        ]),
+        Part('chin', (0, -.5, 0), [
+            Cube(-4, 0, -5, 8, 4, 3, beard),
+        ]),
         Part('hat_tip', (3, -13.5, 0), [
             Cube(-2, -5, -2, 4, 6, 4, velvet),
             Cube(0, -7, -1.5, 4, 4, 3, velvet),
@@ -800,6 +809,10 @@ SANTA_ANIM = '''	@Override
 		float stride = Mth.cos(state.walkAnimationPos * .6662f) * state.walkAnimationSpeed;
 		float sway = Mth.sin(state.ageInTicks * .1f);
 		float bounce = state.laugh;
+		// Lift the moustache and clear the corners of the widest smile.
+		moustache.y -= .6f * state.grin;
+		whiskers.y += .75f * state.grin;
+		chin.y += .5f * state.grin;
 		head.yRot = state.yRot * Mth.DEG_TO_RAD;
 		head.xRot = state.xRot * Mth.DEG_TO_RAD * .65f - .22f * bounce;
 		head.y -= .7f * bounce;
@@ -817,9 +830,15 @@ SANTA_ANIM = '''	@Override
 if __name__ == '__main__':
     write_model('SantaModel', 'SantaRenderState', 'net.christmasmc.christmas.client.state.SantaRenderState',
                 'Santa Claus in a fur-trimmed coat, carrying a sack of presents.', 'santa', santa_parts, 128, 128,
-                [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'), (['body'], 'body'), (['body', 'sack'], 'sack'),
+                [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'),
+                 (['head', 'moustache'], 'moustache'), (['head', 'whiskers'], 'whiskers'),
+                 (['head', 'chin'], 'chin'), (['body'], 'body'), (['body', 'sack'], 'sack'),
                  (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
                  (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')], SANTA_ANIM, seed=25)
+    # Reuse the packed UVs and seed so only the mouth pixels change.
+    for name, mouth in [('smile', ('fffmttmfff', 'ffffmmffff')), ('grin', ('ffmddddmff', 'fffmttmfff'))]:
+        santa_head.paint = santa_face(mouth, 'ae5158')
+        render_texture(santa_parts, 128, 128, seed=25).save(os.path.join(TEX_DIR, f'santa_{name}.png'))
 
 if __name__ == '__main__':
     print('entity models and textures written')
