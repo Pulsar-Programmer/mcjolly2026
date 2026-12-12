@@ -439,18 +439,36 @@ def block_art(name, vanilla=None):
             d.polygon(points, fill=middle, outline=dark)
             d.line([(x + 1, y + 2), (x + 2, y + 1 if peppermint else y + 2)], fill=light)
             d.point((x + 2, y + 3), fill=ROSE if peppermint else BLUE)
-    elif name == 'snowglobe':
-        image.paste((64, 128, 161, 57), (0, 0, 16, 16))
-        d.rectangle((0, 0, 15, 15), outline=(156, 216, 229, 205))
-        d.line([(2, 5), (2, 2), (5, 2)], fill=(220, 251, 247, 214))
-        d.line([(13, 5), (13, 8)], fill=(167, 224, 229, 115))
-        d.polygon([(1, 12), (5, 11), (9, 12), (14, 10), (14, 13), (1, 13)], fill=SNOW)
-        d.polygon([(7, 5), (10, 8), (9, 8), (12, 11), (4, 11), (6, 8), (5, 8)], fill=PINE)
-        d.line([(7, 6), (6, 8), (8, 8)], fill=MINT)
-        d.point([(4, 4), (8, 3), (11, 5), (3, 8), (12, 9)], fill=SNOW)
-        d.line((0, 13, 15, 13), fill=GOLD)
-        d.line((0, 14, 15, 14), fill=LEATHER)
-        d.line((0, 15, 15, 15), fill=INK)
+    elif name in ('snowglobe', 'snowglobe_top'):
+        image.paste((84, 177, 209, 32), (0, 0, 16, 16))
+        d.rectangle((0, 0, 15, 15), outline=(140, 217, 233, 162))
+        for x, y in [(1, 1), (14, 1), (1, 14), (14, 14)]:
+            d.point((x, y), fill=(206, 247, 255, 182))
+        d.line((2, 5, 5, 2), fill=(239, 255, 255, 210))
+        d.line((2, 8, 4, 6), fill=(196, 246, 255, 116))
+        d.line((11, 13, 13, 11), fill=(197, 246, 255, 144))
+        if name == 'snowglobe':
+            d.point([(3, 11), (6, 4), (10, 2), (13, 6), (11, 9), (5, 13)], fill=SNOW)
+    elif name == 'snowglobe_scene':
+        # UV regions used by the pedestal, fir, snow and star.
+        image.paste(LEATHER, (0, 0, 16, 16))
+        for y, color in enumerate([GOLD, LEATHER, '#673343', INK]):
+            d.line((0, y, 15, y), fill=color)
+        for x in (1, 7, 13):
+            d.rectangle((x, 0, x + 1, 2), fill=BRASS)
+            d.line((x, 0, x, 1), fill=SUN)
+            d.point((x + 1, 1), fill=GOLD)
+        d.rectangle((0, 4, 15, 7), fill=PINE)
+        for x in range(16):
+            d.line((x, 4, x, 5 + x % 2), fill=GREEN)
+            d.line((x, 4, x, 4 + (x % 3 == 1)), fill=SNOW)
+        d.point([(2, 6), (10, 6)], fill=ROSE)
+        d.point([(5, 5), (13, 5)], fill=SUN)
+        d.rectangle((0, 8, 7, 15), fill=SNOW)
+        d.point([(1, 9), (6, 10), (2, 13), (5, 14)], fill='#b6e3ef')
+        d.rectangle((8, 8, 11, 11), fill=GOLD)
+        d.rectangle((9, 8, 10, 10), fill=SUN)
+        d.rectangle((12, 8, 15, 11), fill=INK, outline='#673343')
     elif name == 'candy_cane_pillar':
         stripe = [BERRY, RED, RED, ROSE, CREAM, CREAM, CREAM, WOOL]
         for y in range(16):

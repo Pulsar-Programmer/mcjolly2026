@@ -2,7 +2,6 @@ package net.christmasmc.christmas.advent;
 
 import net.christmasmc.christmas.block.OrnamentBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -89,22 +88,35 @@ public final class AdventDecor {
 		}
 	}
 
-	public static class ParticleBlock extends Block {
-		private final ParticleOptions particle;
-		private final int radius;
-		public ParticleBlock(Properties p, ParticleOptions particle, int radius) {
-			super(p);
-			this.particle = particle;
-			this.radius = radius;
-		}
+	public static class ChimneyBlock extends Block {
+		public ChimneyBlock(Properties p) { super(p); }
+
 		@Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-			for (int i = 0; i < (radius == 0 ? 1 : 5); i++) {
-				double distance = Math.sqrt(random.nextDouble()) * radius;
+			level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + .5, pos.getY() + 1.1 + random.nextDouble(),
+					pos.getZ() + .5, 0, .06, 0);
+		}
+	}
+
+	public static class SnowglobeBlock extends Block {
+		public SnowglobeBlock(Properties p) { super(p); }
+
+		@Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+			BlockPos.MutableBlockPos column = new BlockPos.MutableBlockPos();
+			for (int i = 0; i < 10; i++) {
+				double distance = Math.sqrt(random.nextDouble()) * 6;
 				double angle = random.nextDouble() * Math.TAU;
-				double x = Math.cos(angle) * distance;
-				double z = Math.sin(angle) * distance;
-				level.addParticle(particle, pos.getX() + 0.5 + x, pos.getY() + 1.1 + random.nextDouble(),
-						pos.getZ() + 0.5 + z, 0, radius == 0 ? 0.06 : -0.07, 0);
+				double x = pos.getX() + .5 + Math.cos(angle) * distance;
+				double z = pos.getZ() + .5 + Math.sin(angle) * distance;
+
+				// Keep each flake below the first ceiling in its own column.
+				int height = 1;
+				while (height < 8 && level.isEmptyBlock(column.set(x, pos.getY() + height, z))) {
+					height++;
+				}
+				if (height == 1) continue;
+				double y = pos.getY() + 1.1 + random.nextDouble() * (height - 1.2);
+				level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z,
+						random.triangle(0, .025), -.02 - random.nextDouble() * .04, random.triangle(0, .025));
 			}
 		}
 	}
