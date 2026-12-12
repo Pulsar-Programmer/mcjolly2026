@@ -147,12 +147,11 @@ public class SleighEntity extends Boat {
 	private boolean has(int upgrade) { return (entityData.get(UPGRADES) & upgrade) != 0; }
 
 	@Override public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-		if (!AdventSchedule.unlocked(level(), 7)) return InteractionResult.FAIL;
 		ItemStack stack = player.getItemInHand(hand);
 		int flag = stack.is(AdventContent.JINGLE_BELL_BUMPER) ? BUMPER : stack.is(AdventContent.GIFT_SACK) ? SACK
 				: stack.is(AdventContent.STARDUST) ? FLIGHT : 0;
 		if (flag != 0) {
-			if (has(flag) || flag == FLIGHT && !AdventSchedule.unlocked(level(), 12)) return InteractionResult.FAIL;
+			if (has(flag)) return InteractionResult.FAIL;
 			if (player instanceof ServerPlayer serverPlayer) {
 				if (flag == FLIGHT && !hasRedNose(serverPlayer.level())) {
 					serverPlayer.sendSystemMessage(Component.literal("Hitch a red-nosed reindeer before applying Stardust."), true);
@@ -243,12 +242,6 @@ public class SleighEntity extends Boat {
 	}
 
 	private void updateTeamAndBumper(ServerLevel level) {
-		if (!AdventSchedule.unlocked(level, 7)) {
-			if (entityData.get(FLYING)) setNoGravity(false);
-			entityData.set(FLYING, false);
-			entityData.set(TEAM_SIZE, 0);
-			return;
-		}
 		if (firstDeer != null && level.getEntity(firstDeer) instanceof ReindeerEntity deadFirst && !deadFirst.isAlive()) {
 			firstDeer = secondDeer;
 			secondDeer = null;
@@ -267,7 +260,7 @@ public class SleighEntity extends Boat {
 		if (second != null) second.setHitchedSleighId(getId());
 		placeDeer(first, 2.3, second == null ? 0 : -.62, driving);
 		placeDeer(second, 2.3, .62, driving);
-		boolean flying = driving && has(FLIGHT) && hasRedNose(level) && AdventSchedule.unlocked(level, 12);
+		boolean flying = driving && has(FLIGHT) && hasRedNose(level);
 		if (flying || entityData.get(FLYING)) setNoGravity(flying);
 		entityData.set(FLYING, flying);
 		if (flying && !onGround() && tickCount % 4 == 0) {

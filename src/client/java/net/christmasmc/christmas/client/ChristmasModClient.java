@@ -64,10 +64,6 @@ public class ChristmasModClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> adventDay = -1);
 		ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> {
 			var item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-			int required = AdventSchedule.itemDay(item);
-			if (required > 0 && required > adventDay)
-				lines.add(Component.translatable("item.christmas.advent.locked", required + 12)
-						.withStyle(net.minecraft.ChatFormatting.GOLD));
 			if (ToymakerMenu.requiresBench(item))
 				lines.add(Component.translatable("item.christmas.workbench_recipe").withStyle(net.minecraft.ChatFormatting.GRAY));
 			if (stack.has(AdventStorage.RECIPIENT))

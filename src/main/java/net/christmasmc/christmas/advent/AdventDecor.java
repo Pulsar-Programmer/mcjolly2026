@@ -72,7 +72,6 @@ public final class AdventDecor {
 	public static class WorkbenchBlock extends CraftingTableBlock {
 		public WorkbenchBlock(Properties p) { super(p); }
 		@Override protected net.minecraft.world.MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-			if (!AdventSchedule.unlocked(level, 4)) return null;
 			return new net.minecraft.world.SimpleMenuProvider((id, inventory, player) ->
 					new ToymakerMenu(id, inventory, net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)),
 					net.minecraft.network.chat.Component.translatable("block.christmas.toymakers_workbench"));
