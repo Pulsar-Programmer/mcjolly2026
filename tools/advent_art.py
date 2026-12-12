@@ -2,6 +2,7 @@
 from PIL import Image, ImageDraw
 
 from advent_armor import ARMOR_ICONS, armor_icon
+from pixel import Canvas, hexrgb, outline
 
 INK = '#332437'
 GOLD = '#e5aa4d'
@@ -141,11 +142,44 @@ def icicle_bow(stage=0):
     return image
 
 
+def starlight_blade():
+    """Vanilla-style sword: night-blue blade with a squared tip and two star glints, a gold
+    tapered guard and pommel, and a stick handle. 'o' fills the tip's top-right corner."""
+    rows = [
+        "...............o",
+        ".............WW.",
+        "............Wmd.",
+        "...........Wmd..",
+        "..........WSd...",
+        ".........Wmd....",
+        "...a....lmd.....",
+        "....a..lSD......",
+        "....bblmD.......",
+        ".....cb.........",
+        ".....Lcc........",
+        "....B..ec.......",
+        "...L.....e......",
+        ".ab.............",
+        ".ce.............",
+        "................",
+    ]
+    palette = {'W': 'eef0ff', 'l': 'b4bcff', 'm': '4650c8', 'd': '2a2f8a', 'D': '181a52', 'S': 'fff1a0', 'a': 'fff0a8', 'b': 'f2c14e', 'c': 'c98a2c', 'e': '8f5a1c', 'L': '8a5a33', 'B': '5a3a1f', 'o': '0e0b24'}
+    canvas = Canvas(16, 16)
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key != '.':
+                canvas.set(x, y, hexrgb(palette[key]))
+    outline(canvas, hexrgb('0e0b24'))
+    return canvas.img
+
+
 def sprite(name):
     if name == 'north_pole_compass':
         return compass()
     if name in ARMOR_ICONS:
         return armor_icon(name)
+    if name == 'starlight_blade':
+        return starlight_blade()
 
     image = Image.new('RGBA', (16, 16))
     d = ImageDraw.Draw(image)
@@ -357,25 +391,6 @@ def sprite(name):
         shape(GOLD, (11, 0), (12, 3), (15, 4), (13, 6), (13, 9), (10, 7), (7, 8), (8, 5), (7, 3), (10, 3))
         sparkle(SUN, 11, 4)
         dots(ICE, (4, 5), (14, 11))
-    elif name == 'starlight_blade':
-        pixels([
-            ".............###",
-            "............#sw#",
-            "...........#swi#",
-            "........y.#swiv#",
-            ".......ywy#wiv#.",
-            "........y#wiv#..",
-            "....#...#wiv#...",
-            "...#g#.#wiv#....",
-            "...#yg#wiv#.....",
-            "....#gyiv#......",
-            ".....#wygg#.....",
-            "....#bg##yg#....",
-            "...#bg#..##.....",
-            "..#bg#..........",
-            ".#yg#...........",
-            "..##............",
-        ], {'s': SNOW, 'w': ICE, 'i': '#8b90df', 'v': '#574a98', 'g': GOLD, 'y': SUN, 'b': LEATHER})
     elif name == 'miracle_bell':
         shape(BRASS, (6, 4), (6, 2), (7, 1), (9, 1), (10, 2), (10, 4))
         dots(SUN, (7, 2))

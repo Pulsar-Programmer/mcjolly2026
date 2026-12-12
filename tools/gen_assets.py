@@ -160,26 +160,27 @@ def krampus_chain():
 
 
 def frost_sword():
+    # Vanilla-style sword: ice blade with a light upper edge and a squared tip,
+    # a short guard and a stick handle. 'o' fills the tip's top-right corner.
     return item_sprite([
+        "...............o",
+        ".............lW.",
+        "............Wmd.",
+        "...........lmd..",
+        "..........Wmd...",
+        ".........lmd....",
+        "........Wmd.....",
+        "....l..lmd......",
+        "....mmlmD.......",
+        ".....dm.........",
+        ".....Ldd........",
+        "....B..DD.......",
+        "...L............",
+        ".lm.............",
+        ".dD.............",
         "................",
-        ".............hh.",
-        "............hir.",
-        "...........hifr.",
-        "..........hifr..",
-        ".........hihr...",
-        "........hiffr...",
-        "...h...hifr.....",
-        "...is.hifr......",
-        "...rfhifr.......",
-        "....Schr........",
-        "....bSffi.......",
-        "...Lb..sr.......",
-        "..bL............",
-        ".ic.............",
-        "................",
-    ], {'h': 'edfcff', 'i': 'a1edef', 'f': '58c3dd', 'r': '397da8',
-        'l': 'b1a5c2', 's': '827895', 'S': '5e536f', 'c': '5bd9e5',
-        'b': '624653', 'L': '9a6770'}, edge='282a45')
+    ], {'W': 'ffffff', 'l': 'c8f4ff', 'm': '7fd8f0', 'd': '3ea5cf', 'D': '2a6fa3', 'L': '8a5a33', 'B': '5a3a1f', 'o': '16203d'},
+        edge='16203d')
 
 
 def sleigh_item():
