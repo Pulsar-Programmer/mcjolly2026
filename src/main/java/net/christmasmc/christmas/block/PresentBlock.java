@@ -50,7 +50,7 @@ public class PresentBlock extends BaseEntityBlock {
 			}
 			present.prepareLoot(serverLevel);
 			player.openMenu(present);
-			burstConfetti(serverLevel, pos);
+			if (!state.is(AdventContent.WRAPPER)) burstConfetti(serverLevel, pos);
 		}
 
 		return InteractionResult.SUCCESS;

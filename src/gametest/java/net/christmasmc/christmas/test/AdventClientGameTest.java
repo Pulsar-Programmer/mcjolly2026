@@ -8,6 +8,8 @@ import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.AdventWorld;
 import net.christmasmc.christmas.advent.ToymakerMenu;
 import net.christmasmc.christmas.client.ToymakerScreen;
+import net.christmasmc.christmas.client.GiftWrapperScreen;
+import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.entity.KrampusMove;
 import net.christmasmc.christmas.entity.SleighEntity;
@@ -66,8 +68,30 @@ public class AdventClientGameTest implements FabricClientGameTest {
 
 			context.runOnClient(client -> client.player.closeContainer());
 			context.waitFor(client -> client.gui.screen() == null);
-			server.runCommand("setblock 0 182 3 minecraft:air");
+			server.waitFor(s -> connection.getServerPlayer().containerMenu == connection.getServerPlayer().inventoryMenu);
 			server.runCommand("christmas day 12");
+			server.runCommand("setblock 0 182 3 christmas:gift_wrapper");
+			server.runCommand("item replace entity @a hotbar.1 with minecraft:cookie 8");
+			server.runCommand("item replace entity @a hotbar.2 with christmas:wrapping_paper 2");
+			context.waitFor(client -> client.level.getBlockState(new BlockPos(0, 182, 3)).is(AdventContent.WRAPPER)
+					&& client.player.getInventory().countItem(AdventContent.WRAPPING_PAPER) == 2);
+			input.pressKey(options -> options.keyUse);
+			context.waitForScreen(GiftWrapperScreen.class);
+			clickSlot(context, 55, ContainerInput.QUICK_MOVE);
+			context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().is(Items.COOKIE));
+			context.waitTicks(3);
+			context.clickScreenButton("block.christmas.golden_present");
+			context.runOnClient(client -> client.gui.toastManager().clear());
+			context.waitTicks(3);
+			context.takeScreenshot("gift-wrapper");
+			context.clickScreenButton("gui.christmas.wrapper.wrap");
+			context.waitFor(client -> client.player.containerMenu.getSlot(1).getItem().is(ModBlocks.RED_PRESENT.asItem()));
+			clickSlot(context, 1, ContainerInput.QUICK_MOVE);
+			server.waitFor(s -> connection.getServerPlayer().getInventory().countItem(ModBlocks.RED_PRESENT.asItem()) == 1
+					&& connection.getServerPlayer().getInventory().countItem(AdventContent.WRAPPING_PAPER) == 1);
+			input.pressKey(InputConstants.KEY_ESCAPE);
+			context.waitFor(client -> client.gui.screen() == null);
+			server.runCommand("setblock 0 182 3 minecraft:air");
 			server.runCommand("gamemode survival @a");
 			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
 			server.runCommand("summon christmas:sleigh 0.5 181 3.5");

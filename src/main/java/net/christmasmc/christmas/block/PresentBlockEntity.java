@@ -27,7 +27,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemContainerContents;
+import net.christmasmc.christmas.advent.GiftWrapperMenu;
 
 public class PresentBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
 	public static final int SIZE = 27;
@@ -68,6 +68,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	@Override
 	public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
 		if (!canOpen(player)) return null;
+		if (getBlockState().is(AdventContent.WRAPPER)) return new GiftWrapperMenu(containerId, inventory, this);
 		return items.size() == 54 ? ChestMenu.sixRows(containerId, inventory, this)
 				: ChestMenu.threeRows(containerId, inventory, this);
 	}
@@ -110,7 +111,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	@Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
 		if (!recipient.isEmpty()) return false;
 		if (!getBlockState().is(AdventContent.WRAPPER)) return true;
-		return slot == 2 ? stack.is(AdventContent.WRAPPING_PAPER) : slot == 0 && !stack.has(DataComponents.CONTAINER);
+		return slot == 2 ? stack.is(AdventContent.WRAPPING_PAPER) : slot == 0 && GiftWrapperMenu.acceptsGift(stack);
 	}
 	@Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
 		return recipient.isEmpty() && (!getBlockState().is(AdventContent.WRAPPER) || slot == 1);
@@ -128,8 +129,9 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		}
 		if (getBlockState().is(AdventContent.WRAPPER)
 				&& level.hasNeighborSignal(getBlockPos()) && getItem(1).isEmpty()
-				&& !getItem(0).isEmpty() && !getItem(0).has(DataComponents.CONTAINER) && getItem(2).is(AdventContent.WRAPPING_PAPER)) {
-			setItem(1, AdventStorage.wrapped(removeItemNoUpdate(0)));
+				&& !getItem(0).isEmpty() && GiftWrapperMenu.acceptsGift(getItem(0)) && getItem(2).is(AdventContent.WRAPPING_PAPER)
+				&& level.players().stream().noneMatch(player -> player.containerMenu instanceof GiftWrapperMenu menu && menu.uses(this))) {
+			setItem(1, GiftWrapperMenu.wrapped(AdventContent.GOLDEN_PRESENT, java.util.List.of(removeItemNoUpdate(0))));
 			removeItem(2, 1);
 		}
 	}

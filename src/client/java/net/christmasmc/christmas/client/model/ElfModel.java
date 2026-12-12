@@ -19,7 +19,6 @@ import net.christmasmc.christmas.client.state.ElfRenderState;
  */
 public class ElfModel extends EntityModel<ElfRenderState> {
 	private final ModelPart head;
-	private final ModelPart hatTip;
 	private final ModelPart rightArm;
 	private final ModelPart leftArm;
 	private final ModelPart rightLeg;
@@ -28,7 +27,6 @@ public class ElfModel extends EntityModel<ElfRenderState> {
 	public ElfModel(ModelPart root) {
 		super(root);
 		this.head = root.getChild("head");
-		this.hatTip = root.getChild("head").getChild("hat_tip");
 		this.rightArm = root.getChild("right_arm");
 		this.leftArm = root.getChild("left_arm");
 		this.rightLeg = root.getChild("right_leg");
@@ -62,6 +60,8 @@ public class ElfModel extends EntityModel<ElfRenderState> {
 		this.leftLeg.xRot = Mth.cos(pos * 0.6662f + Mth.PI) * 1.4f * speed;
 
 		// A little bounce in the hat while walking.
-		this.hatTip.zRot = 0.45f + Mth.sin(state.ageInTicks * 0.15f) * 0.05f + speed * 0.2f;
+		if (this.head.hasChild("hat_tip")) {
+			this.head.getChild("hat_tip").zRot = 0.45f + Mth.sin(state.ageInTicks * 0.15f) * 0.05f + speed * 0.2f;
+		}
 	}
 }
