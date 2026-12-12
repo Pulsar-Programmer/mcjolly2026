@@ -7,6 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
 import net.christmasmc.christmas.entity.KrampusEntity;
+import net.christmasmc.christmas.entity.KrampusMove;
 
 public final class ModEvents {
 	private ModEvents() {
@@ -20,7 +21,7 @@ public final class ModEvents {
 				return;
 			}
 
-			if (attacker instanceof KrampusEntity) {
+			if (attacker instanceof KrampusEntity krampus && krampus.move() == KrampusMove.IDLE) {
 				// Krampus's blows: Slowness I for 4 seconds and a heavy chill.
 				chill(entity, attacker, 4 * 20, 0, 100);
 			} else if (attacker.getMainHandItem().is(ModItems.FROST_SWORD)) {

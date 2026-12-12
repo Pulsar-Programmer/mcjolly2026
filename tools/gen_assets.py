@@ -785,6 +785,19 @@ def lang():
         'entity.christmas.elf': 'Elf',
         'entity.christmas.reindeer': 'Reindeer',
         'entity.christmas.krampus': 'Krampus',
+        'boss.christmas.krampus.chain': 'Chain Snare · Dodge or block!',
+        'boss.christmas.krampus.quake': 'Hoarfrost · Jump the wave!',
+        'boss.christmas.krampus.charge': 'Horn Rush · Sidestep!',
+        'boss.christmas.krampus.coal': 'Coal Rain · Leave the rings!',
+        'boss.christmas.krampus.toll_out': 'Death Knell · Move OUT!',
+        'boss.christmas.krampus.toll_in': 'Death Knell · Move IN!',
+        'boss.christmas.krampus.ritual': 'Black Mass · Deal %s damage or flee!',
+        'boss.christmas.krampus.stagger': 'Staggered · Strike!',
+        'boss.christmas.krampus.fury': 'Winter’s Fury',
+        'boss.christmas.krampus.midnight': 'Midnight',
+        'subtitles.christmas.entity.krampus.chain': 'Krampus rattles his chains',
+        'subtitles.christmas.entity.krampus.toll': 'Midnight bell tolls',
+        'subtitles.christmas.entity.krampus.fall': 'Krampus falls',
         'entity.christmas.sleigh': 'Sleigh',
         'entity.christmas.sleigh.controls': '%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount',
         'subtitles.christmas.block.present.open': 'Present bursts open',
@@ -824,8 +837,11 @@ def sounds_json():
                                'sounds': [f'{NS}:present_open']},
         'entity.elf.jingle': {'subtitle': 'subtitles.christmas.entity.elf.jingle',
                               'sounds': [f'{NS}:jingle']},
+        **{f'entity.krampus.{name}': {'subtitle': f'subtitles.christmas.entity.krampus.{name}',
+                                     'sounds': [f'{NS}:krampus_{name}']}
+           for name in ('chain', 'toll', 'fall')},
         'entity.sleigh.hop': {'subtitle': 'subtitles.christmas.entity.sleigh.hop',
-                              'sounds': [f'{NS}:jingle']},
+                              'sounds': [f'{NS}:sleigh_hop']},
     })
 
 

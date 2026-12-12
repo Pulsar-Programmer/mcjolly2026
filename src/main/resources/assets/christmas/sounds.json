@@ -11,6 +11,24 @@
       "christmas:jingle"
     ]
   },
+  "entity.krampus.chain": {
+    "subtitle": "subtitles.christmas.entity.krampus.chain",
+    "sounds": [
+      "christmas:krampus_chain"
+    ]
+  },
+  "entity.krampus.toll": {
+    "subtitle": "subtitles.christmas.entity.krampus.toll",
+    "sounds": [
+      "christmas:krampus_toll"
+    ]
+  },
+  "entity.krampus.fall": {
+    "subtitle": "subtitles.christmas.entity.krampus.fall",
+    "sounds": [
+      "christmas:krampus_fall"
+    ]
+  },
   "entity.sleigh.hop": {
     "subtitle": "subtitles.christmas.entity.sleigh.hop",
     "sounds": [

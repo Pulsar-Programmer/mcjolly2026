@@ -14,6 +14,10 @@ public final class ModSounds {
 	public static final SoundEvent JINGLE = register("entity.elf.jingle");
 	public static final SoundEvent SLEIGH_HOP = register("entity.sleigh.hop");
 
+	public static final SoundEvent KRAMPUS_CHAIN = register("entity.krampus.chain");
+	public static final SoundEvent KRAMPUS_TOLL = register("entity.krampus.toll");
+	public static final SoundEvent KRAMPUS_FALL = register("entity.krampus.fall");
+
 	private ModSounds() {
 	}
 

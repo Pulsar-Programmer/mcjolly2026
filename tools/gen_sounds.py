@@ -4,6 +4,7 @@ present_open.ogg: a short paper rustle followed by a soft pop.
 jingle.ogg:       a few small bells, like a sleigh-bell shake.
 sleigh_hop.ogg:   a runner scrape and a pair of bells.
 """
+import math
 import os
 import subprocess
 import tempfile
@@ -97,10 +98,55 @@ def sleigh_hop():
     return out
 
 
+def krampus_chain():
+    # Pairs of steel links scraping and catching, accelerating into the throw.
+    noise = np.random.default_rng(1066)
+    out = np.zeros(RATE)
+    for start in (0, .21, .39, .54, .67, .77, .85, .91):
+        for delay in (0, .026):
+            offset = int(RATE * (start + delay))
+            n = len(out) - offset
+            t = np.arange(n) / RATE
+            scrape = noise.normal(0, 1, n)
+            out[offset:] += (scrape - lowpass(scrape, .21)) * env(n, .002, .026) * .16
+            for f in (718, 1287, 2403, 3670):
+                out[offset:] += .16 * np.sin(math.tau * f * noise.uniform(.95, 1.05) * t) * env(n, .001, .053)
+    return out * np.clip(np.arange(len(out))[::-1] / 600, 0, 1)
+
+
+def krampus_toll():
+    # Detuned pairs beat slowly against each other under a sharp bronze strike.
+    n = int(RATE * 2.7)
+    t = np.arange(n) / RATE
+    out = np.zeros(n)
+    for f, volume, decay in [(110, .32, .9), (220, .52, .72), (263, .29, .61), (331, .2, .55),
+                             (440, .19, .48), (609, .16, .28), (892, .12, .2), (1375, .07, .15)]:
+        out += volume * (np.sin(math.tau * f * t) + .6 * np.sin(math.tau * (f + 1.1) * t)) * env(n, .003, decay)
+    strike = np.random.default_rng(12).normal(0, 1, n)
+    out += lowpass(strike, .34) * env(n, .001, .028)
+    return out * np.clip((2.7 - t) * 5, 0, 1)
+
+
+def krampus_fall():
+    # A sleigh-bell answer to the low toll, resolving from A minor to C major.
+    out = krampus_toll() * .65
+    for start, f in [(.14, 440), (.31, 523.25), (.48, 659.25), (.65, 784), (.98, 1046.5)]:
+        offset = int(RATE * start)
+        t = np.arange(len(out) - offset) / RATE
+        out[offset:] += .44 * bell(f, len(t)) + .25 * np.sin(math.tau * f * t) * env(len(t), .015, .34)
+    return out
+
+
 def save(name, x):
     x = x / max(1e-9, np.max(np.abs(x))) * 0.85
     pcm = (x * 32767).astype(np.int16)
     os.makedirs(OUT, exist_ok=True)
+    encoders = subprocess.check_output(['ffmpeg', '-hide_banner', '-encoders'], text=True)
+    if 'libvorbis' not in encoders:
+        # Some ffmpeg packages ship without a mono Vorbis encoder.
+        import soundfile
+        soundfile.write(os.path.join(OUT, name + '.ogg'), pcm, RATE, subtype='VORBIS')
+        return
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, name + '.wav')
         with wave.open(wav, 'wb') as w:
@@ -116,4 +162,7 @@ if __name__ == '__main__':
     save('present_open', present_open())
     save('jingle', jingle())
     save('sleigh_hop', sleigh_hop())
+    save('krampus_chain', krampus_chain())
+    save('krampus_toll', krampus_toll())
+    save('krampus_fall', krampus_fall())
     print('sounds written')
