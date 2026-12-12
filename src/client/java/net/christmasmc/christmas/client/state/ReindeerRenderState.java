@@ -7,4 +7,6 @@ public class ReindeerRenderState extends LivingEntityRenderState {
 	public boolean calf;
 	public boolean redNosed;
 	public boolean tamed;
+	public boolean bell;
+	public boolean harness;
 }

@@ -71,6 +71,11 @@ public final class ModItems {
 	// Sleigh: a two-seat vehicle that rides like a boat but glides quickly over snow.
 	public static final Item SLEIGH = register("sleigh", BoatItem::new, new Item.Properties().stacksTo(1).spawns(ModEntities.SLEIGH));
 
+	public static final Item LOST_SACK = register("lost_sack", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item CHRISTMAS_PARCEL = register("christmas_parcel", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item SLEIGH_BELL = register("sleigh_bell", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item FESTIVE_HARNESS = register("festive_harness", Item::new, new Item.Properties().stacksTo(1));
+
 	// Spawn eggs.
 	public static final Item ELF_SPAWN_EGG = register("elf_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(ModEntities.ELF));
 	public static final Item REINDEER_SPAWN_EGG = register("reindeer_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(ModEntities.REINDEER));

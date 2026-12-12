@@ -2,6 +2,8 @@ package net.christmasmc.christmas.entity;
 
 import java.util.function.Supplier;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import net.christmasmc.christmas.world.SleighCourse;
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
@@ -62,6 +64,7 @@ public class SleighEntity extends Boat {
 	private Input driverInput = Input.EMPTY;
 	private boolean jumpWasDown;
 	private float turnRate;
+	private @Nullable SleighCourse course;
 
 	public SleighEntity(EntityType<? extends Boat> type, Level level, Supplier<Item> dropItem) {
 		super(type, level, dropItem);
@@ -395,6 +398,13 @@ public class SleighEntity extends Boat {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
 			updateTeamAndBumper(level);
+			if (!(getControllingPassenger() instanceof ServerPlayer driver)) {
+				course = null;
+			} else if (course != null) {
+				if (!course.tick(level, this, driver)) course = null;
+			} else if (tickCount % 4 == 0) {
+				course = SleighCourse.start(level, this);
+			}
 		}
 	}
 

@@ -41,6 +41,10 @@ public class PresentBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof PresentBlockEntity present) {
+			if (present.sealed()) {
+				player.sendSystemMessage(AdventSchedule.opensOn(present.unlockDay()));
+				return InteractionResult.FAIL;
+			}
 			if (!present.canOpen(player)) {
 				if (player instanceof ServerPlayer thief) AdventEvents.reputation(thief, 4);
 				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80));

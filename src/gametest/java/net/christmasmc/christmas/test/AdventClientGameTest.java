@@ -1,6 +1,7 @@
 package net.christmasmc.christmas.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventDecor;
 import net.christmasmc.christmas.advent.AdventEntities;
@@ -14,6 +15,7 @@ import net.christmasmc.christmas.client.WishScreen;
 import net.christmasmc.christmas.client.GiftWrapperScreen;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
+import net.christmasmc.christmas.block.PresentBlockEntity;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.entity.KrampusMove;
 import net.christmasmc.christmas.entity.SleighEntity;
@@ -29,8 +31,10 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -42,9 +46,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -175,6 +181,62 @@ public class AdventClientGameTest implements FabricClientGameTest {
 					System.getProperty("christmas.timezone", "America/New_York"))), Integer.getInteger("christmas.year", 2026));
 			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == expected),
 					"Auto must restore the configured calendar");
+		}
+		testNaturalWorldgen(context);
+	}
+
+	private static void testNaturalWorldgen(ClientGameTestContext context) {
+		// A fixed normal-world seed exercises biome selection and structure starts, which
+		// the flat interaction fixture cannot cover.
+		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
+			state.setSeed("20261213");
+			state.setAllowCommands(true);
+			state.setGenerateStructures(true);
+		}).create()) {
+			var server = world.getServer();
+			server.runCommand("christmas day 0");
+			BlockPos workshop = server.computeOnServer(s -> {
+				var level = s.overworld();
+				var ice = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.ICE_SPIKES).value();
+				var features = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+				for (String ore : java.util.List.of("peppermint_ore", "permafrost_ore")) {
+					var key = ResourceKey.create(Registries.PLACED_FEATURE, ChristmasMod.id(ore));
+					check(ice.getGenerationSettings().hasFeature(features.getOrThrow(key).value()), "Missing " + ore);
+				}
+				for (String id : java.util.List.of("holiday_village", "reindeer_rescue", "gingerbread_cabin",
+						"sleigh_wreck", "frozen_lake_run", "krampus_hideout")) {
+					var tag = TagKey.create(Registries.STRUCTURE, ChristmasMod.id(id));
+					check(level.findNearestMapStructure(tag, BlockPos.ZERO, 32, false) != null, "Missing landmark " + id);
+				}
+				var player = world.getConnection().getServerPlayer();
+				var compass = new ItemStack(AdventContent.NORTH_POLE_COMPASS);
+				player.setItemInHand(InteractionHand.MAIN_HAND, compass);
+				compass.use(level, player, InteractionHand.MAIN_HAND);
+				return compass.get(DataComponents.LODESTONE_TRACKER).target().orElseThrow().pos();
+			});
+			server.runCommand("tp @a " + (workshop.getX() + .5) + " " + workshop.getY() + " " + (workshop.getZ() + .5));
+			world.getConnection().waitForChunksRender();
+			var area = new AABB(workshop).inflate(12);
+			var giftPos = server.computeOnServer(s -> {
+				var level = s.overworld();
+				check(level.getBlockState(workshop.below()).is(Blocks.SPRUCE_PLANKS), "Compass should lead to the workshop floor");
+				check(level.getEntities(ModEntities.ELF, area, e -> true).isEmpty(), "Outpost crew arrived early");
+				check(hasOre(level, ChunkPos.containing(workshop), AdventContent.PEPPERMINT_ORE), "Missing day 0 ore");
+				for (var pos : BlockPos.betweenClosed(workshop.offset(-6, 0, -6), workshop.offset(6, 0, 6))) {
+					if (level.getBlockEntity(pos) instanceof PresentBlockEntity present && present.sealed()) return pos.immutable();
+				}
+				throw new AssertionError("Expected a sealed outpost reward on day 0");
+			});
+			server.runCommand("christmas day 11");
+			server.waitFor(s -> s.overworld().getEntities(AdventEntities.NUTCRACKER, area, e -> true).size() == 1);
+			server.runOnServer(s -> {
+				var level = s.overworld();
+				var elves = level.getEntities(ModEntities.ELF, area, e -> true);
+				check(elves.size() == 2, "Expected both outpost elves, found " + elves);
+				var gift = (PresentBlockEntity) level.getBlockEntity(giftPos);
+				gift.prepareLoot(level);
+				check(!gift.isEmpty(), "Expected loot in the same present on day 11");
+			});
 		}
 	}
 
@@ -493,10 +555,8 @@ public class AdventClientGameTest implements FabricClientGameTest {
 	private static void testSnowyChunk(ClientGameTestContext context, TestSingleplayerContext world) {
 		var server = world.getServer();
 		var connection = world.getConnection();
-		// Pick the predetermined outpost chunk in an unexplored region of the flat test world.
-		var random = RandomSource.create(server.computeOnServer(s -> s.overworld().getSeed())
-				+ 3 * 341873128712L + 3 * 132897987541L);
-		var chunk = new ChunkPos(24 + random.nextInt(8), 24 + random.nextInt(8));
+		// Place the fixture before Advent in the flat test world.
+		var chunk = new ChunkPos(26, 26);
 		int x = chunk.getMinBlockX();
 		int z = chunk.getMinBlockZ();
 		var center = new BlockPos(chunk.getMiddleBlockX(), 56, chunk.getMiddleBlockZ());
@@ -506,13 +566,12 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> s.overworld().isLoaded(center));
 		server.runCommand("fill " + x + " -24 " + z + " " + (x + 15) + " 55 " + (z + 15) + " minecraft:stone");
 		server.runCommand("fillbiome " + x + " -24 " + z + " " + (x + 15) + " 64 " + (z + 15) + " minecraft:ice_spikes");
-		check(!hasOre(world, chunk, AdventContent.PEPPERMINT_ORE), "Pre-event chunks must not contain Peppermint Ore");
-		server.runCommand("christmas day 1");
-		server.waitFor(s -> hasOre(s.overworld(), chunk, AdventContent.PEPPERMINT_ORE));
-		check(!hasOre(world, chunk, AdventContent.PERMAFROST_ORE), "Permafrost must remain locked on day 1");
+		server.runCommand("place template xmasjolly26:north_pole_outpost " + (x + 2) + " 55 " + (z + 2));
+		server.waitFor(s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
 		server.runCommand("christmas day 8");
-		server.waitFor(s -> hasOre(s.overworld(), chunk, AdventContent.PERMAFROST_ORE));
-		check(server.computeOnServer(s -> s.overworld().getBlockState(center).isAir()), "Outpost must remain locked on day 8");
+		context.waitTicks(25);
+		check(!hasOre(world, chunk, AdventContent.PEPPERMINT_ORE) && !hasOre(world, chunk, AdventContent.PERMAFROST_ORE),
+				"Unlocks must leave the stone in existing chunks alone");
 
 		server.runCommand("time set 1000");
 		server.runCommand("christmas day 9");
@@ -522,7 +581,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.STONE.defaultBlockState()));
 		server.runCommand("time set noon");
 		server.runCommand("christmas day 11");
-		server.waitFor(s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
+		server.runCommand("tp @a " + (center.getX() + .5) + " 56 " + (center.getZ() + .5));
 		server.waitFor(s -> AdventSchedule.earned(connection.getServerPlayer(), "secret_of_the_north"));
 
 		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:north_pole_compass");

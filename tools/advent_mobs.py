@@ -2,7 +2,7 @@
 from copy import deepcopy
 from functools import partial
 
-from gen_entities import elf_parts, krampus_parts, reindeer_parts, deer_nose, pack, render_texture, solid, fur
+from gen_entities import elf_parts, krampus_parts, reindeer_parts, deer_nose, deer_neck, deer_body, GOLD, COLLAR, pack, render_texture, solid, fur
 from nutcracker import write_sentinel
 from pixel import hexrgb, jitter
 
@@ -94,6 +94,29 @@ def plain_reindeer(parts):
     parts[2].cubes[2].paint = partial(deer_nose, rudolph=False)
 
 
+def bell_collar(face, i, j, w, h, rng):
+    base = deer_neck(face, i, j, w, h, rng)
+    if face == 'front' and h - 4 <= j <= h - 1 and (j == h - 2 or i in (1, 2)):
+        return jitter(GOLD, rng, 0.08)
+    return base
+
+
+def festive_straps(face, i, j, w, h, rng):
+    base = deer_body(face, i, j, w, h, rng)
+    if face == 'up' and (j in (3, 4, 12, 13) or i in (4, 5)):
+        return jitter(COLLAR, rng, 0.08)
+    if face in ('left', 'right') and i in (3, 4, 5, 12, 13, 14) and j < h - 2:
+        return jitter(GOLD if j in (1, 2) or i in (3, 14) else COLLAR, rng, 0.08)
+    return base
+
+
+def accessories(path, name, parts):
+    for index, paint, variant in [(1, bell_collar, 'bell'), (0, festive_straps, 'harness')]:
+        accessory = deepcopy(parts)
+        accessory[index].cubes[0].paint = paint
+        render_texture(accessory, 128, 64, 22).save(path / f'{name}_{variant}.png')
+
+
 def write_mobs(path):
     write_sentinel(path)
     for name, source, size, seed, painter in [
@@ -106,4 +129,6 @@ def write_mobs(path):
         if painter:
             painter(parts)
         pack(parts, *size)
+        if source is reindeer_parts:
+            accessories(path, name, parts)
         render_texture(parts, *size, seed).save(path / f'{name}.png')

@@ -240,6 +240,7 @@ enum ManualQaScene {
 			"""
 					fill ~-8 ~-1 ~5 ~7 ~-1 ~20 minecraft:snow_block
 					fillbiome ~-8 ~-2 ~-4 ~7 ~8 ~20 minecraft:ice_spikes
+					place template xmasjolly26:north_pole_outpost ~-6 ~-1 ~6
 					setblock ~-3 ~ ~2 xmasjolly26:toymakers_workbench
 					setblock ~1 ~-2 ~2 minecraft:stone
 					setblock ~1 ~-1 ~2 minecraft:water
@@ -250,7 +251,7 @@ enum ManualQaScene {
 					""",
 			"Try /christmas day 0, 3, 4, 8, 13 and auto. Check item tooltips and compare workbench access on days 3 and 4.",
 			"Set day 9 and /time set 1000. Stand by the water beside spawn to see snow particles and freezing. Sneak-use the staff on day 13 to calm the storm.",
-			"On day 11 or later, use the compass and follow its reported direction. The actual outpost generates on the snow pad ahead.",
+			"Visit the outpost on day 10 and try the Golden Present. Set day 11, follow the compass back, and check the two elves, sentinel and unlocked loot.",
 			"Optionally save and reopen this world from Singleplayer to verify that the day override persists."
 	),
 	TREE(
