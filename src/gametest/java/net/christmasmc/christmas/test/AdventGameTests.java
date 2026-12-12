@@ -211,6 +211,12 @@ public class AdventGameTests {
 		var template = level.getStructureManager().get(ChristmasMod.id("north_pole_outpost"));
 		helper.assertTrue(template.isPresent(), "Outpost NBT must load");
 		helper.assertValueEqual(template.orElseThrow().getSize().getX(), 13, "Outpost width");
+		var origin = helper.absolutePos(POS).above(12);
+		var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+		helper.assertTrue(template.orElseThrow().placeInWorld(level, origin, origin, settings, level.getRandom(), Block.UPDATE_ALL),
+				"Outpost template should place successfully");
+		helper.assertTrue(level.getBlockState(origin.offset(10, 1, 2)).is(Blocks.CHEST),
+				"Outpost palette should place a chest");
 		helper.assertEntityPresent(AdventEntities.SANTA);
 		helper.assertEntityPresent(AdventEntities.REX);
 		helper.succeed();

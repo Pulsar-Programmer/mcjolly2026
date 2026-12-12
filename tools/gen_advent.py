@@ -464,8 +464,8 @@ def structure(version):
     ]:
         block(x, y, z, name, {'hanging': 'true', 'waterlogged': 'false'} if name == 'lantern' else None)
     palette = list(dict.fromkeys(positions.values()))
-    encoded_palette = [compound(tag(8, 'id', string(name)),
-                                *( [tag(10, 'properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
+    encoded_palette = [compound(tag(8, 'Name', string(name)),
+                                *( [tag(10, 'Properties', compound(*(tag(8, key, string(val)) for key, val in props)))] if props else []))
                        for name, props in palette]
     entities = {'minecraft:chest': 'minecraft:chest', 'minecraft:barrel': 'minecraft:barrel',
                 'christmas:golden_present': 'christmas:present', 'christmas:gift_wrapper': 'christmas:present'}
