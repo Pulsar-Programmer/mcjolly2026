@@ -106,7 +106,7 @@ public final class ToymakerMenu extends CraftingMenu {
 	}
 
 	@Override public boolean stillValid(Player player) {
-		return stillValid(access, player, AdventContent.WORKBENCH) && AdventSchedule.unlocked(player.level(), 4);
+		return stillValid(access, player, AdventContent.WORKBENCH);
 	}
 
 	@Override public ItemStack quickMoveStack(Player player, int index) {

@@ -81,7 +81,6 @@ public final class AdventEntities {
 		}
 
 		@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-			if (!AdventSchedule.unlocked(level(), 13)) return InteractionResult.FAIL;
 			if (!(player instanceof ServerPlayer visitor)) return InteractionResult.SUCCESS;
 			AdventSchedule.progress(visitor, "believe", "meet");
 			ItemStack stack = player.getItemInHand(hand);
@@ -138,7 +137,6 @@ public final class AdventEntities {
 
 		@Override protected void customServerAiStep(ServerLevel level) {
 			super.customServerAiStep(level);
-			if (!AdventSchedule.unlocked(level, 9)) return;
 			if (home == null) home = blockPosition();
 			if (tickCount % 30 != 0) return;
 			if (home.distSqr(blockPosition()) > 144) {

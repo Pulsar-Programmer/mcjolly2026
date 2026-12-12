@@ -66,42 +66,25 @@ public final class AdventEvents {
 		player.sendSystemMessage(Component.literal("Naughtiness " + next + "/100"), true);
 	}
 
-	private static boolean locked(Player player, ItemStack stack) {
-		if (!(player instanceof ServerPlayer serverPlayer)) return false;
-		int required = AdventSchedule.itemDay(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-		if (AdventSchedule.unlocked(serverPlayer.level(), required)) return false;
-		serverPlayer.sendSystemMessage(Component.literal("Unlocks Dec " + (required + 12)), true);
-		return true;
-	}
-
 	public static void initialize() {
-		UseItemCallback.EVENT.register((player, level, hand) -> locked(player, player.getItemInHand(hand))
-				? InteractionResult.FAIL : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
 			if (player.isSpectator()) return InteractionResult.PASS;
-			if (locked(player, player.getItemInHand(hand))) return InteractionResult.FAIL;
 			return useBlock(serverPlayer, hand, hit);
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (locked(player, player.getItemInHand(hand))) return InteractionResult.FAIL;
-			int minimum = AdventSchedule.itemDay(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
-			if (!AdventSchedule.unlocked(level, minimum)) return InteractionResult.FAIL;
 			if (player instanceof ServerPlayer rider && entity instanceof ReindeerEntity deer
 					&& deer.isRedNosed() && !player.isSpectator()) {
 				AdventSchedule.progress(rider, "rudolphs_lineage", "discover");
 			}
 			return InteractionResult.PASS;
 		});
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> locked(player, player.getItemInHand(hand))
-				? InteractionResult.FAIL : InteractionResult.PASS);
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			if (blockEntity instanceof PresentBlockEntity present && !present.canOpen(player)) {
 				if (player instanceof ServerPlayer thief) reputation(thief, 4);
 				return false;
 			}
-			var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-			return AdventSchedule.unlocked(level, AdventSchedule.itemDay(id));
+			return true;
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer miner && state.is(AdventContent.PEPPERMINT_ORE)
@@ -114,8 +97,7 @@ public final class AdventEvents {
 				if (entity.getType() == net.christmasmc.christmas.registry.ModEntities.ELF || entity instanceof ReindeerEntity) {
 					reputation(attacker, 2);
 				}
-				if (source.getDirectEntity() == attacker && attacker.isSprinting() && attacker.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.ANTLER_CROWN)
-						&& AdventSchedule.unlocked(attacker.level(), 6)) {
+				if (source.getDirectEntity() == attacker && attacker.isSprinting() && attacker.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.ANTLER_CROWN)) {
 					entity.knockback(1.1, attacker.getX() - entity.getX(), attacker.getZ() - entity.getZ(), source, taken);
 				}
 			}
