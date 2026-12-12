@@ -78,7 +78,8 @@ public final class AdventContent {
 			net.minecraft.core.component.DataComponents.COOKING_FUEL, new net.minecraft.world.item.component.CookingFuel(
 					new net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.Constant(6400),
 					new net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat.Constant(1))));
-	public static final Item FROSTBITE_POTION = tool("frostbite_potion");
+	public static final Item FROSTBITE_POTION = ModItems.register("frostbite_potion",
+			AdventTools.FrostbitePotion::new, new Item.Properties().stacksTo(1));
 	public static final Item NORTH_POLE_COMPASS = tool("north_pole_compass");
 	public static final Item STARDUST = item("stardust");
 	public static final Block MILK_AND_COOKIES = ModBlocks.register("milk_and_cookies", AdventDecor.TreatPlateBlock::new,
