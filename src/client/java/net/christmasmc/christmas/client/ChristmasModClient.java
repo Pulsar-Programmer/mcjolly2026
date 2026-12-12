@@ -24,6 +24,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import net.christmasmc.christmas.client.renderer.ElfRenderer;
+import net.christmasmc.christmas.client.renderer.GrappleRenderer;
 import net.christmasmc.christmas.client.renderer.FestiveHeadwear;
 import net.christmasmc.christmas.client.renderer.KrampusRenderer;
 import net.christmasmc.christmas.client.renderer.ReindeerRenderer;
@@ -39,6 +40,7 @@ public class ChristmasModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModModelLayers.register();
 		FestiveHeadwear.register();
+		GrappleRenderer.register();
 
 		registerRenderer(ModEntities.ELF, ElfRenderer::new);
 		registerRenderer(ModEntities.REINDEER, ReindeerRenderer::new);
