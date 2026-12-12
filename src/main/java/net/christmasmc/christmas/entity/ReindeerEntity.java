@@ -79,8 +79,7 @@ public class ReindeerEntity extends AbstractHorse {
 		} else if (isHitchedToSleigh()) {
 			setHitchedSleighId(-1);
 		}
-		if (!isRedNosed() || tickCount % 20 != 0
-				|| !net.christmasmc.christmas.advent.AdventSchedule.unlocked(level, 6)) return;
+		if (!isRedNosed() || tickCount % 20 != 0) return;
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY() + 1.2, getZ(), 2, .2, .15, .2, .015);
 		if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer rider) {
 			rider.removeEffect(net.minecraft.world.effect.MobEffects.DARKNESS);
@@ -108,9 +107,8 @@ public class ReindeerEntity extends AbstractHorse {
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
-		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 6)) return InteractionResult.FAIL;
 		if (held.is(net.christmasmc.christmas.advent.AdventContent.REINDEER_HARNESS) && isTamed()
-				&& getOwner() == player && net.christmasmc.christmas.advent.AdventSchedule.unlocked(level(), 7)) {
+				&& getOwner() == player) {
 			if (level() instanceof ServerLevel serverLevel) {
 				held.set(net.christmasmc.christmas.advent.AdventStorage.HARNESS_TARGET, getUUID());
 				serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,

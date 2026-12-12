@@ -14,12 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockItem.class)
 abstract class AdventPlacementMixin {
-	@Inject(method = "place", at = @At("HEAD"), cancellable = true)
-	private void christmas$requireDay(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> result) {
-		int day = AdventSchedule.itemDay(BuiltInRegistries.ITEM.getKey((BlockItem) (Object) this));
-		if (!AdventSchedule.unlocked(context.getLevel(), day)) result.setReturnValue(InteractionResult.FAIL);
-	}
-
 	@Inject(method = "place", at = @At("RETURN"))
 	private void christmas$niceDecoration(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> result) {
 		if (context.getPlayer() instanceof ServerPlayer player && result.getReturnValue().consumesAction()) {

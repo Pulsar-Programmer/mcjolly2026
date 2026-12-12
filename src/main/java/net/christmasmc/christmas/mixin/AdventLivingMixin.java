@@ -2,7 +2,6 @@ package net.christmasmc.christmas.mixin;
 
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventEvents;
-import net.christmasmc.christmas.advent.AdventSchedule;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -24,7 +23,7 @@ abstract class AdventLivingMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float christmas$cryoArmor(float amount, ServerLevel level, DamageSource source) {
 		LivingEntity entity = (LivingEntity) (Object) this;
-		return source.is(DamageTypeTags.IS_FREEZING) && AdventSchedule.unlocked(level, 8)
+		return source.is(DamageTypeTags.IS_FREEZING)
 				&& AdventEvents.cryoSet(entity) ? amount * .25f : amount;
 	}
 }
