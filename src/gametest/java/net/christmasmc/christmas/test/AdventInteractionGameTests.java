@@ -43,6 +43,22 @@ public class AdventInteractionGameTests {
 	private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
 
 	@GameTest
+	public void chainGrapplePullsMobAfterTurning(GameTestHelper helper) {
+		var player = player(helper);
+		var cow = helper.spawnWithNoFreeWill(EntityTypes.COW, POS.north(2));
+		double startDistance = cow.distanceToSqr(player);
+		hold(player, AdventContent.CHAIN_GRAPPLE, 1);
+		player.setOldPosAndRot();
+		player.setYRot(180);
+		player.setXRot(12);
+		player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), HAND);
+
+		helper.assertTrue(cow.hasEffect(MobEffects.SLOWNESS), "The grapple should chill the mob in the player's current aim");
+		helper.succeedWhen(() -> helper.assertTrue(cow.distanceToSqr(player) < startDistance - 1,
+				"The grapple should move the mob toward the player"));
+	}
+
+	@GameTest
 	public void icicleBowChargesAndKeepsItsFrostEffect(GameTestHelper helper) {
 		var player = player(helper);
 		hold(player, AdventContent.ICICLE_BOW, 1);
