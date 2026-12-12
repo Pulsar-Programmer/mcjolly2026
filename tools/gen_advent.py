@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from advent_armor import wearable
 from advent_art import block_art, compass, cozy, gold_present, icicle_bow, sprite
 from advent_mobs import write_mobs
+from nutcracker import kit as nutcracker_kit
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'src/main/resources'
@@ -128,8 +129,21 @@ def bow_models():
 def icon(name):
     if name == 'icicle_bow':
         return bow_models()
+    if name == 'nutcracker_kit':
+        write(ASSET, f'models/item/{name}', nutcracker_kit(ASSET / 'textures/item'))
+        return item_model(name, f'item/{name}')
     sprite(name).save(ASSET / f'textures/item/{name}.png')
-    write(ASSET, f'models/item/{name}', {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}})
+    item = {'parent': 'minecraft:item/generated', 'textures': {'layer0': christmas(f'item/{name}')}}
+    if name == 'snowball_cannon':
+        # The barrel points toward the sprite's upper-right corner. Minecraft
+        # negates left-hand yaw and roll, so counter that for this sprite.
+        item['display'] = {
+            'firstperson_righthand': {'rotation': [0, 65, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'firstperson_lefthand': {'rotation': [0, -65, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'thirdperson_righthand': {'rotation': [0, 0, 70], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+            'thirdperson_lefthand': {'rotation': [0, 0, -70], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+        }
+    write(ASSET, f'models/item/{name}', item)
     item_model(name, f'item/{name}')
 
 
@@ -499,7 +513,7 @@ def main():
              {'type': 'minecraft:random_chance', 'chance': .45}]}},
     ]})
     lang = read(ASSET, 'lang/en_us')
-    labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper Hopper',
+    labels = {'toymakers_workbench': 'Toymaker’s Workbench', 'gift_wrapper': 'Gift Wrapper',
               'gumdrop_block': 'Gumdrop Block', 'santa': 'Santa Claus', 'santa_hat': 'Santa’s Hat',
               'santa_coat': 'Santa’s Coat', 'santa_pants': 'Santa’s Pants', 'santa_boots': 'Santa’s Boots',
               'cryo_ingot': 'Cryo-Ingot', 'red_nose': 'Red-Nosed Reindeer',
@@ -513,6 +527,20 @@ def main():
                  'tag.item.christmas.repairs_frost_sword': 'Frost Sword Repair Materials'})
     lang['entity.christmas.tinker_elf'] = 'Tinker Elf'
     lang['entity.christmas.baker_elf'] = 'Baker Elf'
+    lang.update({
+        "gui.christmas.wrapper.gifts": "Gift contents",
+        "gui.christmas.wrapper.paper": "Paper",
+        "gui.christmas.wrapper.result": "Present",
+        "gui.christmas.wrapper.change": "Click to change the present color",
+        "gui.christmas.wrapper.wrap": "Wrap gift",
+        "gui.christmas.wrapper.collect": "Take your gift!",
+        "gui.christmas.wrapper.invalid": "Remove invalid item",
+        "gui.christmas.wrapper.empty": "Add gifts to start",
+        "gui.christmas.wrapper.need_paper": "Need wrap paper",
+        "gui.christmas.wrapper.ready": "Uses 1 paper",
+        "gui.christmas.wrapper.from_inventory": "Uses 1 from bag",
+        "gui.christmas.wrapper.hint": "Shift-click to move"
+    })
     lang['gui.christmas.catalyst'] = 'Catalyst'
     lang['item.christmas.workbench_recipe'] = 'Crafted at a Toymaker’s Workbench'
     write(ASSET, 'lang/en_us', lang)

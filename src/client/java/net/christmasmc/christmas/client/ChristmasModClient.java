@@ -7,6 +7,7 @@ import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
 import net.christmasmc.christmas.advent.WishMenu;
+import net.christmasmc.christmas.advent.GiftWrapperMenu;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -49,13 +50,16 @@ public class ChristmasModClient implements ClientModInitializer {
 		registerRenderer(ModEntities.KRAMPUS, KrampusRenderer::new);
 		registerRenderer(ModEntities.SLEIGH, SleighRenderer::new);
 		registerRenderer(AdventEntities.SANTA, SantaRenderer::new);
-		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", 1.1f));
+		registerRenderer(AdventEntities.NUTCRACKER, context -> new ElfRenderer(context, "nutcracker_sentinel", .95f, ModModelLayers.NUTCRACKER));
 		registerRenderer(AdventEntities.GINGERBREAD_GOLEM, context -> new ElfRenderer(context, "gingerbread_golem", .62f));
 		registerRenderer(AdventEntities.REX, context -> new KrampusRenderer(context, "krampus_rex"));
 		MenuScreens.ScreenConstructor<net.minecraft.world.inventory.CraftingMenu, ToymakerScreen> toymaker = (menu, inventory, title) -> new ToymakerScreen((ToymakerMenu) menu, inventory, title);
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("toymakers_workbench"), toymaker);
 		MenuScreens.ScreenConstructor<WishMenu, WishScreen> wishes = WishScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("wish_list"), wishes);
+
+		MenuScreens.ScreenConstructor<GiftWrapperMenu, GiftWrapperScreen> wrapper = GiftWrapperScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ChristmasMod.id("gift_wrapper"), wrapper);
 
 		ClientPlayNetworking.registerGlobalReceiver(AdventSchedule.DayPayload.TYPE, (payload, context) -> {
 			int previous = adventDay;

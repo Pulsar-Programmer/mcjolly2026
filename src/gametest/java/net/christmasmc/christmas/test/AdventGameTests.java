@@ -9,6 +9,7 @@ import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
+import net.christmasmc.christmas.advent.GiftWrapperMenu;
 import net.christmasmc.christmas.block.PresentBlockEntity;
 import net.christmasmc.christmas.registry.ModItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -104,6 +105,41 @@ public class AdventGameTests {
 		helper.assertTrue(menu.slots.getLast().getItem().isEmpty(), "Shift-crafting should consume the catalyst");
 		helper.assertTrue(menu.getResultSlot().getItem().isEmpty(), "A second output must wait for a new catalyst");
 		helper.assertTrue(player.getInventory().countItem(AdventContent.CRYO_INGOT) == 1, "Exactly one ingot should be awarded");
+		player.closeContainer();
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void manualGiftWrapping(GameTestHelper helper) {
+		helper.setBlock(POS, AdventContent.WRAPPER);
+		var machine = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		var player = helper.makeMockServerPlayerInLevel();
+		player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(POS.south())), 0, 0);
+		helper.useBlock(POS, player);
+		helper.assertTrue(player.containerMenu instanceof GiftWrapperMenu, "Wrapper must open its own menu");
+		var menu = (GiftWrapperMenu) player.containerMenu;
+		var paper = new ItemStack(AdventContent.WRAPPING_PAPER, 2);
+		helper.assertFalse(machine.canPlaceItemThroughFace(0, paper, Direction.UP), "Paper cannot clog the gift input");
+		helper.assertFalse(menu.getSlot(1).mayPlace(paper), "Output is take-only");
+		player.getInventory().setItem(9, paper);
+		menu.quickMoveStack(player, 27);
+		helper.assertTrue(machine.getItem(2).getCount() == 2, "Shift-click should stock the paper slot");
+		helper.assertFalse(menu.clickMenuButton(player, 0), "No empty presents");
+		machine.setItem(0, new ItemStack(Items.COOKIE, 8));
+		machine.setItem(26, new ItemStack(Items.DIAMOND, 3));
+		helper.assertFalse(menu.clickMenuButton(player, 99), "Reject unknown colors");
+		helper.assertTrue(menu.clickMenuButton(player, 0), "Manual wrapping needs no power");
+		var result = machine.getItem(1);
+		var contents = result.get(DataComponents.CONTAINER).itemCopies().toList();
+		helper.assertTrue(contents.size() == 2 && contents.get(0).getCount() == 8 && contents.get(1).getCount() == 3,
+				"Keep both stacks and their counts");
+		helper.assertFalse(menu.getSlot(0).mayPlace(result), "Cannot nest filled presents");
+		machine.setItem(0, new ItemStack(Items.COOKIE));
+		helper.assertFalse(menu.clickMenuButton(player, 1), "Do not overwrite an unclaimed gift");
+		helper.assertTrue(machine.getItem(2).getCount() == 1 && machine.getItem(26).isEmpty(), "Use exactly one sheet");
+		menu.quickMoveStack(player, 1);
+		helper.assertTrue(player.getInventory().countItem(AdventContent.GOLDEN_PRESENT.asItem()) == 1, "Collect wrapped gift");
 		player.closeContainer();
 		helper.succeed();
 	}

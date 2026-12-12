@@ -335,14 +335,16 @@ ELF_ANIM = '''	@Override
 		this.leftLeg.xRot = Mth.cos(pos * 0.6662f + Mth.PI) * 1.4f * speed;
 
 		// A little bounce in the hat while walking.
-		this.hatTip.zRot = 0.45f + Mth.sin(state.ageInTicks * 0.15f) * 0.05f + speed * 0.2f;
+		if (this.head.hasChild("hat_tip")) {
+			this.head.getChild("hat_tip").zRot = 0.45f + Mth.sin(state.ageInTicks * 0.15f) * 0.05f + speed * 0.2f;
+		}
 	}'''
 
 if __name__ == '__main__':
     write_model('ElfModel', 'ElfRenderState', 'net.christmasmc.christmas.client.state.ElfRenderState',
                 "A small elf in a green tunic, striped stockings and a red hat with a pompom.", 'elf',
                 elf_parts, 64, 64,
-                [(['head'], 'head'), (['head', 'hat_tip'], 'hatTip'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
+                [(['head'], 'head'), (['right_arm'], 'rightArm'), (['left_arm'], 'leftArm'),
                  (['right_leg'], 'rightLeg'), (['left_leg'], 'leftLeg')],
                 ELF_ANIM, seed=11)
 

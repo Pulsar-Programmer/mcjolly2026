@@ -68,9 +68,12 @@ public final class AdventEvents {
 
 	public static void initialize() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
 			if (player.isSpectator()) return InteractionResult.PASS;
-			return useBlock(serverPlayer, hand, hit);
+			if (player instanceof ServerPlayer serverPlayer) return useBlock(serverPlayer, hand, hit);
+			// Send the icing interaction without predicting the block's normal right-click action.
+			return level.isClientSide() && player.mayBuild()
+					&& canApplyIcing(player.getItemInHand(hand), level.getBlockState(hit.getBlockPos()))
+					? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (player instanceof ServerPlayer rider && entity instanceof ReindeerEntity deer
@@ -124,7 +127,7 @@ public final class AdventEvents {
 		ItemStack held = player.getItemInHand(hand);
 		int day = AdventSchedule.day(level.getServer());
 
-		if (held.is(AdventContent.PIPING_BAG) && state.hasProperty(AdventDecor.ICING)) {
+		if (canApplyIcing(held, state)) {
 			if (level.mayInteract(player, pos) && player.mayBuild()) {
 				BlockState frosted = state.cycle(AdventDecor.ICING);
 				level.setBlockAndUpdate(pos, frosted);
@@ -152,6 +155,10 @@ public final class AdventEvents {
 			}
 		}
 		return InteractionResult.PASS;
+	}
+
+	private static boolean canApplyIcing(ItemStack held, BlockState state) {
+		return held.is(AdventContent.PIPING_BAG) && state.hasProperty(AdventDecor.ICING);
 	}
 
 	public static boolean elfTrade(ElfEntity elf, ServerPlayer player, ItemStack held, boolean tinker, int experience) {
