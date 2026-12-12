@@ -3,6 +3,7 @@ from copy import deepcopy
 from functools import partial
 
 from gen_entities import elf_parts, krampus_parts, reindeer_parts, deer_nose, pack, render_texture, solid, fur
+from nutcracker import write_sentinel
 from pixel import hexrgb, jitter
 
 
@@ -68,50 +69,6 @@ def santa(parts):
         part.cubes[0].paint = sleeve
     for part in parts[4:6]:
         part.cubes[0].paint = trousers
-
-
-def nutcracker(parts):
-    navy, blue = hexrgb('27334a'), hexrgb('435879')
-    brass, gold = hexrgb('b27532'), hexrgb('f2c66d')
-    red, maroon = hexrgb('c84247'), hexrgb('87283c')
-
-    def lacquer(face, x, y, w, h, rng):
-        return red if x < w - 1 and face not in ('back', 'down') else maroon
-
-    def hat(face, x, y, w, h, rng):
-        if face == 'front' and x in (w // 2,) and y == h - 1:
-            return gold
-        return blue if face == 'up' or x == 0 else navy
-
-    def coat(face, x, y, w, h, rng):
-        if face in ('up', 'down') or y == h - 1:
-            return navy
-        if face == 'front' and x in (1, 2, 3, 4) and y in (1, 3):
-            return gold if x in (1, 4) else brass
-        return lacquer(face, x, y, w, h, rng)
-
-    def arm(face, x, y, w, h, rng):
-        if face == 'up' or y in (0, h - 2):
-            return gold if x == 0 else brass
-        if face == 'down' or y == h - 1:
-            return hexrgb('c38a59')
-        return lacquer(face, x, y, w, h, rng)
-
-    def leg(face, x, y, w, h, rng):
-        return navy if y >= 2 or face == 'down' else blue
-
-    head = parts[1]
-    head.cubes[0].paint = painted(('ssssss', 'sesses', 'mmsnmm', 'sbttbs', 'sbttbs', 'sbbbbs'),
-        dict(s='d9a76f', e='263247', m='534050', n='ae694d', b='522b36', t='fff0cf'), solid(hexrgb('a67554')))
-    head.cubes[1].paint = head.cubes[2].paint = solid(hexrgb('b87e58'))
-    head.cubes[3].paint = solid(brass)
-    head.cubes[4].paint = head.children[0].cubes[0].paint = hat
-    head.children[0].cubes[1].paint = solid(gold)
-    parts[0].cubes[0].paint = coat
-    for part in parts[2:4]:
-        part.cubes[0].paint = arm
-    for part in parts[4:6]:
-        part.cubes[0].paint = leg
 
 
 def gingerbread(parts):
@@ -189,9 +146,9 @@ def plain_reindeer(parts):
 
 
 def write_mobs(path):
+    write_sentinel(path)
     for name, source, size, seed, painter in [
         ('santa', elf_parts, (64, 64), 11, santa),
-        ('nutcracker_sentinel', elf_parts, (64, 64), 11, nutcracker),
         ('gingerbread_golem', elf_parts, (64, 64), 11, gingerbread),
         ('krampus_rex', krampus_parts, (128, 128), 33, krampus_rex),
         ('reindeer', reindeer_parts, (128, 64), 22, None),
