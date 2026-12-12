@@ -100,6 +100,8 @@ public final class AdventTools {
 				EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, origin, end,
 						player.getBoundingBox().expandTowards(end.subtract(origin)).inflate(1.0),
 						entity -> entity instanceof LivingEntity && entity.isPickable(), origin.distanceToSqr(end));
+				// Pulling other players is part of PvP, so a player the user may not harm (PvP off, same team) is skipped.
+				if (hit != null && hit.getEntity() instanceof Player other && !player.canHarmPlayer(other)) hit = null;
 				if ((hit == null || !(hit.getEntity() instanceof LivingEntity)) && block.getType() == HitResult.Type.MISS) {
 					return InteractionResult.FAIL;
 				}
@@ -187,11 +189,16 @@ public final class AdventTools {
 		boolean slug = blue || tags.contains("christmas.slug");
 		if (!(icicle || starlight || walnut || slug)) return;
 		if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity target) {
+			boolean harmed = true;
 			if (slug || starlight) {
-				target.hurtServer(level, level.damageSources().mobProjectile(projectile,
+				boolean hurt = target.hurtServer(level, level.damageSources().mobProjectile(projectile,
 						projectile.getOwner() instanceof LivingEntity owner ? owner : null), blue ? 10 : starlight ? 12 : 7);
+				harmed = hurt || !(target instanceof Player);
+			} else if (target instanceof Player victim && projectile.getOwner() instanceof Player shooter) {
+				harmed = shooter.canHarmPlayer(victim);
 			}
-			if (icicle || slug || starlight) chill(target, 110);
+			// Frost only follows a hit that was allowed, so it never slips past PvP being off.
+			if (harmed && (icicle || slug || starlight)) chill(target, 110);
 		}
 		BlockPos center = BlockPos.containing(hit.getLocation());
 		if (icicle || slug) freezeWater(level, center, 1, false);

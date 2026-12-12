@@ -102,7 +102,8 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 	}
 
 	public static boolean acceptsGift(ItemStack stack) {
-		return !stack.has(DataComponents.CONTAINER) && !isPaper(stack);
+		// Bundles can carry wrapped presents, so wrapping one would let gifts nest without limit.
+		return !stack.has(DataComponents.CONTAINER) && !stack.has(DataComponents.BUNDLE_CONTENTS) && !isPaper(stack);
 	}
 
 	public boolean uses(Container storage) { return wrapper == storage; }

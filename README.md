@@ -18,13 +18,13 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 
 - At the Toymaker’s Workbench, put Peppermint Shards in the catalyst slot. Each advanced craft consumes one shard.
 - The Gift Wrapper previews the present that matches your wrapping paper. Put a sheet in the paper slot to choose a color. If the slot is empty, **Wrap gift** uses the first wrapping paper in your inventory.
-- In the Gift Wrapper, enter a Minecraft username before clicking **Wrap gift** to lock the placed present to that player. Leave the name blank or use a label with spaces for a public gift. Anvils still work too.
+- In the Gift Wrapper, enter a Minecraft username before clicking **Wrap gift** to lock the placed present to that player. Leave the name blank or use a label with spaces for a public gift. Anvils still work too. Whoever placed a locked gift, and any player in Creative, can still break it.
 - For redstone wrapping, put Wrapping Paper in the paper slot, close the menu and press a button. The wrapper packs the entire grid into one unnamed present in the paper’s color using one sheet. Hoppers feed gifts into slot 1 and paper into slot 3, and extract the result from slot 2 below.
 - Use a harness on a tamed reindeer you own, then use it on the sleigh. When paired with an ordinary reindeer, the red-nosed one leads regardless of hitch order. Sneak-click the sleigh to open an attached Gift Sack. Sneak-click with shears to unhitch your reindeer.
 - Feed a **tamed** reindeer one Starlight Carrot for a permanent boost to running and jumping. Each upgraded reindeer adds 25% to sleigh acceleration and top speed on land and to forward flight speed (50% for two). Craft one with a golden carrot, Peppermint Shard, glowstone dust and Winter Spice in any arrangement.
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
-- On Advent Day 13, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by with two reindeer and dropping four Golden Presents. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
+- On Advent Day 13, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by with two reindeer and dropping four Golden Presents, then flies home. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
 
 ### Holiday exploration
 

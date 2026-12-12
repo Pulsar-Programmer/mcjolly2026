@@ -44,7 +44,7 @@
             {
               "type": "minecraft:exploration_map",
               "decoration": "minecraft:red_x",
-              "destination": "#xmasjolly26:gingerbread_cabin",
+              "destination": "xmasjolly26:gingerbread_cabin",
               "skip_existing_chunks": false,
               "zoom": 2,
               "search_radius": 16

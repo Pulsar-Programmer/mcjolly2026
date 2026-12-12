@@ -26,7 +26,7 @@
             {
               "type": "minecraft:exploration_map",
               "decoration": "minecraft:red_x",
-              "destination": "#xmasjolly26:frozen_lake_run",
+              "destination": "xmasjolly26:frozen_lake_run",
               "skip_existing_chunks": false,
               "zoom": 2,
               "search_radius": 16
@@ -51,7 +51,7 @@
             {
               "type": "minecraft:exploration_map",
               "decoration": "minecraft:red_x",
-              "destination": "#xmasjolly26:krampus_hideout",
+              "destination": "xmasjolly26:krampus_hideout",
               "skip_existing_chunks": false,
               "zoom": 2,
               "search_radius": 16
@@ -76,7 +76,7 @@
             {
               "type": "minecraft:exploration_map",
               "decoration": "minecraft:red_x",
-              "destination": "#xmasjolly26:holiday_village",
+              "destination": "xmasjolly26:holiday_village",
               "skip_existing_chunks": false,
               "zoom": 2,
               "search_radius": 16
@@ -101,7 +101,7 @@
             {
               "type": "minecraft:exploration_map",
               "decoration": "minecraft:red_x",
-              "destination": "#xmasjolly26:reindeer_rescue",
+              "destination": "xmasjolly26:reindeer_rescue",
               "skip_existing_chunks": false,
               "zoom": 2,
               "search_radius": 16

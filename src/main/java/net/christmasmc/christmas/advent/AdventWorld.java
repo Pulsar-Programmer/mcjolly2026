@@ -100,8 +100,14 @@ public final class AdventWorld {
 	static BlockPos spawnSpot(ServerLevel level, BlockPos near) {
 		if (!level.isLoaded(near)) return null;
 		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near);
-		if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) return null;
+		// Snow layers, grass and torches sit above the heightmap without blocking movement, so they count as open.
+		if (!standingRoom(level, spot) || !standingRoom(level, spot.above())) return null;
 		return spot;
+	}
+
+	private static boolean standingRoom(ServerLevel level, BlockPos pos) {
+		var state = level.getBlockState(pos);
+		return state.isAir() || (state.getFluidState().isEmpty() && state.getCollisionShape(level, pos).isEmpty());
 	}
 
 	public static void rememberOutpost(ServerLevel level, BlockPos center) {
@@ -200,6 +206,7 @@ public final class AdventWorld {
 			if (spot == null || !level.getBlockState(spot.above(2)).isAir()) continue;
 			var santa = AdventEntities.SANTA.spawn(level, spot, EntitySpawnReason.EVENT);
 			if (santa == null) continue;
+			santa.addTag(VISITING_SANTA);
 			santa.laugh(1.5f);
 			var updated = new ArrayList<>(offerings);
 			updated.remove(plate);
@@ -216,11 +223,23 @@ public final class AdventWorld {
 		}
 	}
 
+	/** Tags Santa by how he arrived, so a flyby never removes the Santa who came for milk and cookies. */
+	public static final String FLYBY_SANTA = "christmas.flyby_santa";
+	public static final String VISITING_SANTA = "christmas.visiting_santa";
+
 	public static boolean startFlyby(ServerLevel level, BlockPos air) {
 		if (!level.isLoaded(air) || !level.getBlockState(air).isAir()) return false;
+		// Flyby Santas left standing by older versions of the mod are cleared before a new one flies in.
+		for (var leftover : level.getEntitiesOfClass(AdventEntities.Santa.class, new net.minecraft.world.phys.AABB(air).inflate(96),
+				santa -> !santa.isPassenger() && !santa.entityTags().contains(VISITING_SANTA)
+						&& (santa.entityTags().contains(FLYBY_SANTA) || !santa.hasCustomName()))) {
+			level.sendParticles(ParticleTypes.END_ROD, leftover.getX(), leftover.getY() + 1, leftover.getZ(), 30, .6, .8, .6, .06);
+			leftover.discard();
+		}
 		var santa = AdventEntities.SANTA.create(level, EntitySpawnReason.EVENT);
 		var sleigh = ModEntities.SLEIGH.create(level, EntitySpawnReason.EVENT);
 		if (santa == null || sleigh == null) return false;
+		santa.addTag(FLYBY_SANTA);
 		santa.snapTo(air, -90, 0);
 		sleigh.snapTo(air, -90, 0);
 		sleigh.setNoGravity(true);

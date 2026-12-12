@@ -128,7 +128,8 @@ public class SleighEntity extends Boat {
 		}
 		entityData.set(FIRST_DEER_ID, -1);
 		entityData.set(SECOND_DEER_ID, -1);
-		if (level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
+		// Santa's flyby sleigh and team were never crafted, so breaking it gives nothing back.
+		if (!entityTags().contains(SANTA_TEAM) && level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
 			for (ItemStack gift : gifts.removeAllItems()) spawnAtLocation(level, gift);
 			if (firstDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
 			if (secondDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
@@ -231,6 +232,12 @@ public class SleighEntity extends Boat {
 		}
 		return super.interact(player, hand, location);
 	}
+
+	/**
+	 * Loads this class during mod start-up so {@link #HITCHED_TO} is registered before any saved reindeer is read.
+	 * Otherwise a hitched reindeer loaded before the first sleigh loses its hitch as an unknown attachment.
+	 */
+	public static void initialize() {}
 
 	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<UUID> HITCHED_TO =
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.<UUID>builder().persistent(net.minecraft.core.UUIDUtil.CODEC)
@@ -444,7 +451,11 @@ public class SleighEntity extends Boat {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
 			if (entityTags().contains(SANTA_TEAM) && !(getFirstPassenger() instanceof AdventEntities.Santa)) {
+				// Without Santa aboard, the flyby is over: the whole team leaves instead of littering the world.
 				dismissSantaTeam(level);
+				level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + .5, getZ(), 24, .8, .4, .8, .04);
+				discard();
+				return;
 			}
 			updateTeamAndBumper(level);
 			if (!(getControllingPassenger() instanceof ServerPlayer driver)) {

@@ -62,6 +62,7 @@ public class PresentBlock extends BaseEntityBlock {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PresentBlockEntity placed) placed.markPlacedFromItem();
 		if (!(placer instanceof ServerPlayer player) || !(level.getBlockEntity(pos) instanceof PresentBlockEntity present)
 				|| state.is(AdventContent.WRAPPER)) return;
 		String recipient = stack.get(AdventStorage.RECIPIENT);
@@ -72,6 +73,7 @@ public class PresentBlock extends BaseEntityBlock {
 		}
 		if (!AdventStorage.validRecipient(recipient)) return;
 		present.setRecipient(recipient);
+		present.rememberPlacer(player);
 		if (!recipient.equalsIgnoreCase(player.getGameProfile().name())) {
 			AdventSchedule.progress(player, "signed_sealed_delivered", "wrap");
 			AdventEvents.reputation(player, -2);

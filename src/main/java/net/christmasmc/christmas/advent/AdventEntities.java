@@ -95,7 +95,8 @@ public final class AdventEntities {
 			if (laughCooldown > 0) laughCooldown--;
 			if (!(level() instanceof ServerLevel world) || airborneTicks <= 0) return;
 			if (!(getVehicle() instanceof net.christmasmc.christmas.entity.SleighEntity sleigh)) {
-				airborneTicks = 0;
+				// A flyby Santa who lost his sleigh heads home rather than staying in the world for good.
+				leaveFlyby(world);
 				return;
 			}
 			airborneTicks--;
@@ -103,7 +104,7 @@ public final class AdventEntities {
 			sleigh.syncVelocity = true;
 			world.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 3, .5, .2, .5, .04);
 			if (airborneTicks % 40 == 0) {
-				var gift = spawnAtLocation(world, new ItemStack(AdventContent.GOLDEN_PRESENT));
+				var gift = spawnAtLocation(world, AdventStorage.rarePresent(world));
 				if (gift != null) {
 					gift.setNoGravity(true);
 					gift.setDeltaMovement(0, -.16, 0);
@@ -111,9 +112,16 @@ public final class AdventEntities {
 				}
 			}
 			if (airborneTicks == 0) {
-				stopRiding();
-				sleigh.setNoGravity(false);
+				// The flight is over: Santa, his sleigh and his team all leave, so flybys never pile up.
+				sleigh.discard();
+				leaveFlyby(world);
 			}
+		}
+
+		private void leaveFlyby(ServerLevel world) {
+			airborneTicks = 0;
+			world.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 30, .6, .8, .6, .06);
+			discard();
 		}
 
 		@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -133,7 +141,7 @@ public final class AdventEntities {
 			var relics = List.of(AdventContent.SANTA_HAT, AdventContent.SANTA_COAT, AdventContent.SANTA_PANTS,
 					AdventContent.SANTA_BOOTS, AdventContent.NORTH_STAR_STAFF, AdventContent.STARLIGHT_BLADE, AdventContent.MIRACLE_BELL);
 			AdventEvents.give(player, new ItemStack(relics.get(random.nextInt(relics.size()))));
-			AdventEvents.give(player, new ItemStack(AdventContent.GOLDEN_PRESENT));
+			AdventEvents.give(player, AdventStorage.rarePresent((net.minecraft.server.level.ServerLevel) visitor.level()));
 			celebrate(visitor.level());
 			return InteractionResult.SUCCESS;
 		}

@@ -40,6 +40,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	public static final int SIZE = 27;
 	private final NonNullList<ItemStack> items;
 	private String recipient = "";
+	private String placedBy = "";
 	private long lastStocked = Long.MIN_VALUE;
 	private boolean generatedLoot;
 	private String adventLoot = "";
@@ -54,6 +55,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		super.saveAdditional(output);
 		ContainerHelper.saveAllItems(output, this.items);
 		output.putString("recipient", this.recipient);
+		if (!placedBy.isEmpty()) output.putString("placed_by", placedBy);
 		output.putLong("last_stocked", this.lastStocked);
 		output.putBoolean("generated_loot", this.generatedLoot);
 		if (!adventLoot.isEmpty()) output.putString("advent_loot", adventLoot);
@@ -65,6 +67,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		this.items.clear();
 		ContainerHelper.loadAllItems(input, this.items);
 		this.recipient = input.getStringOr("recipient", "");
+		this.placedBy = input.getStringOr("placed_by", "");
 		this.lastStocked = input.getLongOr("last_stocked", Long.MIN_VALUE);
 		this.generatedLoot = input.getBooleanOr("generated_loot", false);
 		adventLoot = input.getStringOr("advent_loot", "");
@@ -100,6 +103,32 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 
 	public boolean canOpen(Player player) {
 		return !sealed() && (recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient));
+	}
+
+	/** Player-placed presents only hold what their item carried, so breaking and re-placing never rerolls loot. */
+	public void markPlacedFromItem() {
+		this.generatedLoot = true;
+		this.setChanged();
+	}
+
+	/** A stocking hung by a player waits for the next Minecraft day, so re-hanging it cannot refill it. */
+	public void markStockedToday(net.minecraft.world.level.Level level) {
+		this.lastStocked = Math.floorDiv(level.getOverworldClockTime(), 24_000);
+		this.setChanged();
+	}
+
+	/**
+	 * Creative players (operators) can always clear a present, and whoever locked a gift can take it back,
+	 * so a mistyped or griefing lock never leaves a permanent block.
+	 */
+	public boolean canBreak(Player player) {
+		return player.isCreative() || canOpen(player)
+				|| (!sealed() && !placedBy.isEmpty() && placedBy.equals(player.getUUID().toString()));
+	}
+
+	public void rememberPlacer(Player player) {
+		this.placedBy = player.getUUID().toString();
+		this.setChanged();
 	}
 
 	public void setRecipient(String name) {

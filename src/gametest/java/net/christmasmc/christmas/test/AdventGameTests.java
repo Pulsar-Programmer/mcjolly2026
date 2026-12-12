@@ -202,6 +202,41 @@ public class AdventGameTests {
 
 	@SuppressWarnings("removal")
 	@GameTest
+	public void placedGoldenPresentNeverRerollsItsReward(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = helper.makeMockServerPlayerInLevel();
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		BlockPos pos = helper.absolutePos(POS);
+		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, new ItemStack(AdventContent.GOLDEN_PRESENT));
+		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		present.prepareLoot(level);
+		helper.assertTrue(present.isEmpty(), "A crafted or re-placed Golden Present must not refill itself");
+		var gift = AdventStorage.rarePresent(level).get(DataComponents.CONTAINER).itemCopies().toList();
+		helper.assertTrue(gift.size() == 2 && gift.getFirst().is(AdventContent.WORKSHOP_COIN),
+				"Santa's Golden Present should carry its coins and gem");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void lockedPresentCanBeClearedByCreativeAndPlacer(GameTestHelper helper) {
+		helper.setBlock(POS, ModBlocks.RED_PRESENT);
+		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		var placer = helper.makeMockServerPlayerInLevel();
+		var stranger = helper.makeMockServerPlayerInLevel();
+		placer.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		stranger.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		present.setRecipient("SomeoneElse");
+		present.rememberPlacer(placer);
+		helper.assertFalse(present.canBreak(stranger), "A stranger cannot break someone else's gift");
+		helper.assertTrue(present.canBreak(placer), "Whoever locked the gift can take it back");
+		stranger.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		helper.assertTrue(present.canBreak(stranger), "Creative players can always clear a present");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
 	public void recipientLocksAndConveyorKeepsContents(GameTestHelper helper) {
 		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
 		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
