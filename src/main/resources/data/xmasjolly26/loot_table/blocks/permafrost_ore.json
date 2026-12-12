@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:permafrost_ore"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "xmasjolly26:advent_day",
+            "min_day": 8
+          },
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#minecraft:pickaxes"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

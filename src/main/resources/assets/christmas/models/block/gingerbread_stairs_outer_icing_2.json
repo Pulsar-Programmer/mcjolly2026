@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "christmas:block/gingerbread_icing_2",
-    "side": "christmas:block/gingerbread_icing_2",
-    "top": "christmas:block/gingerbread_icing_2"
-  }
-}

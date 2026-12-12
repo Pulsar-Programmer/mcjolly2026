@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": "xmasjolly26:cryo_ingot"
+  },
+  "result": {
+    "id": "xmasjolly26:cryo_chestplate",
+    "count": 1
+  }
+}

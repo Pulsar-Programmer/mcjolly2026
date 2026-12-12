@@ -1,0 +1,45 @@
+{
+  "parent": "xmasjolly26:reindeer_games",
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.hoofing_it.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.hoofing_it.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ride_reindeer": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "xmasjolly26:reindeer"
+            }
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ride_reindeer"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

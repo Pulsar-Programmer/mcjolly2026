@@ -24,7 +24,7 @@ public enum KrampusMove {
 
 	KrampusMove(int ticks) {
 		windup = ticks;
-		translation = "boss.christmas.krampus." + name().toLowerCase(Locale.ROOT);
+		translation = "boss.xmasjolly26.krampus." + name().toLowerCase(Locale.ROOT);
 	}
 
 	public static double coalHeight(double progress) {

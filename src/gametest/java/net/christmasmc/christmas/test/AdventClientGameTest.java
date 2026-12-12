@@ -13,6 +13,7 @@ import net.christmasmc.christmas.client.ToymakerScreen;
 import net.christmasmc.christmas.client.WishScreen;
 import net.christmasmc.christmas.client.GiftWrapperScreen;
 import net.christmasmc.christmas.registry.ModBlocks;
+import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.entity.KrampusMove;
 import net.christmasmc.christmas.entity.SleighEntity;
@@ -59,10 +60,11 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			server.runCommand("fill -8 180 -8 8 180 24 minecraft:snow_block");
 			server.runCommand("tp @a 0.5 181 0.5 0 0");
 			server.runCommand("christmas day 3");
-			server.runCommand("setblock 0 182 3 christmas:toymakers_workbench");
+			testTree(context, world);
+			server.runCommand("setblock 0 182 3 xmasjolly26:toymakers_workbench");
 			connection.waitForChunksRender();
-			server.runCommand("item replace entity @a hotbar.1 with christmas:permafrost_ore");
-			server.runCommand("item replace entity @a hotbar.2 with christmas:peppermint_shard");
+			server.runCommand("item replace entity @a hotbar.1 with xmasjolly26:permafrost_ore");
+			server.runCommand("item replace entity @a hotbar.2 with xmasjolly26:peppermint_shard");
 			context.waitFor(client -> client.player.getInventory().countItem(AdventContent.PEPPERMINT_SHARD) == 1
 					&& client.player.getInventory().countItem(AdventContent.PERMAFROST_ORE.asItem()) == 1
 					&& !benchHasLockedTooltip(client.player));
@@ -80,9 +82,9 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			context.waitFor(client -> client.gui.screen() == null);
 			server.waitFor(s -> connection.getServerPlayer().containerMenu == connection.getServerPlayer().inventoryMenu);
 			server.runCommand("christmas day 12");
-			server.runCommand("setblock 0 182 3 christmas:gift_wrapper");
+			server.runCommand("setblock 0 182 3 xmasjolly26:gift_wrapper");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:cookie 8");
-			server.runCommand("item replace entity @a hotbar.2 with christmas:wrapping_paper 2");
+			server.runCommand("item replace entity @a hotbar.2 with xmasjolly26:wrapping_paper 2");
 			context.waitFor(client -> client.level.getBlockState(new BlockPos(0, 182, 3)).is(AdventContent.WRAPPER)
 					&& client.player.getInventory().countItem(AdventContent.WRAPPING_PAPER) == 2);
 			input.pressKey(options -> options.keyUse);
@@ -90,11 +92,11 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			clickSlot(context, 55, ContainerInput.QUICK_MOVE);
 			context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().is(Items.COOKIE));
 			context.waitTicks(3);
-			context.clickScreenButton("block.christmas.golden_present");
+			context.clickScreenButton("block.xmasjolly26.golden_present");
 			context.runOnClient(client -> client.gui.toastManager().clear());
 			context.waitTicks(3);
 			context.takeScreenshot("gift-wrapper");
-			context.clickScreenButton("gui.christmas.wrapper.wrap");
+			context.clickScreenButton("gui.xmasjolly26.wrapper.wrap");
 			context.waitFor(client -> client.player.containerMenu.getSlot(1).getItem().is(ModBlocks.RED_PRESENT.asItem()));
 			clickSlot(context, 1, ContainerInput.QUICK_MOVE);
 			server.waitFor(s -> connection.getServerPlayer().getInventory().countItem(ModBlocks.RED_PRESENT.asItem()) == 1
@@ -105,21 +107,21 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			server.runCommand("setblock 0 182 3 minecraft:air");
 			server.runCommand("gamemode survival @a");
 			// Spawn the sleigh first to exercise the order that used to erase deer interpolation.
-			server.runCommand("summon christmas:sleigh 0.5 181 3.5");
-			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
+			server.runCommand("summon xmasjolly26:sleigh 0.5 181 3.5");
+			server.runCommand("summon xmasjolly26:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
 			connection.waitForClientboundEntityUpdates(ModEntities.SLEIGH, ModEntities.REINDEER);
 
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:golden_carrot");
 			context.waitFor(client -> client.player.getMainHandItem().is(Items.GOLDEN_CARROT));
 			useOnEntity(context, ModEntities.REINDEER);
 			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
-			server.runCommand("item replace entity @a hotbar.0 with christmas:reindeer_harness");
+			server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:reindeer_harness");
 			context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.REINDEER_HARNESS));
 			useOnEntity(context, ModEntities.REINDEER);
 			context.waitFor(client -> client.player.getMainHandItem().has(AdventStorage.HARNESS_TARGET));
 			useOnEntity(context, ModEntities.SLEIGH);
 			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
-			server.runCommand("item replace entity @a hotbar.0 with christmas:stardust");
+			server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:stardust");
 			context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.STARDUST));
 			useOnEntity(context, ModEntities.SLEIGH);
 			context.waitFor(client -> client.player.getMainHandItem().isEmpty());
@@ -166,11 +168,35 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		}
 	}
 
+	private static void testTree(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		BlockPos pos = new BlockPos(0, 182, 3);
+		server.runCommand("setblock 0 181 3 xmasjolly26:christmas_tree[north=4]");
+		server.runCommand("setblock 0 182 3 xmasjolly26:christmas_tree[tier=1]");
+		server.runCommand("setblock 0 183 3 xmasjolly26:christmas_tree[tier=2,north=1]");
+		world.getConnection().waitForChunksRender();
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:red_ornament 4");
+		context.waitFor(client -> client.player.getMainHandItem().is(ModBlocks.RED_ORNAMENT.asItem()));
+		for (int i = 1; i <= 4; i++) {
+			int expected = i;
+			context.runOnClient(client -> client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)));
+			context.waitFor(client -> client.level.getBlockEntity(pos) instanceof ChristmasTreeBlockEntity tree
+					&& tree.count(Direction.NORTH) == expected);
+		}
+		server.runCommand("tp @a 2.5 181 -1.5 22 2");
+		context.waitTicks(12);
+		context.takeScreenshot("christmas-tree");
+		server.runCommand("tp @a 0.5 181 0.5 0 0");
+		server.runCommand("fill 0 181 3 0 183 3 minecraft:air");
+		server.runCommand("item replace entity @a hotbar.0 with minecraft:air");
+	}
+
 	private static void testIcingPrediction(ClientGameTestContext context, TestSingleplayerContext world) {
 		var server = world.getServer();
 		BlockPos pos = new BlockPos(0, 182, 3);
-		server.runCommand("setblock 0 182 3 christmas:gingerbread_trapdoor[open=false]");
-		server.runCommand("item replace entity @a hotbar.0 with christmas:piping_bag");
+		server.runCommand("setblock 0 182 3 xmasjolly26:gingerbread_trapdoor[open=false]");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:piping_bag");
 		context.waitFor(client -> client.level.getBlockState(pos).is(AdventContent.GINGERBREAD_TRAPDOOR)
 				&& client.player.getMainHandItem().is(AdventContent.PIPING_BAG));
 		context.runOnClient(client -> {
@@ -209,7 +235,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 	private static void testGiftSack(ClientGameTestContext context, TestSingleplayerContext world) {
 		var server = world.getServer();
 		var connection = world.getConnection();
-		server.runCommand("item replace entity @a hotbar.0 with christmas:gift_sack");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:gift_sack");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.GIFT_SACK));
 		useOnEntity(context, ModEntities.SLEIGH);
 		context.waitFor(client -> client.player.getMainHandItem().isEmpty());
@@ -232,7 +258,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		var server = world.getServer();
 		server.runCommand("tp @a 6.5 181 0.5 0 0");
 		server.runCommand("fill 6 181 17 6 184 17 minecraft:packed_ice");
-		server.runCommand("item replace entity @a hotbar.0 with christmas:chain_grapple");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:chain_grapple");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.CHAIN_GRAPPLE));
 		context.getInput().lookAt(0, 0);
 		context.waitTicks(6);
@@ -278,7 +304,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		var connection = world.getConnection();
 		server.runCommand("tp @a -5.5 181 0.5 0 12");
 		server.runCommand("summon minecraft:pig -5.5 181 5.5 {NoAI:1b}");
-		server.runCommand("item replace entity @a hotbar.0 with christmas:snowball_cannon");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:snowball_cannon");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.SNOWBALL_CANNON));
 		context.getInput().lookAt(0, 12);
 		context.getInput().pressKey(options -> options.keyUse);
@@ -305,15 +331,15 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.runCommand("time set midnight");
 		server.runCommand("tp @a 0.5 181 13.5 0 0");
 		server.runCommand("setblock 0 180 16 minecraft:stone");
-		server.runCommand("setblock 2 181 16 christmas:chimney");
-		server.runCommand("setblock -2 181 16 christmas:fireplace_brick");
+		server.runCommand("setblock 2 181 16 xmasjolly26:chimney");
+		server.runCommand("setblock -2 181 16 xmasjolly26:fireplace_brick");
 		server.runCommand("setblock 1 181 17 minecraft:spruce_leaves[persistent=true]");
-		server.runCommand("setblock 1 182 17 christmas:star_tree_topper");
-		server.runCommand("setblock 0 181 17 christmas:red_ornament");
+		server.runCommand("setblock 1 182 17 xmasjolly26:star_tree_topper");
+		server.runCommand("setblock 0 181 17 xmasjolly26:red_ornament");
 		server.runCommand("setblock -1 181 17 minecraft:stone");
-		server.runCommand("setblock -1 181 16 christmas:fairy_lights[facing=north]");
+		server.runCommand("setblock -1 181 16 xmasjolly26:fairy_lights[facing=north]");
 		server.waitFor(s -> connection.getServerPlayer().hasEffect(AdventContent.COZY));
-		server.runCommand("item replace entity @a hotbar.0 with christmas:milk_and_cookies");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:milk_and_cookies");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.MILK_AND_COOKIES.asItem()));
 		BlockPos plate = new BlockPos(0, 181, 16);
 		context.getInput().lookAt(0, 28);
@@ -328,10 +354,10 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> s.overworld().getBlockState(plate).isAir()
 				&& !s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty());
 		server.runCommand("time set noon");
-		server.runCommand("data merge entity @e[type=christmas:santa,limit=1] {NoAI:1b}");
-		server.runCommand("tp @e[type=christmas:santa] 3.5 181 17.5 165 0");
+		server.runCommand("data merge entity @e[type=xmasjolly26:santa,limit=1] {NoAI:1b}");
+		server.runCommand("tp @e[type=xmasjolly26:santa] 3.5 181 17.5 165 0");
 		server.runCommand("tp @a 3.5 181 14.5 0 0");
-		server.runCommand("item replace entity @a hotbar.0 with christmas:workshop_coin 16");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:workshop_coin 16");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.WORKSHOP_COIN));
 		useOnEntity(context, AdventEntities.SANTA);
 		server.waitFor(s -> {
@@ -403,7 +429,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			client.gui.toastManager().clear();
 			client.gui.hud.getChat().clearMessages(false);
 		});
-		server.runCommand("summon christmas:krampus 0.5 221 10.5");
+		server.runCommand("summon xmasjolly26:krampus 0.5 221 10.5");
 		awaitMove(context, KrampusMove.CHAIN);
 		server.runCommand("tp @a 3.5 221 0.5 18 3");
 		context.waitTicks(5);
@@ -413,9 +439,9 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.runCommand("tp @a 3.5 221 -7.5 0 6");
 		context.waitTicks(19);
 		context.takeScreenshot("krampus-wave");
-		server.runCommand("kill @e[type=christmas:krampus]");
+		server.runCommand("kill @e[type=xmasjolly26:krampus]");
 		server.runCommand("tp @a 0.5 221 0.5 0 3");
-		server.runCommand("summon christmas:krampus_rex 0.5 221 9.5");
+		server.runCommand("summon xmasjolly26:krampus_rex 0.5 221 9.5");
 		awaitMove(context, KrampusMove.TOLL_OUT);
 		context.takeScreenshot("krampus-rex");
 		awaitMove(context, KrampusMove.TOLL_IN);
@@ -489,7 +515,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
 		server.waitFor(s -> AdventSchedule.earned(connection.getServerPlayer(), "secret_of_the_north"));
 
-		server.runCommand("item replace entity @a hotbar.0 with christmas:north_pole_compass");
+		server.runCommand("item replace entity @a hotbar.0 with xmasjolly26:north_pole_compass");
 		context.waitFor(client -> client.player.getMainHandItem().is(AdventContent.NORTH_POLE_COMPASS));
 		context.getInput().lookAt(0, -80);
 		context.getInput().pressKey(options -> options.keyUse);

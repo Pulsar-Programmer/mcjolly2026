@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:compass",
+    "xmasjolly26:peppermint_shard",
+    "xmasjolly26:cryo_ingot"
+  ],
+  "result": {
+    "id": "xmasjolly26:north_pole_compass",
+    "count": 1
+  }
+}

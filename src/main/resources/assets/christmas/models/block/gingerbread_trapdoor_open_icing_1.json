@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/template_trapdoor_open",
-  "textures": {
-    "texture": "christmas:block/gingerbread_icing_1"
-  }
-}

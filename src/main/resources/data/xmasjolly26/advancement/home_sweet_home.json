@@ -1,0 +1,64 @@
+{
+  "parent": "xmasjolly26:holiday_sampler",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:gingerbread_block"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.home_sweet_home.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.home_sweet_home.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "gingerbread_block": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:gingerbread_block"
+        }
+      }
+    },
+    "gingerbread_stairs": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:gingerbread_stairs"
+        }
+      }
+    },
+    "gingerbread_slab": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:gingerbread_slab"
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gingerbread_block"
+    ],
+    [
+      "gingerbread_stairs"
+    ],
+    [
+      "gingerbread_slab"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

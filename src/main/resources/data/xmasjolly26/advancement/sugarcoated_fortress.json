@@ -1,0 +1,36 @@
+{
+  "parent": "xmasjolly26:root",
+  "display": {
+    "title": "Sugarcoated Fortress",
+    "description": "Ice a gingerbread block and bounce on a gumdrop.",
+    "icon": {
+      "id": "xmasjolly26:gingerbread_block"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "frost": {
+      "trigger": "minecraft:impossible"
+    },
+    "bounce": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "frost"
+    ],
+    [
+      "bounce"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

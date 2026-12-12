@@ -201,6 +201,7 @@ public final class AdventEvents {
 		for (var pos : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 5, radius))) {
 			if (!level.isLoaded(pos)) continue;
 			var state = level.getBlockState(pos);
+			if (state.is(ModBlocks.CHRISTMAS_TREE) && net.christmasmc.christmas.block.ChristmasTreeBlock.decorated(state)) return true;
 			lights |= state.is(ModBlocks.FAIRY_LIGHTS);
 			ornament |= state.is(ModBlocks.RED_ORNAMENT) || state.is(ModBlocks.BLUE_ORNAMENT)
 					|| state.is(ModBlocks.GREEN_ORNAMENT) || state.is(ModBlocks.GOLD_ORNAMENT);

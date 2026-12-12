@@ -1,0 +1,43 @@
+{
+  "parent": "xmasjolly26:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_carrot"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.reindeer_games.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.reindeer_games.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tame_reindeer": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "xmasjolly26:reindeer"
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tame_reindeer"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

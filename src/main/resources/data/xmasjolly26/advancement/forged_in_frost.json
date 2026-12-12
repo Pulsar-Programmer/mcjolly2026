@@ -1,0 +1,38 @@
+{
+  "parent": "xmasjolly26:coal_for_krampus",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:frost_sword"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.forged_in_frost.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.forged_in_frost.description"
+    },
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "craft_frost_sword": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:frost_sword"
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
+    }
+  },
+  "requirements": [
+    [
+      "craft_frost_sword"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

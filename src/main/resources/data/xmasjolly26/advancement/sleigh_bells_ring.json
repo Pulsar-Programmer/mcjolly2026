@@ -1,0 +1,45 @@
+{
+  "parent": "xmasjolly26:hoofing_it",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:sleigh"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.sleigh_bells_ring.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.sleigh_bells_ring.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ride_sleigh": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "xmasjolly26:sleigh"
+            }
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ride_sleigh"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "#xmasjolly26:frosting_ice"
+  ],
+  "result": {
+    "id": "xmasjolly26:frosted_sugar",
+    "count": 2
+  }
+}

@@ -26,6 +26,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
+import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
+import net.christmasmc.christmas.client.renderer.ChristmasTreeRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.christmasmc.christmas.client.renderer.ElfRenderer;
 import net.christmasmc.christmas.client.renderer.SantaRenderer;
 import net.christmasmc.christmas.client.renderer.GrappleRenderer;
@@ -43,6 +46,8 @@ public class ChristmasModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModModelLayers.register();
+		BlockEntityRendererProvider<ChristmasTreeBlockEntity, ChristmasTreeRenderer.State> tree = ChristmasTreeRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ChristmasMod.id("christmas_tree"), tree);
 		FestiveHeadwear.register();
 		GrappleRenderer.register();
 
@@ -74,9 +79,9 @@ public class ChristmasModClient implements ClientModInitializer {
 		ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> {
 			var item = BuiltInRegistries.ITEM.getKey(stack.getItem());
 			if (ToymakerMenu.requiresBench(item))
-				lines.add(Component.translatable("item.christmas.workbench_recipe").withStyle(net.minecraft.ChatFormatting.GRAY));
+				lines.add(Component.translatable("item.xmasjolly26.workbench_recipe").withStyle(net.minecraft.ChatFormatting.GRAY));
 			if (stack.has(AdventStorage.RECIPIENT))
-				lines.add(Component.translatable("item.christmas.present.recipient", stack.get(AdventStorage.RECIPIENT)));
+				lines.add(Component.translatable("item.xmasjolly26.present.recipient", stack.get(AdventStorage.RECIPIENT)));
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(this::driveSleigh);
 
@@ -103,7 +108,7 @@ public class ChristmasModClient implements ClientModInitializer {
 		}
 		sleigh.setDriverInput(player.input.keyPresses);
 		if (this.drivenSleigh != sleigh) {
-			player.sendOverlayMessage(Component.translatable("entity.christmas.sleigh.controls",
+			player.sendOverlayMessage(Component.translatable("entity.xmasjolly26.sleigh.controls",
 					client.options.keyUp.getTranslatedKeyMessage(), client.options.keyLeft.getTranslatedKeyMessage(),
 					client.options.keyRight.getTranslatedKeyMessage(), client.options.keyDown.getTranslatedKeyMessage(),
 					client.options.keyJump.getTranslatedKeyMessage(), client.options.keyShift.getTranslatedKeyMessage()));

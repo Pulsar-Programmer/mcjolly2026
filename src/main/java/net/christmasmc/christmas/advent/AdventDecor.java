@@ -73,7 +73,7 @@ public final class AdventDecor {
 		@Override protected net.minecraft.world.MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
 			return new net.minecraft.world.SimpleMenuProvider((id, inventory, player) ->
 					new ToymakerMenu(id, inventory, net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)),
-					net.minecraft.network.chat.Component.translatable("block.christmas.toymakers_workbench"));
+					net.minecraft.network.chat.Component.translatable("block.xmasjolly26.toymakers_workbench"));
 		}
 	}
 

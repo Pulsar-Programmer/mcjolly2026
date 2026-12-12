@@ -1,0 +1,89 @@
+{
+  "parent": "xmasjolly26:root",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:gold_ornament"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.deck_the_halls.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.deck_the_halls.description"
+    },
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "red_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:red_ornament"
+        }
+      }
+    },
+    "green_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:green_ornament"
+        }
+      }
+    },
+    "blue_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:blue_ornament"
+        }
+      }
+    },
+    "gold_ornament": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:gold_ornament"
+        }
+      }
+    },
+    "fairy_lights": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:fairy_lights"
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 3
+      }
+    }
+  },
+  "requirements": [
+    [
+      "red_ornament"
+    ],
+    [
+      "green_ornament"
+    ],
+    [
+      "blue_ornament"
+    ],
+    [
+      "gold_ornament"
+    ],
+    [
+      "fairy_lights"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:cryo_ingot"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:workshop_coin"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:golden_present"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "xmasjolly26:stardust"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "xmasjolly26:advent_day",
+            "min_day": 12
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.45
+          }
+        ]
+      }
+    }
+  ]
+}

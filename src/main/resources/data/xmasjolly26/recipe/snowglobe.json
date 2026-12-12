@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass",
+    "minecraft:glass",
+    "minecraft:snow_block",
+    "xmasjolly26:peppermint_shard"
+  ],
+  "result": {
+    "id": "xmasjolly26:snowglobe",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bell",
+    "minecraft:iron_ingot",
+    "xmasjolly26:workshop_coin"
+  ],
+  "result": {
+    "id": "xmasjolly26:jingle_bell_bumper",
+    "count": 1
+  }
+}

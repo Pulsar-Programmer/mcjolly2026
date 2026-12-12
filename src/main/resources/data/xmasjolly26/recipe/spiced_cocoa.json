@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "xmasjolly26:hot_cocoa",
+    "xmasjolly26:winter_spice",
+    "xmasjolly26:peppermint_shard"
+  ],
+  "result": {
+    "id": "xmasjolly26:spiced_cocoa",
+    "count": 1
+  }
+}

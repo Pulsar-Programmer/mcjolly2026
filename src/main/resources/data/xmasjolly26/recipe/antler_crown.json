@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A A",
+    "AGA"
+  ],
+  "key": {
+    "A": "xmasjolly26:antler",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "xmasjolly26:antler_crown",
+    "count": 1
+  }
+}

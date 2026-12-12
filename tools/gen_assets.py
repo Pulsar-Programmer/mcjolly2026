@@ -14,9 +14,9 @@ from pixel import Canvas, hexrgb, shade, jitter, outline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, 'src/main/resources')
-ASSETS = os.path.join(RES, 'assets/christmas')
+ASSETS = os.path.join(RES, 'assets/xmasjolly26')
 DATA = os.path.join(RES, 'data')
-NS = 'christmas'
+NS = 'xmasjolly26'
 
 def write_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -749,7 +749,7 @@ def tags():
     tag('item', 'minecraft', 'swords', [f'{NS}:frost_sword'])
     tag('block', 'minecraft', 'mineable/axe',
         [f'{NS}:{b}' for b in ('red_present', 'green_present', 'blue_present', 'gingerbread_block',
-                                'gingerbread_stairs', 'gingerbread_slab')])
+                                'gingerbread_stairs', 'gingerbread_slab', 'christmas_tree')])
     tag('block', 'minecraft', 'mineable/pickaxe', [f'{NS}:{c}_ornament' for c in ('red', 'green', 'blue', 'gold')])
     tag('block', 'minecraft', 'stairs', [f'{NS}:gingerbread_stairs'])
     tag('item', 'minecraft', 'stairs', [f'{NS}:gingerbread_stairs'])
@@ -762,89 +762,90 @@ def tags():
 def lang():
     entries = {
         'itemGroup.christmas': 'Christmas',
-        'item.christmas.candy_cane': 'Candy Cane',
-        'item.christmas.hot_cocoa': 'Hot Cocoa',
-        'item.christmas.gingerbread_cookie': 'Gingerbread Cookie',
-        'item.christmas.antler': 'Antler',
-        'item.christmas.krampus_chain': 'Krampus Chain',
-        'item.christmas.frost_sword': 'Frost Sword',
-        'item.christmas.sleigh': 'Sleigh',
-        'item.christmas.elf_spawn_egg': 'Elf Spawn Egg',
-        'item.christmas.reindeer_spawn_egg': 'Reindeer Spawn Egg',
-        'item.christmas.krampus_spawn_egg': 'Krampus Spawn Egg',
-        'block.christmas.red_present': 'Red Present',
-        'block.christmas.green_present': 'Green Present',
-        'block.christmas.blue_present': 'Blue Present',
-        'block.christmas.gingerbread_block': 'Gingerbread Block',
-        'block.christmas.gingerbread_stairs': 'Gingerbread Stairs',
-        'block.christmas.gingerbread_slab': 'Gingerbread Slab',
-        'block.christmas.fairy_lights': 'Fairy Lights',
-        'block.christmas.red_ornament': 'Red Ornament',
-        'block.christmas.green_ornament': 'Green Ornament',
-        'block.christmas.blue_ornament': 'Blue Ornament',
-        'block.christmas.gold_ornament': 'Gold Ornament',
-        'entity.christmas.elf': 'Elf',
-        'entity.christmas.reindeer': 'Reindeer',
-        'entity.christmas.krampus': 'Krampus',
-        'boss.christmas.krampus.chain': 'Chain Snare · Dodge or block!',
-        'boss.christmas.krampus.quake': 'Hoarfrost · Jump the wave!',
-        'boss.christmas.krampus.charge': 'Horn Rush · Sidestep!',
-        'boss.christmas.krampus.coal': 'Coal Rain · Leave the rings!',
-        'boss.christmas.krampus.toll_out': 'Death Knell · Move OUT!',
-        'boss.christmas.krampus.toll_in': 'Death Knell · Move IN!',
-        'boss.christmas.krampus.ritual': 'Black Mass · Deal %s damage or flee!',
-        'boss.christmas.krampus.stagger': 'Staggered · Strike!',
-        'boss.christmas.krampus.fury': 'Winter’s Fury',
-        'boss.christmas.krampus.midnight': 'Midnight',
-        'subtitles.christmas.entity.krampus.chain': 'Krampus rattles his chains',
-        'subtitles.christmas.entity.krampus.toll': 'Midnight bell tolls',
-        'subtitles.christmas.entity.krampus.fall': 'Krampus falls',
-        'entity.christmas.sleigh': 'Sleigh',
-        'entity.christmas.sleigh.controls': '%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount',
-        'subtitles.christmas.block.present.open': 'Present bursts open',
-        'subtitles.christmas.entity.elf.jingle': 'Elf jingles',
-        'subtitles.christmas.entity.santa.laugh': 'Santa laughs “Ho ho ho!”',
-        'subtitles.christmas.entity.sleigh.hop': 'Sleigh bells jingle',
-        'advancements.christmas.root.title': 'Christmas',
-        'advancements.christmas.root.description': 'Get your hands on a festive item.',
-        'advancements.christmas.holiday_sampler.title': 'Holiday Sampler',
-        'advancements.christmas.holiday_sampler.description': 'Try a candy cane, a gingerbread cookie, and a cup of hot cocoa.',
-        'advancements.christmas.home_sweet_home.title': 'Home Sweet Home',
-        'advancements.christmas.home_sweet_home.description': 'Place a gingerbread block, stair, and slab.',
-        'advancements.christmas.deck_the_halls.title': 'Deck the Halls',
-        'advancements.christmas.deck_the_halls.description': 'Place all four colors of ornaments and a strand of fairy lights.',
-        'advancements.christmas.no_peeking.title': 'No Peeking!',
-        'advancements.christmas.no_peeking.description': 'Open a wrapped present.',
-        'advancements.christmas.workshop_currency.title': 'Workshop Currency',
-        'advancements.christmas.workshop_currency.description': 'Trade an emerald to an elf for a festive gift.',
-        'advancements.christmas.reindeer_games.title': 'Reindeer Games',
-        'advancements.christmas.reindeer_games.description': 'Tame a reindeer with a carrot or golden carrot.',
-        'advancements.christmas.a_new_recruit.title': 'A New Recruit',
-        'advancements.christmas.a_new_recruit.description': 'Breed two reindeer with golden carrots.',
-        'advancements.christmas.hoofing_it.title': 'Hoofing It',
-        'advancements.christmas.hoofing_it.description': 'Climb aboard a reindeer.',
-        'advancements.christmas.sleigh_bells_ring.title': 'Sleigh Bells Ring',
-        'advancements.christmas.sleigh_bells_ring.description': 'Hop in a sleigh.',
-        'advancements.christmas.coal_for_krampus.title': 'Coal for Krampus',
-        'advancements.christmas.coal_for_krampus.description': 'Defeat Krampus.',
-        'advancements.christmas.forged_in_frost.title': 'Forged in Frost',
-        'advancements.christmas.forged_in_frost.description': 'Craft a Frost Sword from Krampus chains.',
+        'item.xmasjolly26.candy_cane': 'Candy Cane',
+        'item.xmasjolly26.hot_cocoa': 'Hot Cocoa',
+        'item.xmasjolly26.gingerbread_cookie': 'Gingerbread Cookie',
+        'item.xmasjolly26.antler': 'Antler',
+        'item.xmasjolly26.krampus_chain': 'Krampus Chain',
+        'item.xmasjolly26.frost_sword': 'Frost Sword',
+        'item.xmasjolly26.sleigh': 'Sleigh',
+        'item.xmasjolly26.elf_spawn_egg': 'Elf Spawn Egg',
+        'item.xmasjolly26.reindeer_spawn_egg': 'Reindeer Spawn Egg',
+        'item.xmasjolly26.krampus_spawn_egg': 'Krampus Spawn Egg',
+        'block.xmasjolly26.red_present': 'Red Present',
+        'block.xmasjolly26.green_present': 'Green Present',
+        'block.xmasjolly26.blue_present': 'Blue Present',
+        'block.xmasjolly26.gingerbread_block': 'Gingerbread Block',
+        'block.xmasjolly26.gingerbread_stairs': 'Gingerbread Stairs',
+        'block.xmasjolly26.gingerbread_slab': 'Gingerbread Slab',
+        'block.xmasjolly26.christmas_tree': 'Deluxe Christmas Tree',
+        'block.xmasjolly26.fairy_lights': 'Fairy Lights',
+        'block.xmasjolly26.red_ornament': 'Red Ornament',
+        'block.xmasjolly26.green_ornament': 'Green Ornament',
+        'block.xmasjolly26.blue_ornament': 'Blue Ornament',
+        'block.xmasjolly26.gold_ornament': 'Gold Ornament',
+        'entity.xmasjolly26.elf': 'Elf',
+        'entity.xmasjolly26.reindeer': 'Reindeer',
+        'entity.xmasjolly26.krampus': 'Krampus',
+        'boss.xmasjolly26.krampus.chain': 'Chain Snare · Dodge or block!',
+        'boss.xmasjolly26.krampus.quake': 'Hoarfrost · Jump the wave!',
+        'boss.xmasjolly26.krampus.charge': 'Horn Rush · Sidestep!',
+        'boss.xmasjolly26.krampus.coal': 'Coal Rain · Leave the rings!',
+        'boss.xmasjolly26.krampus.toll_out': 'Death Knell · Move OUT!',
+        'boss.xmasjolly26.krampus.toll_in': 'Death Knell · Move IN!',
+        'boss.xmasjolly26.krampus.ritual': 'Black Mass · Deal %s damage or flee!',
+        'boss.xmasjolly26.krampus.stagger': 'Staggered · Strike!',
+        'boss.xmasjolly26.krampus.fury': 'Winter’s Fury',
+        'boss.xmasjolly26.krampus.midnight': 'Midnight',
+        'subtitles.xmasjolly26.entity.krampus.chain': 'Krampus rattles his chains',
+        'subtitles.xmasjolly26.entity.krampus.toll': 'Midnight bell tolls',
+        'subtitles.xmasjolly26.entity.krampus.fall': 'Krampus falls',
+        'entity.xmasjolly26.sleigh': 'Sleigh',
+        'entity.xmasjolly26.sleigh.controls': '%s to glide · %s/%s to steer · %s to brake/reverse · %s to hop · %s to dismount',
+        'subtitles.xmasjolly26.block.present.open': 'Present bursts open',
+        'subtitles.xmasjolly26.entity.elf.jingle': 'Elf jingles',
+        'subtitles.xmasjolly26.entity.santa.laugh': 'Santa laughs “Ho ho ho!”',
+        'subtitles.xmasjolly26.entity.sleigh.hop': 'Sleigh bells jingle',
+        'advancements.xmasjolly26.root.title': 'Christmas',
+        'advancements.xmasjolly26.root.description': 'Get your hands on a festive item.',
+        'advancements.xmasjolly26.holiday_sampler.title': 'Holiday Sampler',
+        'advancements.xmasjolly26.holiday_sampler.description': 'Try a candy cane, a gingerbread cookie, and a cup of hot cocoa.',
+        'advancements.xmasjolly26.home_sweet_home.title': 'Home Sweet Home',
+        'advancements.xmasjolly26.home_sweet_home.description': 'Place a gingerbread block, stair, and slab.',
+        'advancements.xmasjolly26.deck_the_halls.title': 'Deck the Halls',
+        'advancements.xmasjolly26.deck_the_halls.description': 'Place all four colors of ornaments and a strand of fairy lights.',
+        'advancements.xmasjolly26.no_peeking.title': 'No Peeking!',
+        'advancements.xmasjolly26.no_peeking.description': 'Open a wrapped present.',
+        'advancements.xmasjolly26.workshop_currency.title': 'Workshop Currency',
+        'advancements.xmasjolly26.workshop_currency.description': 'Trade an emerald to an elf for a festive gift.',
+        'advancements.xmasjolly26.reindeer_games.title': 'Reindeer Games',
+        'advancements.xmasjolly26.reindeer_games.description': 'Tame a reindeer with a carrot or golden carrot.',
+        'advancements.xmasjolly26.a_new_recruit.title': 'A New Recruit',
+        'advancements.xmasjolly26.a_new_recruit.description': 'Breed two reindeer with golden carrots.',
+        'advancements.xmasjolly26.hoofing_it.title': 'Hoofing It',
+        'advancements.xmasjolly26.hoofing_it.description': 'Climb aboard a reindeer.',
+        'advancements.xmasjolly26.sleigh_bells_ring.title': 'Sleigh Bells Ring',
+        'advancements.xmasjolly26.sleigh_bells_ring.description': 'Hop in a sleigh.',
+        'advancements.xmasjolly26.coal_for_krampus.title': 'Coal for Krampus',
+        'advancements.xmasjolly26.coal_for_krampus.description': 'Defeat Krampus.',
+        'advancements.xmasjolly26.forged_in_frost.title': 'Forged in Frost',
+        'advancements.xmasjolly26.forged_in_frost.description': 'Craft a Frost Sword from Krampus chains.',
     }
     write_json(os.path.join(ASSETS, 'lang/en_us.json'), entries)
 
 
 def sounds_json():
     write_json(os.path.join(ASSETS, 'sounds.json'), {
-        'block.present.open': {'subtitle': 'subtitles.christmas.block.present.open',
+        'block.present.open': {'subtitle': 'subtitles.xmasjolly26.block.present.open',
                                'sounds': [f'{NS}:present_open']},
-        'entity.elf.jingle': {'subtitle': 'subtitles.christmas.entity.elf.jingle',
+        'entity.elf.jingle': {'subtitle': 'subtitles.xmasjolly26.entity.elf.jingle',
                               'sounds': [f'{NS}:jingle']},
-        'entity.santa.laugh': {'subtitle': 'subtitles.christmas.entity.santa.laugh',
+        'entity.santa.laugh': {'subtitle': 'subtitles.xmasjolly26.entity.santa.laugh',
                                'sounds': [f'{NS}:santa_laugh']},
-        **{f'entity.krampus.{name}': {'subtitle': f'subtitles.christmas.entity.krampus.{name}',
+        **{f'entity.krampus.{name}': {'subtitle': f'subtitles.xmasjolly26.entity.krampus.{name}',
                                      'sounds': [f'{NS}:krampus_{name}']}
            for name in ('chain', 'toll', 'fall')},
-        'entity.sleigh.hop': {'subtitle': 'subtitles.christmas.entity.sleigh.hop',
+        'entity.sleigh.hop': {'subtitle': 'subtitles.xmasjolly26.entity.sleigh.hop',
                               'sounds': [f'{NS}:sleigh_hop']},
     })
 
@@ -890,6 +891,9 @@ def main():
         present_model(color)
     gingerbread_models()
     fairy_lights_models()
+    import tree
+    tree.generate(ASSETS, DATA, NS, write_json)
+    item_model('christmas_tree')
     for color in ORNAMENT_GLASS:
         ornament_models(color)
 

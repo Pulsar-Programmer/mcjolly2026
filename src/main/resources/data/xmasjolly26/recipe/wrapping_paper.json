@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:red_dye",
+    "xmasjolly26:frosted_sugar"
+  ],
+  "result": {
+    "id": "xmasjolly26:wrapping_paper",
+    "count": 4
+  }
+}

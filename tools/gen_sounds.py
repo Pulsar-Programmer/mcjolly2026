@@ -13,7 +13,7 @@ import wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'src/main/resources/assets/christmas/sounds')
+OUT = os.path.join(ROOT, 'src/main/resources/assets/xmasjolly26/sounds')
 RATE = 44100
 rng = np.random.default_rng(1225)
 

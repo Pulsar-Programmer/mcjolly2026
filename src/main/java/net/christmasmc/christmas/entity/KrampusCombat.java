@@ -198,7 +198,7 @@ final class KrampusCombat {
 					? Component.translatable(move.translation, remaining()) : Component.translatable(move.translation));
 		} else if (boss.phase() > 0) {
 			title.append("  ·  ").append(Component.translatable(boss.phase() == 2
-					? "boss.christmas.krampus.midnight" : "boss.christmas.krampus.fury"));
+					? "boss.xmasjolly26.krampus.midnight" : "boss.xmasjolly26.krampus.fury"));
 		}
 		bar.setName(title);
 	}

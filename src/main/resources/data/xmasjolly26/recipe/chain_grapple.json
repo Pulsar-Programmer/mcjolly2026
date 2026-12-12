@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_chain",
+    "xmasjolly26:krampus_chain",
+    "minecraft:tripwire_hook"
+  ],
+  "result": {
+    "id": "xmasjolly26:chain_grapple",
+    "count": 1
+  }
+}

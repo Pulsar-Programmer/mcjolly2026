@@ -132,7 +132,7 @@ public class ElfEntity extends PathfinderMob {
 	@Override protected net.minecraft.network.chat.Component getTypeName() {
 		if (getType() == net.christmasmc.christmas.registry.ModEntities.ELF) {
 			return net.minecraft.network.chat.Component.translatable(tinker
-					? "entity.christmas.tinker_elf" : "entity.christmas.baker_elf");
+					? "entity.xmasjolly26.tinker_elf" : "entity.xmasjolly26.baker_elf");
 		}
 		return super.getTypeName();
 	}

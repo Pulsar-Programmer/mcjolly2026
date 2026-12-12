@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.block.PresentBlockEntity;
+import net.christmasmc.christmas.block.ChristmasTreeBlockEntity;
 
 public final class ModBlockEntities {
 	public static final BlockEntityType<PresentBlockEntity> PRESENT = Registry.register(
@@ -18,6 +19,10 @@ public final class ModBlockEntities {
 					net.christmasmc.christmas.advent.AdventContent.GOLDEN_PRESENT,
 					net.christmasmc.christmas.advent.AdventContent.STOCKING,
 					net.christmasmc.christmas.advent.AdventContent.WRAPPER).build());
+
+	public static final BlockEntityType<ChristmasTreeBlockEntity> CHRISTMAS_TREE = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, ChristmasMod.id("christmas_tree"),
+			FabricBlockEntityTypeBuilder.create(ChristmasTreeBlockEntity::new, ModBlocks.CHRISTMAS_TREE).build());
 
 	private ModBlockEntities() {
 	}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "xmasjolly26:gingerbread_cookie",
+    "minecraft:milk_bucket"
+  ],
+  "result": {
+    "id": "xmasjolly26:milk_and_cookies",
+    "count": 1
+  }
+}

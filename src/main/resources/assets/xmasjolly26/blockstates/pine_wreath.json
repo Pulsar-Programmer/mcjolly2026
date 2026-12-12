@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xmasjolly26:block/pine_wreath"
+    },
+    "facing=east": {
+      "model": "xmasjolly26:block/pine_wreath",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xmasjolly26:block/pine_wreath",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xmasjolly26:block/pine_wreath",
+      "y": 270
+    }
+  }
+}

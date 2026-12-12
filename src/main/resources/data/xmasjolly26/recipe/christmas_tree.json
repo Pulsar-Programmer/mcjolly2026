@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " T ",
+    "LFL",
+    "LWL"
+  ],
+  "key": {
+    "T": "xmasjolly26:star_tree_topper",
+    "F": "xmasjolly26:fairy_lights",
+    "L": "minecraft:spruce_leaves",
+    "W": "minecraft:spruce_log"
+  },
+  "result": {
+    "id": "xmasjolly26:christmas_tree",
+    "count": 1
+  }
+}

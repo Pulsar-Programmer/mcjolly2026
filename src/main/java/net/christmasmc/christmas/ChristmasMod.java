@@ -20,7 +20,7 @@ import net.christmasmc.christmas.registry.ModSounds;
 import net.christmasmc.christmas.world.ModSpawns;
 
 public class ChristmasMod implements ModInitializer {
-	public static final String MOD_ID = "christmas";
+	public static final String MOD_ID = "xmasjolly26";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override

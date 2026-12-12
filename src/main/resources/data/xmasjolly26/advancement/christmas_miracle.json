@@ -1,0 +1,30 @@
+{
+  "parent": "xmasjolly26:believe",
+  "display": {
+    "title": "Christmas Miracle",
+    "description": "Complete all thirteen daily Advent challenges.",
+    "icon": {
+      "id": "xmasjolly26:miracle_bell"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 13
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

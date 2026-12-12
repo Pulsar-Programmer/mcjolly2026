@@ -1,0 +1,44 @@
+{
+  "block.present.open": {
+    "subtitle": "subtitles.xmasjolly26.block.present.open",
+    "sounds": [
+      "xmasjolly26:present_open"
+    ]
+  },
+  "entity.elf.jingle": {
+    "subtitle": "subtitles.xmasjolly26.entity.elf.jingle",
+    "sounds": [
+      "xmasjolly26:jingle"
+    ]
+  },
+  "entity.santa.laugh": {
+    "subtitle": "subtitles.xmasjolly26.entity.santa.laugh",
+    "sounds": [
+      "xmasjolly26:santa_laugh"
+    ]
+  },
+  "entity.krampus.chain": {
+    "subtitle": "subtitles.xmasjolly26.entity.krampus.chain",
+    "sounds": [
+      "xmasjolly26:krampus_chain"
+    ]
+  },
+  "entity.krampus.toll": {
+    "subtitle": "subtitles.xmasjolly26.entity.krampus.toll",
+    "sounds": [
+      "xmasjolly26:krampus_toll"
+    ]
+  },
+  "entity.krampus.fall": {
+    "subtitle": "subtitles.xmasjolly26.entity.krampus.fall",
+    "sounds": [
+      "xmasjolly26:krampus_fall"
+    ]
+  },
+  "entity.sleigh.hop": {
+    "subtitle": "subtitles.xmasjolly26.entity.sleigh.hop",
+    "sounds": [
+      "xmasjolly26:sleigh_hop"
+    ]
+  }
+}

@@ -51,7 +51,7 @@ public final class AdventSchedule extends SavedData {
 	private int lastDay = -1;
 
 	static {
-		try (var stream = AdventSchedule.class.getResourceAsStream("/assets/christmas/advent_calendar.json");
+		try (var stream = AdventSchedule.class.getResourceAsStream("/assets/xmasjolly26/advent_calendar.json");
 				var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
 			var days = JsonParser.parseReader(reader).getAsJsonArray();
 			if (days.size() != LAST_DAY) throw new IllegalStateException("Expected 13 Advent days");

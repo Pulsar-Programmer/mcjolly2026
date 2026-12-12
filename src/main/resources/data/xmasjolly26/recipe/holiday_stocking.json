@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:red_wool",
+    "minecraft:white_wool",
+    "xmasjolly26:ribbon"
+  ],
+  "result": {
+    "id": "xmasjolly26:holiday_stocking",
+    "count": 1
+  }
+}

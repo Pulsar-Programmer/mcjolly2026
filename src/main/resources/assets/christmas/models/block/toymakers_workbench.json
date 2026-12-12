@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "side": "christmas:block/toymakers_workbench",
-    "bottom": "christmas:block/toymakers_workbench",
-    "top": "christmas:block/toymakers_workbench_top"
-  }
-}

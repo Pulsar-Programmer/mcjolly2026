@@ -1,0 +1,30 @@
+{
+  "parent": "xmasjolly26:root",
+  "display": {
+    "title": "Rudolph’s Lineage",
+    "description": "Find or breed a red-nosed reindeer.",
+    "icon": {
+      "id": "xmasjolly26:starlight_carrot"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
+    }
+  },
+  "requirements": [
+    [
+      "discover"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}
