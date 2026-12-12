@@ -104,8 +104,9 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			testIcingPrediction(context, world);
 			server.runCommand("setblock 0 182 3 minecraft:air");
 			server.runCommand("gamemode survival @a");
-			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
+			// Spawn the sleigh first to exercise the order that used to erase deer interpolation.
 			server.runCommand("summon christmas:sleigh 0.5 181 3.5");
+			server.runCommand("summon christmas:reindeer 2.5 181 2.5 {advent_red_nose:1b,NoAI:1b}");
 			connection.waitForClientboundEntityUpdates(ModEntities.SLEIGH, ModEntities.REINDEER);
 
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:golden_carrot");
@@ -130,6 +131,16 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			input.holdKeyFor(options -> options.keyJump, 20);
 			context.waitFor(client -> client.player.getVehicle().getY() > startY + 2);
 			server.waitFor(s -> connection.getServerPlayer().getVehicle() instanceof SleighEntity sleigh && sleigh.getY() > startY + 2);
+			context.runOnClient(client -> {
+				var sleigh = (SleighEntity) client.player.getVehicle();
+				var deer = client.level.getEntitiesOfClass(net.christmasmc.christmas.entity.ReindeerEntity.class,
+						sleigh.getBoundingBox().inflate(4)).getFirst();
+				Vec3 travel = sleigh.position().subtract(sleigh.oldPosition());
+				Vec3 deerTravel = deer.position().subtract(deer.oldPosition());
+				if (travel.horizontalDistance() < .01 || deerTravel.distanceTo(travel) > .001)
+					throw new AssertionError("Straight flight must preserve both interpolation endpoints: " + travel + " vs " + deerTravel);
+				if (!deer.walkAnimation.isMoving()) throw new AssertionError("Hitched deer should stride during flight");
+			});
 			double beforeDescent = context.computeOnClient(client -> client.player.getVehicle().getY());
 			input.holdKeyFor(options -> options.keyDown, 15);
 			context.waitFor(client -> client.player.getVehicle().getY() < beforeDescent - 1);

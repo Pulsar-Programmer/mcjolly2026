@@ -325,26 +325,19 @@ public class SleighEntity extends Boat {
 		}
 	}
 
-	private void positionClientTeam() {
+	public void positionClientTeam() {
 		int firstId = entityData.get(FIRST_DEER_ID);
 		int secondId = entityData.get(SECOND_DEER_ID);
 		ReindeerEntity first = firstId != -1 && level().getEntity(firstId) instanceof ReindeerEntity d ? d : null;
 		ReindeerEntity second = secondId != -1 && level().getEntity(secondId) instanceof ReindeerEntity d ? d : null;
-		placeDeerClient(first, 2.3, second == null ? 0 : -.62);
+		placeDeerClient(first, 2.3, secondId == -1 ? 0 : -.62);
 		placeDeerClient(second, 2.3, .62);
 	}
 
 	private void placeDeerClient(ReindeerEntity deer, double distance, double side) {
-		if (deer == null || !deer.isAlive() || deer.isVehicle()) return;
-		deer.getInterpolation().cancel();
-		deer.setDeltaMovement(Vec3.ZERO);
+		if (deer == null || deer.hitchedSleigh() != this) return;
 		Vec3 target = resolveDeerTarget(deer, distance, side);
-		if (target != null) {
-			deer.setPos(target.x, target.y, target.z);
-		}
-		deer.setYRot(getYRot());
-		deer.setYHeadRot(getYRot());
-		deer.setYBodyRot(getYRot());
+		deer.followSleigh(target != null ? target : deer.position(), getYRot());
 	}
 
 	public void setDriverInput(Input input) {
@@ -369,8 +362,6 @@ public class SleighEntity extends Boat {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
 			updateTeamAndBumper(level);
-		} else {
-			positionClientTeam();
 		}
 	}
 

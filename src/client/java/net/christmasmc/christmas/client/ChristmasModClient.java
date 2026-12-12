@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import net.christmasmc.christmas.client.renderer.ElfRenderer;
@@ -78,6 +79,20 @@ public class ChristmasModClient implements ClientModInitializer {
 				lines.add(Component.translatable("item.christmas.present.recipient", stack.get(AdventStorage.RECIPIENT)));
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(this::driveSleigh);
+
+		// Both entities must have captured their previous pose before we move the team.
+		// Otherwise a deer ticking after its sleigh renders at the new position for every frame.
+		var sleighs = new java.util.HashSet<SleighEntity>();
+		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof SleighEntity sleigh) sleighs.add(sleigh);
+		});
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> sleighs.remove(entity));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sleighs.clear());
+		ClientTickEvents.END_LEVEL_TICK.register(level -> {
+			for (SleighEntity sleigh : sleighs) {
+				if (sleigh.level() == level && !sleigh.isRemoved()) sleigh.positionClientTeam();
+			}
+		});
 	}
 
 	private void driveSleigh(Minecraft client) {

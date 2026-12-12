@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import net.christmasmc.christmas.registry.ModEntities;
 
@@ -60,10 +61,32 @@ public class ReindeerEntity extends AbstractHorse {
 		starlightFed = data.getBooleanOr("advent_starlight_fed", false);
 	}
 
+	@Nullable SleighEntity hitchedSleigh() {
+		if (!isHitchedToSleigh() || !isAlive() || isVehicle()) return null;
+		return level().getEntity(entityData.get(HITCHED_SLEIGH_ID)) instanceof SleighEntity sleigh && sleigh.isAlive()
+				? sleigh : null;
+	}
+
+	@Override public void calculateEntityAnimation(boolean includeVertical) {
+		// While hitched, only advance the vanilla gait after the sleigh has moved us.
+		if (hitchedSleigh() == null) super.calculateEntityAnimation(includeVertical);
+	}
+
+	void followSleigh(Vec3 target, float yaw) {
+		getInterpolation().cancel();
+		setDeltaMovement(Vec3.ZERO);
+		setPos(target);
+		setYRot(yaw);
+		setYHeadRot(yaw);
+		setYBodyRot(yaw);
+		setXRot(0);
+		super.calculateEntityAnimation(false);
+	}
+
 	@Override public void tick() {
-		if (level().isClientSide() && isHitchedToSleigh()) {
+		if (level().isClientSide() && hitchedSleigh() != null) {
 			getInterpolation().cancel();
-			setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			setDeltaMovement(Vec3.ZERO);
 		}
 		super.tick();
 		if (!(level() instanceof ServerLevel level)) return;
