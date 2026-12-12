@@ -682,6 +682,7 @@ KRAMPUS_ANIM = '''	@Override
 			this.rightArm.xRot = -2.2f * swing;
 			this.leftArm.xRot = -2.2f * swing;
 		}
+		KrampusAnimations.pose(state, head, rightArm, leftArm, rightLeg);
 	}'''
 
 if __name__ == '__main__':

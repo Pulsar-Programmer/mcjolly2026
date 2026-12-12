@@ -8,6 +8,8 @@ import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.AdventWorld;
 import net.christmasmc.christmas.advent.ToymakerMenu;
 import net.christmasmc.christmas.client.ToymakerScreen;
+import net.christmasmc.christmas.entity.KrampusEntity;
+import net.christmasmc.christmas.entity.KrampusMove;
 import net.christmasmc.christmas.entity.SleighEntity;
 import net.christmasmc.christmas.registry.ModEntities;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -106,6 +108,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 
 			testCannon(context, world);
 			testSantaArrival(context, world);
+			testKrampus(context, world);
 			testSnowyChunk(context, world);
 		}
 		try (var reopened = save.open()) {
@@ -229,6 +232,69 @@ public class AdventClientGameTest implements FabricClientGameTest {
 					stack -> stack.is(AdventContent.GOLDEN_PRESENT.asItem()));
 		});
 		context.takeScreenshot("santa");
+	}
+
+	private static void testKrampus(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("fill -16 220 -32 16 220 24 minecraft:snow_block");
+		server.runCommand("tp @a 0.5 221 0.5 0 7");
+		server.runCommand("difficulty normal");
+		server.runCommand("effect give @a resistance 60 4 true");
+		server.runCommand("item replace entity @a hotbar.0 with minecraft:air");
+		world.getConnection().waitForChunksRender();
+		context.runOnClient(client -> {
+			client.gui.toastManager().clear();
+			client.gui.hud.getChat().clearMessages(false);
+		});
+		server.runCommand("summon christmas:krampus 0.5 221 10.5");
+		awaitMove(context, KrampusMove.CHAIN);
+		server.runCommand("tp @a 3.5 221 0.5 18 3");
+		context.waitTicks(5);
+		context.takeScreenshot("krampus-chain");
+		awaitMove(context, KrampusMove.STAGGER);
+		awaitMove(context, KrampusMove.QUAKE);
+		server.runCommand("tp @a 3.5 221 -7.5 0 6");
+		context.waitTicks(19);
+		context.takeScreenshot("krampus-wave");
+		server.runCommand("kill @e[type=christmas:krampus]");
+		server.runCommand("tp @a 0.5 221 0.5 0 3");
+		server.runCommand("summon christmas:krampus_rex 0.5 221 9.5");
+		awaitMove(context, KrampusMove.TOLL_OUT);
+		context.takeScreenshot("krampus-rex");
+		awaitMove(context, KrampusMove.TOLL_IN);
+		server.runOnServer(s -> s.overworld().getEntities(AdventEntities.REX, rex -> true)
+				.forEach(rex -> rex.setHealth(210)));
+		awaitMove(context, KrampusMove.RITUAL);
+		server.runCommand("tp @a 0.5 221 -6.5 0 3");
+		context.waitTicks(4);
+		context.takeScreenshot("krampus-ritual");
+		server.runOnServer(s -> s.overworld().getEntities(AdventEntities.REX, rex -> true)
+				.forEach(rex -> rex.setHealth(195)));
+		awaitMove(context, KrampusMove.STAGGER);
+		awaitMove(context, KrampusMove.CHARGE);
+		var start = server.computeOnServer(s -> s.overworld().getEntities(AdventEntities.REX, rex -> true).getFirst().position());
+		server.runCommand("tp @a 0.5 221 -16.5 0 6");
+		context.waitTicks(4);
+		context.takeScreenshot("krampus-rush");
+		awaitMove(context, KrampusMove.RECOVER);
+		check(server.computeOnServer(s -> s.overworld().getEntities(AdventEntities.REX, rex -> true).getFirst()
+				.position().distanceToSqr(start) > 9 * 9), "Rex must travel down the marked lane");
+		awaitMove(context, KrampusMove.COAL);
+		server.runCommand("tp @a 0.5 221 -26.5 0 5");
+		context.waitTicks(4);
+		context.takeScreenshot("krampus-coal");
+		server.runCommand("difficulty peaceful");
+		server.runCommand("effect clear @a resistance");
+	}
+
+	private static void awaitMove(ClientGameTestContext context, KrampusMove move) {
+		context.waitFor(client -> {
+			for (var entity : client.level.entitiesForRendering()) {
+				if (entity instanceof KrampusEntity boss && boss.isAlive() && boss.move() == move
+						&& boss.moveAge() >= move.windup / 2) return true;
+			}
+			return false;
+		});
 	}
 
 	private static void testSnowyChunk(ClientGameTestContext context, TestSingleplayerContext world) {

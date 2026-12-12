@@ -76,5 +76,6 @@ public class KrampusModel extends EntityModel<KrampusRenderState> {
 			this.rightArm.xRot = -2.2f * swing;
 			this.leftArm.xRot = -2.2f * swing;
 		}
+		KrampusAnimations.pose(state, head, rightArm, leftArm, rightLeg);
 	}
 }
