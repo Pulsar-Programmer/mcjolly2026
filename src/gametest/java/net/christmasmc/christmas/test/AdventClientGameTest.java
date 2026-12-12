@@ -484,7 +484,8 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState()));
 		server.runCommand("tp @a " + (x + 13.5) + " 56 " + (z + 8.5));
 		waitForServer(context, server, s -> AdventWorld.blizzard(s.overworld(), water) && s.overworld().getBlockState(water).is(Blocks.ICE));
-		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.STONE.defaultBlockState()));
+		// Ore generation can replace the top stone layer. Restore the flat outpost foundation.
+		server.runCommand("fill " + x + " 55 " + z + " " + (x + 15) + " 55 " + (z + 15) + " minecraft:stone");
 		server.runCommand("time set noon");
 		server.runCommand("christmas day 11");
 		waitForServer(context, server, s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
