@@ -2,6 +2,8 @@ package net.christmasmc.christmas.test;
 
 import static net.minecraft.commands.Commands.literal;
 
+
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.christmasmc.christmas.advent.AdventWorld;
@@ -11,6 +13,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -62,27 +65,44 @@ public final class ManualQaSession implements ModInitializer {
 							var player = qaPlayer(context.getSource(), dedicated);
 							var level = player.level().getServer().overworld();
 							var origin = scene.origin(level.getSeed());
-							return run(level.getServer().createCommandSourceStack().withEntity(player).withLevel(level)
-									.withPosition(Vec3.atLowerCornerOf(origin)), "tp @s ~0.5 ~ ~0.5 0 0");
+							return teleport(player, origin);
 						}))
+						.then(goCommands(dedicated))
 						.then(literal("flyby").executes(context -> {
-							if (scene != ManualQaScene.FLYBY) throw INACTIVE.create();
+							if (scene != ManualQaScene.FLYBY && scene != ManualQaScene.PLAYGROUND) throw INACTIVE.create();
 							var player = qaPlayer(context.getSource(), dedicated);
 							flybyDelay = 0;
 							return flyby(player);
 						}))
 						.then(literal("levels").executes(context -> {
-							if (scene != ManualQaScene.SHARED) throw INACTIVE.create();
+							if (scene != ManualQaScene.SHARED && scene != ManualQaScene.PLAYGROUND) throw INACTIVE.create();
 							var player = qaPlayer(context.getSource(), dedicated);
 							return run(context.getSource().getServer().createCommandSourceStack().withEntity(player),
 									"experience set @s 20 levels");
 						}))));
 	}
 
+	// One literal per stop keeps the command tree syncable to the client.
+	private LiteralArgumentBuilder<CommandSourceStack> goCommands(boolean dedicated) {
+		var go = literal("go");
+		for (var stop : ManualQaPlayground.STOPS) {
+			go.then(literal(stop.name().toLowerCase(java.util.Locale.ROOT)).executes(context -> {
+				if (scene != ManualQaScene.PLAYGROUND) throw INACTIVE.create();
+				var player = qaPlayer(context.getSource(), dedicated);
+				var level = player.level().getServer().overworld();
+				int result = teleport(player, stop.at(scene.origin(level.getSeed())));
+				showStop(player, stop);
+				return result;
+			}));
+		}
+		return go;
+	}
+
 	private int flyby(ServerPlayer player) {
 		var server = player.level().getServer();
 		var level = server.overworld();
 		var origin = scene.origin(level.getSeed());
+		if (scene == ManualQaScene.PLAYGROUND) origin = ManualQaPlayground.stop(ManualQaScene.FLYBY).at(origin);
 		var source = server.createCommandSourceStack().withEntity(player).withLevel(level)
 				.withPosition(Vec3.atLowerCornerOf(origin));
 		run(source, "tp @s ~0.5 ~ ~0.5 0 -24");
@@ -91,6 +111,12 @@ public final class ManualQaSession implements ModInitializer {
 		if (AdventWorld.startFlyby(level, start)) return 1;
 		player.sendSystemMessage(Component.literal("Santa couldn’t spawn. Clear the flight path and run /qa flyby."));
 		return 0;
+	}
+
+	private static int teleport(ServerPlayer player, BlockPos target) {
+		var level = player.level().getServer().overworld();
+		return run(level.getServer().createCommandSourceStack().withEntity(player).withLevel(level)
+				.withPosition(Vec3.atLowerCornerOf(target)), "tp @s ~0.5 ~ ~0.5 0 0");
 	}
 
 	private ServerPlayer qaPlayer(CommandSourceStack source, boolean dedicated) throws CommandSyntaxException {
@@ -111,9 +137,35 @@ public final class ManualQaSession implements ModInitializer {
 
 	private void showChecklist(ServerPlayer player) {
 		player.sendSystemMessage(Component.literal(scene.worldName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		for (int i = 0; i < scene.steps.length; i++) {
-			player.sendSystemMessage(Component.literal((i + 1) + ". " + scene.steps[i]));
+		if (scene == ManualQaScene.PLAYGROUND) {
+			player.sendSystemMessage(Component.literal("Every feature has a stop. Each has a supply barrel beside its sign;"
+					+ " the barrels east of spawn hold every mod item. Click a stop to travel there and see its checklist."));
+			for (var stop : ManualQaPlayground.STOPS) {
+				player.sendSystemMessage(Component.literal("[" + stop.name() + "]").withStyle(style -> style
+						.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent.RunCommand("/qa go " + stop.name().toLowerCase(java.util.Locale.ROOT)))));
+			}
+			shortcut(player, "Back to the tree", "/qa return");
+			return;
 		}
+		showSteps(player, scene.steps);
+		shortcuts(player, scene);
+	}
+
+	private void showStop(ServerPlayer player, ManualQaPlayground.Stop stop) {
+		player.sendSystemMessage(Component.literal(stop.scene() == ManualQaScene.PLAYGROUND ? stop.name() : stop.name() + " – " + stop.scene().title)
+				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		showSteps(player, stop.steps());
+		shortcuts(player, stop.scene());
+		shortcut(player, "All stops", "/qa");
+	}
+
+	private static void showSteps(ServerPlayer player, String[] steps) {
+		for (int i = 0; i < steps.length; i++) {
+			player.sendSystemMessage(Component.literal((i + 1) + ". " + steps[i]));
+		}
+	}
+
+	private static void shortcuts(ServerPlayer player, ManualQaScene scene) {
 		switch (scene) {
 			case COMBAT -> {
 				shortcut(player, "Summon Krampus", "/summon xmasjolly26:krampus ^ ^ ^10");

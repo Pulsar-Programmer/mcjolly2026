@@ -115,6 +115,8 @@ To play in a dev client: `./gradlew runClient`.
 
 Run `./gradlew runManualQa -PqaScene=1` to open a fresh Survival world with supplies near spawn. Most scenes start on Advent Day 13. Press **T** to see the checklist and shortcuts, or type `/qa` to bring them back. Use `/qa return` to reach the fixture. Quit Minecraft before launching another scene. Earlier saves are available in the QA client's Singleplayer menu and under `run/manual-qa/saves`.
 
+For one world with everything, run `./gradlew runManualQa -PqaScene=16`. The Christmas Playground lays out every scene, plus the hideout, rescue, wreck, village, frozen-lake race, ores and gingerbread cabin, on a 5×4 grid around the Christmas tree. Each stop has a sign and a supply barrel. The barrels east of spawn hold a full stack of every mod item. Type `/qa` for the clickable stop list, `/qa go <stop>` to travel and see that stop's checklist, and `/qa return` to go back to the tree.
+
 | Scene | What to test |
 | --- | --- |
 | 1 | Sleigh handling, snow spray, nine-reindeer hitching, red-nosed flight lead, Starlight Carrot speed boosts and Santa gear |

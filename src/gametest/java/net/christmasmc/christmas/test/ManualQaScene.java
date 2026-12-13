@@ -367,7 +367,8 @@ enum ManualQaScene {
 					""",
 			"Watch the sky ahead. Santa flies in from the right after six seconds.",
 			"Check that Rudolph leads four pairs of named reindeer and that Santa's roll call appears in chat. Collect the six Golden Presents tossed toward you. Use /qa flyby to replay."
-	);
+	),
+	PLAYGROUND("Christmas Playground", "");
 
 	private static String ornamentSupplies() {
 		var commands = new StringBuilder();
@@ -417,32 +418,48 @@ enum ManualQaScene {
 	}
 
 	BlockPos origin(long seed) {
+		if (this == PLAYGROUND) return ADVENT.origin(seed).offset(-40, 0, -48);
 		if (this != ADVENT) return new BlockPos(0, 100, 0);
 		RandomSource random = RandomSource.create(seed);
 		return new BlockPos(random.nextInt(8) * 16 + 8, 100, random.nextInt(8) * 16 + 8 - 12);
 	}
 
 	void install(ServerLevel level, ServerPlayer player, BlockPos origin, boolean configureWorld) {
-		int radius = this == FLYBY ? 26 : 12;
-		for (int x = (origin.getX() - radius) >> 4; x <= (origin.getX() + radius) >> 4; x++) {
-			for (int z = (origin.getZ() - 12) >> 4; z <= (origin.getZ() + 35) >> 4; z++) {
-				level.getChunk(x, z);
-			}
+		if (this == PLAYGROUND) {
+			ManualQaPlayground.install(level, player, origin, configureWorld);
+			return;
 		}
-		MinecraftServer server = level.getServer();
-		CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withLevel(level)
-				.withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
+		load(level, origin, this == FLYBY ? 26 : 12);
 		Stream<String> arenaCommands = Stream.of(PLATFORM, POSITION_PLAYER, commands).flatMap(String::lines);
 		Stream<String> settings = WORLD_SETTINGS.lines().map(command -> {
 			if (command.equals("christmas day 13") && this == ARRIVAL) return "christmas day 12";
 			if (command.equals("christmas day 13") && this == ROLLOVER) return "christmas day 3";
 			return command;
 		});
-		Stream<String> setup = configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands;
+		run(level, player, origin, configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands);
+	}
+
+	static void load(ServerLevel level, BlockPos origin, int radius) {
+		for (int x = (origin.getX() - radius) >> 4; x <= (origin.getX() + radius) >> 4; x++) {
+			for (int z = (origin.getZ() - 12) >> 4; z <= (origin.getZ() + 35) >> 4; z++) {
+				level.getChunk(x, z);
+			}
+		}
+	}
+
+	void run(ServerLevel level, ServerPlayer player, BlockPos origin, Stream<String> setup) {
+		run(level, player, origin, setup, false);
+	}
+
+	// The playground lays a shared floor first, so a scene's own floor fill may change nothing.
+	void run(ServerLevel level, ServerPlayer player, BlockPos origin, Stream<String> setup, boolean allowEmptyFills) {
+		MinecraftServer server = level.getServer();
+		CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withLevel(level)
+				.withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
 		for (String command : setup.toList()) {
 			boolean[] success = new boolean[1];
 			server.getCommands().performPrefixedCommand(source.withCallback((ok, result) -> success[0] = ok), command);
-			if (!success[0]) throw new IllegalStateException(title + " setup failed at: " + command);
+			if (!success[0] && !(allowEmptyFills && command.startsWith("fill "))) throw new IllegalStateException(title + " setup failed at: " + command);
 		}
 	}
 }
