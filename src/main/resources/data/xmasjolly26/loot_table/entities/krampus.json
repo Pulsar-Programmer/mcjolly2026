@@ -31,7 +31,7 @@
       ],
       "condition": {
         "type": "xmasjolly26:advent_day",
-        "min_day": 10
+        "min_day": 5
       }
     },
     {
@@ -64,7 +64,7 @@
       ],
       "condition": {
         "type": "xmasjolly26:advent_day",
-        "min_day": 10
+        "min_day": 5
       }
     },
     {
@@ -77,7 +77,7 @@
       ],
       "condition": {
         "type": "xmasjolly26:advent_day",
-        "min_day": 10
+        "min_day": 5
       }
     }
   ],

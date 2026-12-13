@@ -6,6 +6,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.christmasmc.christmas.advent.AdventSchedule;
 import net.christmasmc.christmas.advent.AdventWorld;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -183,7 +184,7 @@ public final class ManualQaSession implements ModInitializer {
 			case FLYBY -> shortcut(player, "Replay Santa’s flight", "/qa flyby");
 			case ARRIVAL -> {
 				shortcut(player, "Midnight", "/time set midnight");
-				shortcut(player, "Day 13", "/christmas day 13");
+				shortcut(player, "Day " + AdventSchedule.LAST_DAY, "/christmas day " + AdventSchedule.LAST_DAY);
 			}
 			case ROLLOVER -> {
 				for (String day : new String[]{"3", "4", "7", "8", "auto"}) {

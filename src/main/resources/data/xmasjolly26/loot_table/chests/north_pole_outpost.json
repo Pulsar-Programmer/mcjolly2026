@@ -31,7 +31,7 @@
         "terms": [
           {
             "type": "xmasjolly26:advent_day",
-            "min_day": 12
+            "min_day": 6
           },
           {
             "type": "minecraft:random_chance",

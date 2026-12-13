@@ -1,6 +1,7 @@
 package net.christmasmc.christmas.test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import net.christmasmc.christmas.ChristmasMod;
@@ -53,7 +54,7 @@ public class AdventGameTests {
 			var smelting = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, crystal, level).orElseThrow();
 			helper.assertTrue(smelting.value().assemble(crystal).is(AdventContent.PEPPERMINT_SHARD), "Crystal should smelt into a shard");
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		helper.succeed();
 	}
@@ -64,12 +65,18 @@ public class AdventGameTests {
 		var server = level.getServer();
 		for (int date = 12; date <= 31; date++) {
 			int day = AdventSchedule.dayForDate(LocalDate.of(2026, 12, date), 2026);
-			helper.assertValueEqual(day, Math.min(13, date - 12), "December " + date);
+			int expected = date < 19 ? 0 : Math.min(AdventSchedule.LAST_DAY, date - 18);
+			helper.assertValueEqual(day, expected, "December " + date);
 		}
-		helper.assertValueEqual(AdventSchedule.dayForDate(LocalDate.of(2027, 1, 1), 2026), 13, "Post-event unlocks");
-		var cookies = new ItemStack(ModItems.GINGERBREAD_COOKIE);
-		var input = CraftingInput.of(2, 2, List.of(cookies, cookies, cookies, cookies));
-		var key = ResourceKey.create(Registries.RECIPE, ChristmasMod.id("gingerbread_block"));
+		helper.assertValueEqual(AdventSchedule.dayForDateTime(LocalDateTime.of(2026, 12, 19, 9, 59), 2026), 0, "Before 10:00 on Dec 19");
+		helper.assertValueEqual(AdventSchedule.dayForDateTime(LocalDateTime.of(2026, 12, 19, 10, 0), 2026), 1, "At 10:00 on Dec 19");
+		helper.assertValueEqual(AdventSchedule.dayForDateTime(LocalDateTime.of(2026, 12, 20, 0, 0), 2026), 2, "Dec 20");
+		helper.assertValueEqual(AdventSchedule.dayForDate(LocalDate.of(2027, 1, 1), 2026), AdventSchedule.LAST_DAY, "Post-event unlocks");
+		var table = new ItemStack(Items.CRAFTING_TABLE);
+		var coin = new ItemStack(AdventContent.WORKSHOP_COIN);
+		var gingerbread = new ItemStack(ModBlocks.GINGERBREAD_BLOCK);
+		var input = CraftingInput.of(2, 2, List.of(table, coin, gingerbread, ItemStack.EMPTY));
+		var key = ResourceKey.create(Registries.RECIPE, ChristmasMod.id("toymakers_workbench"));
 		try {
 			AdventSchedule.setOverride(server, 1);
 			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level, key).isEmpty(),
@@ -81,7 +88,7 @@ public class AdventGameTests {
 			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
 					"Moving the server clock back should relock the recipe");
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		helper.succeed();
 	}

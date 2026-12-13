@@ -4,7 +4,7 @@
     "title": "March of the Nutcrackers",
     "description": "Summon a Nutcracker Sentinel during a blizzard.",
     "icon": {
-      "id": "xmasjolly26:nutcracker_kit"
+      "id": "xmasjolly26:krampus_chain"
     },
     "announce_to_chat": false
   },
@@ -15,7 +15,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 9
+        "min_day": 5
       }
     }
   },

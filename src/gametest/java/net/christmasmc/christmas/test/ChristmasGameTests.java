@@ -39,7 +39,7 @@ import net.christmasmc.christmas.registry.ModItems;
 public class ChristmasGameTests {
 	static {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			if (server instanceof GameTestServer) AdventSchedule.setOverride(server, 13);
+			if (server instanceof GameTestServer) AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		});
 	}
 

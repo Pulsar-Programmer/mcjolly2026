@@ -66,7 +66,7 @@ public final class AdventEvents {
 	}
 
 	public static void reputation(ServerPlayer player, int change) {
-		if (!AdventSchedule.unlocked(player.level(), 10)) return;
+		if (!AdventSchedule.unlocked(player.level(), 5)) return;
 		int previous = naughtiness(player);
 		int next = Math.clamp(previous + change, 0, 100);
 		if (next == previous) return;

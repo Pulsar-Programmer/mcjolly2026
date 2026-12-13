@@ -71,7 +71,7 @@ public class ElfEntity extends PathfinderMob {
 
 	/** Elves only spawn naturally inside villages, in the snowy biomes ModSpawns adds them to. */
 	public static boolean checkElfSpawnRules(EntityType<ElfEntity> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 4)) return false;
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 2)) return false;
 		if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)) {
 			return false;
 		}

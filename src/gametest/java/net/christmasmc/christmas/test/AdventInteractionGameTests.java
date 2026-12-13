@@ -137,11 +137,11 @@ public class AdventInteractionGameTests {
 		var server = level.getServer();
 		var attacker = player(helper);
 		try {
-			AdventSchedule.setOverride(server, 9);
+			AdventSchedule.setOverride(server, 4);
 			var early = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS.west());
 			early.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			helper.assertItemEntityNotPresent(ModItems.KRAMPUS_CHAIN, POS.west(), 1);
-			AdventSchedule.setOverride(server, 10);
+			AdventSchedule.setOverride(server, 5);
 			var krampus = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS);
 			krampus.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			int chains = helper.getEntities(EntityTypes.ITEM).stream()
@@ -149,12 +149,12 @@ public class AdventInteractionGameTests {
 					.mapToInt(drop -> drop.getItem().getCount()).sum();
 			helper.assertTrue(chains >= 2 && chains <= 3, "Krampus should drop two or three chains, got " + chains);
 			helper.assertItemEntityPresent(AdventContent.CURSED_COAL, POS, 1);
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 			var rex = helper.spawnWithNoFreeWill(AdventEntities.REX, POS.east());
 			rex.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			helper.assertItemEntityPresent(AdventContent.GOLDEN_BELL, POS.east(), 1);
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		helper.succeed();
 	}
@@ -414,11 +414,11 @@ public class AdventInteractionGameTests {
 		var santa = helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS);
 		var server = helper.getLevel().getServer();
 		try {
-			AdventSchedule.setOverride(server, 12);
+			AdventSchedule.setOverride(server, 6);
 			player.interactOn(santa, HAND, Vec3.ZERO);
 			helper.assertTrue(player.containerMenu == player.inventoryMenu, "No early wish");
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		player.interactOn(santa, HAND, Vec3.ZERO);
 		var menu = (WishMenu) player.containerMenu;
