@@ -57,15 +57,46 @@ public final class AdventEntities {
 	public static final class Santa extends ElfEntity {
 		private static final byte LAUGH = 80;
 		public static final int LAUGH_TICKS = 35;
+		public static final int FLYBY_TICKS = 240;
+		private static final int GIFT_INTERVAL = 40;
+		private static final int GREET_COOLDOWN = 2400;
+		private static final int NAUGHTY_COOLDOWN = 600;
+		/** Santa's call to his team, from "A Visit from St. Nicholas", keyed by the flight tick it is spoken on. */
+		private static final java.util.Map<Integer, String> ROLL_CALL = java.util.Map.of(
+				FLYBY_TICKS, "Now, Dasher! now, Dancer! now, Prancer and Vixen!",
+				FLYBY_TICKS - 30, "On, Comet! on, Cupid! on, Donner and Blitzen!",
+				FLYBY_TICKS - 60, "Light the way, Rudolph!",
+				0, "Happy Christmas to all, and to all a good night!");
+		private static final List<String> GREETINGS = List.of(
+				"Ho ho ho! Merry Christmas, %s!",
+				"Why, if it isn't %s! You're on my nice list this year.",
+				"%s! Rudolph sends his regards.",
+				"Mind the cookies, %s. Mrs. Claus counts them.",
+				"Have you been good this year, %s? I have a feeling you have.",
+				"The elves have been asking about you, %s!");
 		private int airborneTicks;
 		private int laughCooldown;
 		private int laughTicks;
 		private int readers;
+		private int naughtyCooldown;
+		private final java.util.Map<java.util.UUID, Integer> greeted = new java.util.HashMap<>();
 
 		void reading(boolean start) { readers += start ? 1 : -1; }
 
 		@Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
 			return source.is(DamageTypeTags.IS_FALL) || super.isInvulnerableTo(level, source);
+		}
+
+		/** Hitting Santa earns a lump of coal: he still feels it, but he remembers. */
+		@Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+			boolean hurt = super.hurtServer(level, source, amount);
+			if (hurt && naughtyCooldown == 0 && source.getEntity() instanceof ServerPlayer naughty && !naughty.isCreative()) {
+				naughtyCooldown = NAUGHTY_COOLDOWN;
+				say(naughty, "Ho ho... no! That's the naughty list for you, " + naughty.getName().getString() + ".");
+				AdventEvents.give(naughty, new ItemStack(AdventContent.CURSED_COAL));
+				level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1.6, getZ(), 12, .3, .3, .3, .02);
+			}
+			return hurt;
 		}
 
 		@Override protected void customServerAiStep(ServerLevel level) {
@@ -92,14 +123,25 @@ public final class AdventEntities {
 		}
 
 		public int laughTicks() { return laughTicks; }
+		public boolean isFlying() { return airborneTicks > 0; }
 
 		public Santa(EntityType<? extends ElfEntity> type, Level level) { super(type, level); }
-		public void startFlyby() { this.airborneTicks = 160; laugh(2); }
+		public void startFlyby() {
+			this.airborneTicks = FLYBY_TICKS;
+			laugh(2);
+			if (level() instanceof ServerLevel world) callTeam(world);
+		}
+
 		@Override public void tick() {
 			super.tick();
 			if (laughTicks > 0) laughTicks--;
 			if (laughCooldown > 0) laughCooldown--;
-			if (!(level() instanceof ServerLevel world) || airborneTicks <= 0) return;
+			if (naughtyCooldown > 0) naughtyCooldown--;
+			if (!(level() instanceof ServerLevel world)) return;
+			if (airborneTicks <= 0) {
+				if (!isPassenger()) visitNeighbours(world);
+				return;
+			}
 			if (!(getVehicle() instanceof net.christmasmc.christmas.entity.SleighEntity sleigh)) {
 				airborneTicks = 0;
 				return;
@@ -108,18 +150,96 @@ public final class AdventEntities {
 			sleigh.setDeltaMovement(.28, airborneTicks > 30 ? -.035 : -.30, 0);
 			sleigh.syncVelocity = true;
 			world.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 3, .5, .2, .5, .04);
-			if (airborneTicks % 40 == 0) {
-				var gift = spawnAtLocation(world, new ItemStack(AdventContent.GOLDEN_PRESENT));
-				if (gift != null) {
-					gift.setNoGravity(true);
-					gift.setDeltaMovement(0, -.16, 0);
-					gift.addTag("christmas.airdrop");
-				}
-			}
+			if (airborneTicks % 20 == 0) playSound(ModSounds.JINGLE, 1.6f, .9f + random.nextFloat() * .2f);
+			callTeam(world);
+			if (airborneTicks % GIFT_INTERVAL == 0) dropPresent(world);
 			if (airborneTicks == 0) {
 				stopRiding();
 				sleigh.setNoGravity(false);
 			}
+		}
+
+		/** Calls out to his reindeer, so everyone under the flight path hears the roll call. */
+		private void callTeam(ServerLevel world) {
+			String line = ROLL_CALL.get(airborneTicks);
+			if (line == null) return;
+			for (var listener : world.getPlayers(player -> player.distanceToSqr(this) < 96 * 96)) say(listener, line);
+		}
+
+		private void say(ServerPlayer listener, String line) {
+			listener.sendSystemMessage(net.minecraft.network.chat.Component.literal("Santa: ").withStyle(net.minecraft.ChatFormatting.RED)
+					.append(net.minecraft.network.chat.Component.literal(line).withStyle(net.minecraft.ChatFormatting.GOLD,
+							net.minecraft.ChatFormatting.ITALIC)));
+		}
+
+		/** Drops a Golden Present, tossed toward the nearest player below the sleigh when there is one. */
+		private void dropPresent(ServerLevel world) {
+			var gift = spawnAtLocation(world, new ItemStack(AdventContent.GOLDEN_PRESENT));
+			if (gift == null) return;
+			gift.setNoGravity(true);
+			gift.addTag("christmas.airdrop");
+			var target = world.getNearestPlayer(getX(), getY(), getZ(), 40, player -> !player.isSpectator() && player.getY() < getY());
+			double vx = 0, vz = 0;
+			if (target != null) {
+				// The present falls about .25 blocks a tick and loses 2% of its sideways speed every tick.
+				double fall = Math.max(4, (getY() - target.getY()) / .25);
+				double carry = (1 - Math.pow(.98, fall)) / .02;
+				vx = Math.clamp((target.getX() - getX()) / carry, -1, 1);
+				vz = Math.clamp((target.getZ() - getZ()) / carry, -1, 1);
+			}
+			gift.setDeltaMovement(vx, -.16, vz);
+			world.sendParticles(ParticleTypes.FIREWORK, gift.getX(), gift.getY(), gift.getZ(), 8, .2, .2, .2, .05);
+		}
+
+		/** On the ground Santa greets visitors, shares treats and cheer, and rings away monsters. */
+		private void visitNeighbours(ServerLevel world) {
+			if (tickCount % 20 == 0) {
+				for (var visitor : world.getPlayers(player -> !player.isSpectator() && player.distanceToSqr(this) < 36)) {
+					Integer last = greeted.get(visitor.getUUID());
+					if (last != null && tickCount - last < GREET_COOLDOWN) continue;
+					greeted.put(visitor.getUUID(), tickCount);
+					getLookControl().setLookAt(visitor);
+					laugh(1);
+					say(visitor, GREETINGS.get(random.nextInt(GREETINGS.size())).formatted(visitor.getName().getString()));
+					AdventEvents.give(visitor, new ItemStack(random.nextBoolean()
+							? net.christmasmc.christmas.registry.ModItems.CANDY_CANE
+							: net.christmasmc.christmas.registry.ModItems.GINGERBREAD_COOKIE));
+				}
+			}
+			if (tickCount % 30 == 0) ringBell(world);
+			if (tickCount % 200 == 0) spreadCheer(world);
+		}
+
+		private void ringBell(ServerLevel world) {
+			var monsters = world.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(5), Monster::isAlive);
+			if (monsters.isEmpty()) return;
+			for (var mob : monsters) {
+				var away = mob.position().subtract(position()).multiply(1, 0, 1);
+				var push = away.lengthSqr() > 1e-4 ? away.normalize() : new net.minecraft.world.phys.Vec3(1, 0, 0);
+				mob.push(push.x * 1.1, .4, push.z * 1.1);
+				mob.syncVelocity = true;
+				world.sendParticles(ParticleTypes.SNOWFLAKE, mob.getX(), mob.getY() + 1, mob.getZ(), 10, .3, .4, .3, .05);
+			}
+			playSound(ModSounds.JINGLE, 1.2f, 1.25f);
+		}
+
+		private void spreadCheer(ServerLevel world) {
+			var area = getBoundingBox().inflate(8);
+			boolean cheered = false;
+			for (var player : world.getEntitiesOfClass(ServerPlayer.class, area, player -> !player.isSpectator())) {
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION,
+						100, 0, true, true));
+				cheered = true;
+			}
+			for (var friend : world.getEntitiesOfClass(LivingEntity.class, area, friend -> friend != this && friend.isAlive()
+					&& (friend instanceof net.christmasmc.christmas.entity.ReindeerEntity || friend instanceof ElfEntity))) {
+				if (friend.getHealth() < friend.getMaxHealth()) {
+					friend.heal(4);
+					world.sendParticles(ParticleTypes.HEART, friend.getX(), friend.getY() + friend.getBbHeight(), friend.getZ(), 2, .3, .2, .3, 0);
+					cheered = true;
+				}
+			}
+			if (cheered) world.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.8, getZ(), 12, .6, .4, .6, .02);
 		}
 
 		@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {

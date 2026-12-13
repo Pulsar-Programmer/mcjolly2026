@@ -83,7 +83,8 @@ public final class AdventWorld {
 							gift.setNoGravity(false);
 							gift.removeTag("christmas.airdrop");
 						} else {
-							gift.setDeltaMovement(0, -.28, 0);
+							// Keep the sideways toss Santa gave it so the present still drifts toward its player.
+							gift.setDeltaMovement(gift.getDeltaMovement().x, -.28, gift.getDeltaMovement().z);
 							level.sendParticles(ParticleTypes.CLOUD, gift.getX(), gift.getY() + .8, gift.getZ(), 5, .3, .12, .3, .01);
 						}
 					}
