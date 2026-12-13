@@ -33,7 +33,7 @@ final class KrampusAnimations {
 				right.xRot = left.xRot = (-2.9f * lift + 2.2f * strike) * (1 - settle);
 				head.xRot += (-.45f * lift + 1.1f * strike) * (1 - settle);
 			}
-			case CROWN, COAL, TOLL_IN, TOLL_OUT, RITUAL -> {
+			case SUMMON, CROWN, COAL, TOLL_IN, TOLL_OUT, RITUAL -> {
 				head.xRot = -.55f * lift;
 				right.xRot = left.xRot = -2.4f * lift + tremor;
 				right.zRot = .12f - .94f * lift;

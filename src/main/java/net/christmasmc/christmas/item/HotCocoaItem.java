@@ -1,5 +1,6 @@
 package net.christmasmc.christmas.item;
 
+import net.christmasmc.christmas.FrostEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +15,7 @@ public class HotCocoaItem extends Item {
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
 		if (!level.isClientSide()) {
-			entity.setTicksFrozen(0);
+			FrostEffects.thaw(entity);
 		}
 
 		return super.finishUsingItem(stack, level, entity);

@@ -8,6 +8,7 @@ import net.christmasmc.christmas.block.OrnamentBlock;
 import net.christmasmc.christmas.block.PresentBlock;
 import net.christmasmc.christmas.registry.ModBlocks;
 import net.christmasmc.christmas.registry.ModItems;
+import net.christmasmc.christmas.FrostEffects;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,6 +113,9 @@ public final class AdventContent {
 
 	private static final class CozyEffect extends MobEffect {
 		private CozyEffect() { super(MobEffectCategory.BENEFICIAL, 0xffc674); }
+		@Override public void onEffectStarted(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
+			FrostEffects.thaw(entity);
+		}
 		@Override public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) { return duration % 40 == 0; }
 		@Override public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity, int amplifier) {
 			entity.setTicksFrozen(0);

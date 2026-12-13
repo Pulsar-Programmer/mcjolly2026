@@ -158,17 +158,22 @@ Use Day 3 → 4 and Day 7 → 8 to rehearse scene 14 at any time. For the real r
 ### Mobs
 - **Elf:** spawns in snowy biomes, but only inside villages. Hand it an emerald and it gives you a random treat: 4 candy canes, 4 cookies, a hot cocoa, 4 fairy lights or 2 ornaments. Drops 0-2 candy canes.
 - **Reindeer:** herds of 2-4 in snowy biomes. Tame it by feeding carrots (1 in 3 chance each, golden carrots always work), then saddle and ride it like a horse. Carrots heal it and golden carrots breed it. Drops 1-2 antlers.
-- **Krampus:** a rare boss (200 health, 8 armor, red boss bar) that spawns in the dark in snowy biomes. Its hits slow and chill you. Drops 2-3 Krampus chains and some coal.
+- **Krampus:** a rare boss (200 health, 8 armor, red boss bar) that spawns in the dark in snowy biomes. Its melee hits apply Slowness and Freezing. Drops 2-3 Krampus chains and some coal.
 
 ### Fighting Krampus
 
-Day 10 unlocks Krampus. On Christmas Day, players with at least 65 naughtiness can face **Krampus Rex** in a nighttime ambush. Operators can rehearse both fights with `/christmas day 13`, then `/summon xmasjolly26:krampus ~ ~ ~9` or `/summon xmasjolly26:krampus_rex ~ ~ ~9`. Use Survival on a non-Peaceful difficulty.
+Day 5 unlocks Krampus. On Day 7, ring the bell in a **Krampus Rex Arena** to challenge Rex once per arena. Look for blue flames and a crown above the gate in Snowy Plains and Ice Spikes. The ice rings mark five and thirteen blocks from the center. Leave the outer ring to escape Black Mass.
+
+Operators can use `/christmas day 7` and `/locate structure xmasjolly26:krampus_rex_arena`. Use Survival on a non-Peaceful difficulty. To practice away from the arena, use `/summon xmasjolly26:krampus ~ ~ ~9` or `/summon xmasjolly26:krampus_rex ~ ~ ~9`.
 
 Watch the boss bar for the next move. A **green bar** gives you a short opening to attack.
+
+Both bosses inflict **Freezing** with melee hits (4 seconds), Chain Snare (2 seconds), and Hoarfrost (5 seconds). Frost builds while the effect lasts. Drink hot cocoa to thaw immediately. Cozy also thaws you and prevents new Freezing from these attacks.
 
 - **Chain Snare** locks a gold circle under you. Step clear or face Krampus with a raised shield to stagger him.
 - **Horn Rush** marks a straight lane. Sidestep and bait him into a wall to earn another opening.
 - **Hoarfrost** sends a low wave outward from his raised hoof. Jump as it reaches you. At half health Krampus enters Winter’s Fury and a second stomp follows the first.
+- **Winter Guard** marks possible spawn points with icy circles. Krampus calls a Frostbite carrying an Ice Ball and a Stray with a bow. Rex adds a melee Frostbite. Both bosses share a limit of four nearby guards.
 - **Coal Rain** drops cursed coal on the red circles. Move diagonally once the three marks expand into a cross. The blasts leave blocks intact.
 
 Rex starts with 350 health and hits for 20 raw melee damage. **Death Knell** alternates between moving outside and inside the gold ring, five blocks from his hooves. **Hellfire** marks a burning cross where you stood. Move diagonally to clear both arms.
@@ -179,7 +184,7 @@ At two-thirds and one-third health Rex can start **Black Mass**. Deal 12 damage 
 - **Midnight** adds a third Hellfire strike, a second rush and a second aimed coal volley. Specials deal 2.25 times their base damage, up from 1.75 at the start and 2 in Phase II.
 
 ### Gear
-- **Frost sword:** 2 Krampus chains over a stick. Between diamond and netherite (1800 durability). Hits slow the target and chill it. Repaired with Krampus chains.
+- **Frost sword:** 2 Krampus chains over a stick. Between diamond and netherite (1800 durability). Hits apply Slowness II and Freezing for 3 seconds. Repaired with Krampus chains.
 - **Sleigh:** `A A / PWP / PPP` with antlers, any planks and red wool. Seats two. Hold forward to build speed, steer into corners, and hold back to brake or reverse. Press jump to hop over a block. Snow carries your speed, ice lets you drift wider, and rough ground slows you down.
 
 Spawn eggs for all three mobs are in the Christmas creative tab.

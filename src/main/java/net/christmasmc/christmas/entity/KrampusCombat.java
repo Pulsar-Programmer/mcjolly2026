@@ -5,7 +5,10 @@ import static net.christmasmc.christmas.entity.KrampusMove.*;
 import java.util.HashSet;
 import java.util.Set;
 
+import net.christmasmc.christmas.FrostEffects;
 import net.christmasmc.christmas.registry.ModSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -14,16 +17,24 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** One attack at a time. Only IDLE hands control back to pursuit and ordinary melee. */
 final class KrampusCombat {
-	private static final KrampusMove[] HUNT = { CHAIN, QUAKE, CHARGE, COAL };
-	private static final KrampusMove[] ROYAL_HUNT = { TOLL_OUT, HELLFIRE, CHARGE, COAL, CHAIN, QUAKE };
-	private static final KrampusMove[] MIDNIGHT_HUNT = { CROWN, CHARGE, COAL, HELLFIRE, TOLL_OUT, CHAIN, QUAKE, HELLFIRE };
+	private static final KrampusMove[] HUNT = { CHAIN, QUAKE, CHARGE, COAL, SUMMON };
+	private static final KrampusMove[] ROYAL_HUNT = { TOLL_OUT, HELLFIRE, CHARGE, COAL, CHAIN, QUAKE, SUMMON };
+	private static final KrampusMove[] MIDNIGHT_HUNT = { CROWN, CHARGE, COAL, HELLFIRE, TOLL_OUT, CHAIN, QUAKE, HELLFIRE, SUMMON };
+	private static final String GUARD = "christmas.krampus_guard";
+	private static final int GUARD_LIMIT = 4;
 	private static final int INTERRUPT_DAMAGE = 12;
 
 	private final KrampusEntity boss;
@@ -58,7 +69,7 @@ final class KrampusCombat {
 				return;
 			}
 			if (boss.distanceToSqr(target) > 32 * 32 || !boss.hasLineOfSight(target)) return;
-			choose(target);
+			choose(level, target);
 			return;
 		}
 
@@ -77,6 +88,7 @@ final class KrampusCombat {
 		if (active < 0) return;
 
 		switch (move) {
+			case SUMMON -> summon(level, target);
 			case CHAIN -> pull(level, target);
 			case CHARGE -> rush(level, target, active);
 			case QUAKE -> wave(level, target, active);
@@ -93,7 +105,7 @@ final class KrampusCombat {
 				&& !(victim instanceof Player player && player.isCreative());
 	}
 
-	private void choose(LivingEntity target) {
+	private void choose(ServerLevel level, LivingEntity target) {
 		float health = boss.getHealth() / boss.getMaxHealth();
 		int phase = boss.isRex() ? (health <= 1f / 3 ? 2 : health <= 2f / 3 ? 1 : 0) : (health <= .5f ? 1 : 0);
 		if (phase > boss.phase()) {
@@ -112,6 +124,7 @@ final class KrampusCombat {
 			KrampusMove move = deck[next];
 			next = (next + 1) % deck.length;
 			boolean possible = switch (move) {
+				case SUMMON -> guardCount(level) < GUARD_LIMIT;
 				case CHAIN -> distance > 4 && distance < 16;
 				case QUAKE -> distance <= 10;
 				case CHARGE -> distance <= 22 && Math.abs(target.getY() - boss.getY()) < 2
@@ -144,6 +157,7 @@ final class KrampusCombat {
 		if (move != STAGGER && move != RECOVER) faceMark();
 		switch (move) {
 			case HELLFIRE -> boss.playSound(SoundEvents.BLAZE_SHOOT, 1.5f, 1.5f);
+			case SUMMON -> boss.playSound(ModSounds.KRAMPUS_TOLL, 1.6f, .8f);
 			case CROWN -> boss.playSound(ModSounds.KRAMPUS_TOLL, 1.8f, .5f);
 			case CHAIN -> boss.playSound(ModSounds.KRAMPUS_CHAIN, 1.4f, 1);
 			case CHARGE -> boss.playSound(SoundEvents.RAVAGER_ATTACK, 1.3f, .65f);
@@ -216,6 +230,42 @@ final class KrampusCombat {
 		bar.setName(title);
 	}
 
+	private int guardCount(ServerLevel level) {
+		return level.getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(32),
+				mob -> mob.isAlive() && mob.entityTags().contains(GUARD)).size();
+	}
+
+	private void summon(ServerLevel level, LivingEntity target) {
+		int remaining = Math.min(boss.isRex() ? 3 : 2, GUARD_LIMIT - guardCount(level));
+		int summoned = 0;
+		for (Vec3 mark : summonMarks(boss.origin())) {
+			if (remaining <= 0) break;
+			BlockPos pos = BlockPos.containing(mark).above();
+			for (int i = 0; i < 4; i++, pos = pos.below()) {
+				if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+				// Lead with an Ice Ball, then a Stray. Rex adds a melee Frostbite.
+				var type = summoned == 1 ? EntityTypes.STRAY : EntityTypes.FROSTBITE;
+				var box = type.getSpawnAABB(Vec3.atBottomCenterOf(pos));
+				if (!level.noCollision(box) || level.containsAnyLiquid(box)
+						|| !level.getEntitiesOfClass(LivingEntity.class, box).isEmpty()) break;
+				var guard = type.create(level, null, pos, EntitySpawnReason.MOB_SUMMONED, false, false);
+				if (guard == null) break;
+				guard.addTag(GUARD);
+				if (guard.is(EntityTypes.FROSTBITE)) {
+					guard.setItemSlot(EquipmentSlot.MAINHAND, summoned == 0 ? new ItemStack(Items.ICE_BALL) : ItemStack.EMPTY);
+				}
+				guard.setTarget(target);
+				if (level.addFreshEntity(guard)) {
+					level.sendParticles(ParticleTypes.SNOWFLAKE, guard.getX(), guard.getY() + 1, guard.getZ(), 32, .45, .8, .45, .06);
+					remaining--;
+					summoned++;
+				}
+				break;
+			}
+		}
+		begin(RECOVER, target);
+	}
+
 	private void pull(ServerLevel level, LivingEntity target) {
 		Vec3 from = boss.position().add(0, boss.getBbHeight() * .6, 0);
 		Vec3 to = boss.aim().add(0, target.getBbHeight() * .5, 0);
@@ -233,6 +283,7 @@ final class KrampusCombat {
 		target.setDeltaMovement(pull.x, Math.clamp(pull.y, .35, .45), pull.z);
 		target.syncVelocity = true;
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), boss);
+		FrostEffects.freeze(target, boss, 40, 20);
 		begin(RECOVER, target);
 	}
 
@@ -339,7 +390,9 @@ final class KrampusCombat {
 
 	private void hit(ServerLevel level, LivingEntity victim, float damage, Vec3 direction, double push) {
 		if (boss.isRex()) damage *= 1.75f + .25f * boss.phase();
-		if (victim.hurtServer(level, level.damageSources().mobAttack(boss), damage) && push > 0) {
+		if (!victim.hurtServer(level, level.damageSources().mobAttack(boss), damage)) return;
+		if (boss.move() == QUAKE) FrostEffects.freeze(victim, boss, 5 * 20, 60);
+		if (push > 0) {
 			victim.push(direction.x * push, .22, direction.z * push);
 			victim.syncVelocity = true;
 		}

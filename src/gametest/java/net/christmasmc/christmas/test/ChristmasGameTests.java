@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -214,11 +215,12 @@ public class ChristmasGameTests {
 	@GameTest
 	public void hotCocoaThaws(GameTestHelper helper) {
 		Pig pig = helper.spawn(EntityTypes.PIG, ORIGIN);
+		pig.addEffect(new MobEffectInstance(MobEffects.FREEZING, 100));
 		pig.setTicksFrozen(100);
 
 		ModItems.HOT_COCOA.finishUsingItem(new ItemStack(ModItems.HOT_COCOA), helper.getLevel(), pig);
 
-		helper.assertTrue(pig.getTicksFrozen() == 0, "Hot cocoa should clear freezing");
+		helper.assertTrue(!pig.hasEffect(MobEffects.FREEZING) && pig.getTicksFrozen() == 0, "Hot cocoa should clear freezing");
 		helper.assertTrue(pig.hasEffect(MobEffects.REGENERATION), "Hot cocoa should give Regeneration");
 		helper.succeed();
 	}

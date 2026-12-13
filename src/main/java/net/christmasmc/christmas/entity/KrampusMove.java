@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 public enum KrampusMove {
 	IDLE(0), CHAIN(22), CHARGE(26), QUAKE(24), COAL(30),
 	TOLL_OUT(30), TOLL_IN(30), RITUAL(60), STAGGER(36), RECOVER(14),
-	HELLFIRE(22), CROWN(34);
+	HELLFIRE(22), CROWN(34), SUMMON(36);
 
 	public static final int CROSS_LENGTH = 8;
 	public static final double CROSS_WIDTH = 1.5;
@@ -31,6 +31,11 @@ public enum KrampusMove {
 	KrampusMove(int ticks) {
 		windup = ticks;
 		translation = "boss.xmasjolly26.krampus." + name().toLowerCase(Locale.ROOT);
+	}
+
+	// Four possible flanks, shared by the warning rings and the spawn search.
+	static List<Vec3> summonMarks(Vec3 origin) {
+		return List.of(origin.add(3, 0, 0), origin.add(-3, 0, 0), origin.add(0, 0, 3), origin.add(0, 0, -3));
 	}
 
 	public static double coalHeight(double progress) {

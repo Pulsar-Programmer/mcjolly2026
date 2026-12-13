@@ -4,6 +4,10 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -66,7 +70,7 @@ public class ExplorationGameTests {
 		var generator = level.getChunkSource().getGenerator();
 		var randomState = level.getChunkSource().randomState();
 		for (String landmark : List.of("gingerbread_cabin", "sleigh_wreck", "frozen_lake_run",
-				"krampus_hideout", "reindeer_rescue", "holiday_village", "north_pole_outpost")) {
+				"krampus_hideout", "krampus_rex_arena", "reindeer_rescue", "holiday_village", "north_pole_outpost")) {
 			var structure = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, ChristmasMod.id(landmark)));
 			var start = structure.value().generate(structure, level.dimension(), level.registryAccess(), generator,
 					generator.getBiomeSource(), randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState,
@@ -209,6 +213,38 @@ public class ExplorationGameTests {
 				"The player can equip their tamed reindeer");
 		useEntity(player, elf, new ItemStack(Items.CARROT));
 		helper.assertFalse(has(player, ModItems.FESTIVE_HARNESS), "A rescued reindeer should count once");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "xmasjolly26:krampus_rex_arena")
+	public void arenaBellCallsRexOnceOnChristmas(GameTestHelper helper) {
+		BlockPos bell = new BlockPos(20, 3, 35);
+		BlockPos center = new BlockPos(20, 3, 20);
+		// makeMockServerPlayerInLevel hardcodes Creative, which mobs cannot target.
+		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player,
+				CommonListenerCookie.createInitial(player.getGameProfile(), false));
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.setGameMode(GameType.SURVIVAL);
+		player.setInvulnerableTime(0);
+		moveTo(helper, player, bell.south());
+		onDay(helper, AdventSchedule.LAST_DAY - 1, () -> {
+			useBlock(helper, player, bell, ItemStack.EMPTY);
+			helper.assertEntityNotPresent(AdventEntities.REX);
+		});
+		helper.setBlock(center, Blocks.STONE);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		helper.assertEntityNotPresent(AdventEntities.REX);
+		helper.setBlock(center, Blocks.AIR);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		var rex = helper.findOneEntity(AdventEntities.REX);
+		helper.assertTrue(rex.blockPosition().equals(helper.absolutePos(center)),
+				"Expected Rex at " + helper.absolutePos(center) + " but got " + rex.position());
+		helper.assertTrue(rex.getTarget() == player, "Rex should target the bell ringer, got " + rex.getTarget());
+		helper.assertEntityNotPresent(ModEntities.KRAMPUS);
 		helper.succeed();
 	}
 

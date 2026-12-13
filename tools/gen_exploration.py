@@ -58,10 +58,10 @@ class Template:
                 for x in range(x1, x2 + 1):
                     self.put(x, y, z, name)
 
-    def marker(self, x, y, z, tag):
+    def marker(self, x, y, z, *tags):
         self.entities.append({
             'pos': [x + .5, float(y), z + .5], 'blockPos': [x, y, z],
-            'nbt': {'id': 'minecraft:marker', 'Tags': ['christmas.' + tag]},
+            'nbt': {'id': 'minecraft:marker', 'Tags': ['christmas.' + tag for tag in tags]},
         })
 
     def chest(self, x, y, z, loot):
@@ -231,6 +231,60 @@ def hideout():
     return t
 
 
+def rex_arena():
+    t = Template(41, 13, 41)
+    # Keep the entire 13-block ritual radius clear, with room to escape beyond it.
+    for x in range(41):
+        for z in range(41):
+            a, b = sorted((abs(x - 20), abs(z - 20)))
+            radius = round((a*a + b*b) ** .5)
+            if radius > 20:
+                continue
+            t.fill(x, 0, z, x, 1, z, 'deepslate_bricks')
+            t.fill(x, 3, z, x, 12, z, 'air')
+            tile = 'polished_deepslate' if (x + z) % 2 else 'deepslate_tiles'
+            if radius in (5, 13, 17):
+                tile = 'chiseled_packed_ice' if a == 0 or a == b else 'packed_ice_bricks'
+            elif radius in (16, 18):
+                tile = 'polished_blackstone_bricks'
+            elif radius <= 11 and (a == 0 or a == b or a + b == 9 and a <= 2):
+                tile = 'snow_block'
+            if radius == 0 or radius == 13 and (a == 0 or a == b):
+                tile = 'sea_lantern'
+            t.put(x, 2, z, tile)
+            if radius >= 18 and a > 2:
+                t.fill(x, 3, z, x, 4, z, 'deepslate_tiles')
+                t.put(x, 5, z, 'packed_ice_bricks')
+                if (x + z) % 3 == 0:
+                    t.put(x, 6, z, 'chiseled_packed_ice')
+
+    # Four open gates framed by buttresses and blue-flame beacons.
+    for side in (-1, 1):
+        for offset in (-4, 4, -12, 12):
+            depth = 18 if abs(offset) == 4 else 14
+            for x, z in ((20 + offset, 20 + side*depth), (20 + side*depth, 20 + offset)):
+                h = 10 if abs(offset) == 4 else 8
+                t.fill(x-1, 3, z-1, x+1, 6, z+1, 'polished_blackstone_bricks')
+                t.fill(x-1, 7, z-1, x+1, h, z+1, 'packed_ice_bricks')
+                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    t.fill(x+dx, 5, z+dz, x+dx, h-1, z+dz, 'red_glazed_terracotta')
+                    t.put(x+dx, h, z+dz, 'sea_lantern')
+                t.put(x, h+1, z, 'soul_campfire')
+
+    # A gold crown above the far gate, facing the challenge bell.
+    for i, height in enumerate((3, 2, 1, 2, 4, 2, 1, 2, 3)):
+        x = 16 + i
+        t.put(x, 8, 2, 'polished_blackstone_bricks')
+        t.fill(x, 9, 2, x, 8 + height, 2, 'yellow_glazed_terracotta')
+        if height > 2:
+            t.put(x, 8 + height, 2, 'shroomlight')
+    t.put(20, 3, 35, 'bell', {'facing': 'south', 'attachment': 'floor'})
+    t.marker(20, 3, 35, 'challenge', 'rex_arena')
+    t.marker(20, 3, 20, 'rex_spawn')
+    t.sign(22, 3, 35, 'Krampus Rex', 'Christmas Day', 'Ring the bell', 'to challenge him')
+    return t
+
+
 def rescue():
     t = Template(13, 5, 13)
     t.fill(3, 0, 2, 9, 0, 8, 'snow_block')
@@ -377,6 +431,7 @@ def main():
     write_json('worldgen/template_pool/gingerbread_cabin', values)
     landmark('sleigh_wreck', crash(), ['frozen_river'], version, 7246102, 12)
     landmark('frozen_lake_run', course(), ['snowy_plains', 'frozen_river'], version, 7246103, 24)
+    landmark('krampus_rex_arena', rex_arena(), ['snowy_plains', 'ice_spikes'], version, 7246108, 32, offset=-3)
     landmark('krampus_hideout', hideout(), ['snowy_slopes', 'frozen_peaks', 'grove'], version, 7246104, 18)
     landmark('reindeer_rescue', rescue(), snow, version, 7246105, 18)
     landmark('holiday_village', village(), ['snowy_plains', 'snowy_taiga'], version, 7246106, 24)

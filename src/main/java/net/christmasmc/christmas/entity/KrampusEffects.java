@@ -31,6 +31,13 @@ final class KrampusEffects {
 		Vec3 origin = boss.origin();
 		Vec3 aim = boss.aim();
 		switch (move) {
+			case SUMMON -> {
+				if (age % 3 != 0) return;
+				for (Vec3 mark : summonMarks(origin)) {
+					ring(level, mark, 1.25 - progress * .8, FROST, 12);
+					level.addParticle(ParticleTypes.SNOWFLAKE, mark.x, mark.y + progress * 2, mark.z, 0, .04, 0);
+				}
+			}
 			case HELLFIRE -> {
 				if (age % 3 != 0) return;
 				for (int i = -CROSS_LENGTH; i <= CROSS_LENGTH; i++) {

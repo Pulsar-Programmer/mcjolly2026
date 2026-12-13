@@ -70,7 +70,7 @@ public class AdventInteractionGameTests {
 		helper.assertTrue(ItemStack.matches(expected, shot.getItem()), "Flight should preserve the named Frostbite bottle");
 		helper.succeedWhen(() -> {
 			helper.assertTrue(shot.isRemoved(), "The bottle should break on the ground");
-			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.getTicksFrozen() > 0,
+			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.hasEffect(MobEffects.FREEZING) && nearby.getTicksFrozen() > 0,
 					"The splash should slow and freeze nearby mobs");
 			helper.assertFalse(player.hasEffect(MobEffects.SLOWNESS), "The thrower should be safe");
 			helper.assertFalse(distant.hasEffect(MobEffects.SLOWNESS), "The splash should have a limited radius");
@@ -251,7 +251,7 @@ public class AdventInteractionGameTests {
 		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
 		hold(player, ModItems.FROST_SWORD, 1);
 		player.attack(target);
-		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.getTicksFrozen() > 0,
+		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.hasEffect(MobEffects.FREEZING) && target.getTicksFrozen() > 0,
 				"A Frost Sword melee hit should slow and chill its target");
 		helper.succeed();
 	}

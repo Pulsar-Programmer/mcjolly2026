@@ -171,8 +171,10 @@ public final class HolidayExploration {
 				}
 				Marker challenge = markerAt(server, pos, "challenge");
 				if (challenge != null) {
-					if (!AdventSchedule.unlocked(server, KRAMPUS_DAY)) return locked(serverPlayer, KRAMPUS_DAY);
-					return challengeKrampus(server, serverPlayer, challenge);
+					boolean rex = challenge.entityTags().contains("christmas.rex_arena");
+					int day = rex ? AdventSchedule.LAST_DAY : KRAMPUS_DAY;
+					if (!AdventSchedule.unlocked(server, day)) return locked(serverPlayer, day);
+					return challengeKrampus(server, serverPlayer, challenge, rex);
 				}
 			}
 			return InteractionResult.PASS;
@@ -386,18 +388,19 @@ public final class HolidayExploration {
 		return tell(player, "tree_lit");
 	}
 
-	private static InteractionResult challengeKrampus(ServerLevel level, ServerPlayer player, Marker bell) {
+	private static InteractionResult challengeKrampus(ServerLevel level, ServerPlayer player, Marker bell, boolean rex) {
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {
 			return tell(player, "hideout_peaceful");
 		}
 		if (bell.entityTags().contains(CHALLENGED)) {
 			return tell(player, "hideout_active");
 		}
-		Marker spawn = nearestMarker(level, bell.blockPosition(), 12, "krampus_spawn");
+		Marker spawn = nearestMarker(level, bell.blockPosition(), 18, rex ? "rex_spawn" : "krampus_spawn");
 		if (spawn == null) {
 			return tell(player, "hideout_blocked");
 		}
-		KrampusEntity krampus = ModEntities.KRAMPUS.create(level, EntitySpawnReason.TRIGGERED);
+		var type = rex ? AdventEntities.REX : ModEntities.KRAMPUS;
+		KrampusEntity krampus = type.create(level, EntitySpawnReason.TRIGGERED);
 		if (krampus == null) {
 			return tell(player, "hideout_blocked");
 		}
@@ -406,7 +409,7 @@ public final class HolidayExploration {
 		if (!level.noCollision(krampus)) {
 			return tell(player, "hideout_blocked");
 		}
-		krampus.addTag(CHALLENGER);
+		if (!rex) krampus.addTag(CHALLENGER);
 		krampus.setPersistenceRequired();
 		if (!level.addFreshEntity(krampus)) {
 			return tell(player, "hideout_blocked");
@@ -414,7 +417,7 @@ public final class HolidayExploration {
 		bell.addTag(CHALLENGED);
 		krampus.setTarget(player);
 		ring(level, bell.blockPosition());
-		return tell(player, "hideout_challenged");
+		return tell(player, rex ? "arena_challenged" : "hideout_challenged");
 	}
 
 	private static void ring(ServerLevel level, BlockPos pos) {
