@@ -4,7 +4,7 @@
     "title": "Dasher & Dancer",
     "description": "Hitch a reindeer to an upgraded sleigh.",
     "icon": {
-      "id": "xmasjolly26:jingle_bell_bumper"
+      "id": "xmasjolly26:cryo_ingot"
     },
     "announce_to_chat": false
   },
@@ -15,7 +15,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 7
+        "min_day": 4
       }
     }
   },

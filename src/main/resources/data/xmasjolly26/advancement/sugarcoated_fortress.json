@@ -4,7 +4,7 @@
     "title": "Sugarcoated Fortress",
     "description": "Ice a gingerbread block and bounce on a gumdrop.",
     "icon": {
-      "id": "xmasjolly26:gingerbread_block"
+      "id": "xmasjolly26:peppermint_shard"
     },
     "announce_to_chat": false
   },
@@ -18,7 +18,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 2
+        "min_day": 1
       }
     }
   },

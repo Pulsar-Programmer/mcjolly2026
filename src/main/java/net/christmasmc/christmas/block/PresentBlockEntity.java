@@ -85,9 +85,9 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 
 	public int unlockDay() {
 		return switch (adventLoot) {
-			case "cabin_gift" -> 2;
-			case "sleigh_course" -> 7;
-			case "north_pole_outpost" -> 11;
+			case "cabin_gift" -> 1;
+			case "sleigh_course" -> 4;
+			case "north_pole_outpost" -> 6;
 			default -> 0;
 		};
 	}

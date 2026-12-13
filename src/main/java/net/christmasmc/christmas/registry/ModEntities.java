@@ -35,7 +35,7 @@ public final class ModEntities {
 	public static final EntityType<ReindeerEntity> REINDEER = register("reindeer",
 			FabricEntityType.Builder.createMob(ReindeerEntity::new, MobCategory.CREATURE, mob -> mob
 					.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) ->
-							net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 6)
+							net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 3)
 									&& Animal.checkAnimalSpawnRules(type, level, reason, pos, random))
 					.defaultAttributes(ReindeerEntity::createReindeerAttributes))
 					.sized(1.2f, 1.6f)

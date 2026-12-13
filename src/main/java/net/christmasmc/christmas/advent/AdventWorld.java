@@ -143,7 +143,7 @@ public final class AdventWorld {
 	}
 
 	public static boolean blizzard(ServerLevel level, BlockPos pos) {
-		return AdventSchedule.unlocked(level, 9) && level.dimension().equals(Level.OVERWORLD)
+		return AdventSchedule.unlocked(level, 5) && level.dimension().equals(Level.OVERWORLD)
 				&& level.getGameTime() >= level.getAttachedOrElse(CALMED, 0L)
 				&& Math.floorMod(level.getOverworldClockTime(), 24_000) < 6_000
 				&& level.getBiome(pos).is(ConventionalBiomeTags.IS_SNOWY);

@@ -243,7 +243,7 @@ enum ManualQaScene {
 					give @s xmasjolly26:peppermint_shard
 					give @s xmasjolly26:north_star_staff
 					""",
-			"Try /christmas day 0, 3, 4, 8, 13 and auto. Check item tooltips and compare workbench access on days 3 and 4.",
+			"Try /christmas day 0, 2, 4, 7 and auto. Check item tooltips and compare workbench access on days 1 and 2.",
 			"Set day 9 and /time set 1000. Stand by the water beside spawn to see snow particles and freezing. Sneak-use the staff on day 13 to calm the storm.",
 			"Visit the outpost on day 10 and try the Golden Present. Set day 11, follow the compass back, and check the two elves, sentinel and unlocked loot.",
 			"Optionally save and reopen this world from Singleplayer to verify that the day override persists."
@@ -390,7 +390,7 @@ enum ManualQaScene {
 			gamerule minecraft:advance_weather false
 			gamerule minecraft:random_tick_speed 0
 			time set noon
-			christmas day 13
+			christmas day 7
 			""";
 	static final String PLATFORM = "fill ~-12 ~-1 ~-12 ~12 ~-1 ~35 minecraft:stone\n";
 	static final String POSITION_PLAYER = "spawnpoint @s ~ ~ ~\ntp @s ~0.5 ~ ~0.5 0 0\n";
@@ -434,8 +434,8 @@ enum ManualQaScene {
 				.withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
 		Stream<String> arenaCommands = Stream.of(PLATFORM, POSITION_PLAYER, commands).flatMap(String::lines);
 		Stream<String> settings = WORLD_SETTINGS.lines().map(command -> {
-			if (command.equals("christmas day 13") && this == ARRIVAL) return "christmas day 12";
-			if (command.equals("christmas day 13") && this == ROLLOVER) return "christmas day 3";
+			if (command.equals("christmas day 7") && this == ARRIVAL) return "christmas day 6";
+			if (command.equals("christmas day 7") && this == ROLLOVER) return "christmas day 2";
 			return command;
 		});
 		Stream<String> setup = configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands;

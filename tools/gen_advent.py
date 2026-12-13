@@ -534,7 +534,7 @@ def main():
                                 for name in ['cryo_ingot', 'workshop_coin', 'golden_present']]},
         {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': christmas('stardust')}],
          'condition': {'type': 'minecraft:all_of', 'terms': [
-             {'type': 'xmasjolly26:advent_day', 'min_day': 12},
+             {'type': 'xmasjolly26:advent_day', 'min_day': 6},
              {'type': 'minecraft:random_chance', 'chance': .45}]}},
     ]})
     lang = read(ASSET, 'lang/en_us')
@@ -574,7 +574,7 @@ def main():
     lang['gui.xmasjolly26.catalyst'] = 'Catalyst'
     lang['item.xmasjolly26.workbench_recipe'] = 'Crafted at a Toymaker’s Workbench'
     write(ASSET, 'lang/en_us', lang)
-    assert len(calendar) == 13 and all((ASSET / f'items/{row["icon"]}.json').exists() for row in calendar)
+    assert len(calendar) == 7 and all((ASSET / f'items/{row["icon"]}.json').exists() for row in calendar)
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@
     "title": "Rudolph’s Lineage",
     "description": "Find or breed a red-nosed reindeer.",
     "icon": {
-      "id": "xmasjolly26:starlight_carrot"
+      "id": "xmasjolly26:golden_present"
     },
     "announce_to_chat": false
   },
@@ -15,7 +15,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 6
+        "min_day": 3
       }
     }
   },

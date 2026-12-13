@@ -29,7 +29,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 10
+        "min_day": 5
       }
     }
   },
