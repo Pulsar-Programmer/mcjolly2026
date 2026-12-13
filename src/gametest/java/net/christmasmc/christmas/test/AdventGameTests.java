@@ -160,6 +160,18 @@ public class AdventGameTests {
 	}
 
 	@GameTest
+	public void frostedSugarAcceptsIceAndSnow(GameTestHelper helper) {
+		var level = helper.getLevel();
+		for (Item ice : List.of(Items.ICE, Items.SNOWBALL, Items.ICE_BALL, Items.ICE_CRYSTAL)) {
+			var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.SUGAR), new ItemStack(ice)));
+			var result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow()
+					.value().assemble(input);
+			helper.assertTrue(result.is(AdventContent.FROSTED_SUGAR) && result.getCount() == 2, "Wrong frosting for " + ice);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void matchingWrappingRecipes(GameTestHelper helper) {
 		helper.setBlock(POS, AdventContent.WRAPPER);
 		var machine = helper.getBlockEntity(POS, PresentBlockEntity.class);

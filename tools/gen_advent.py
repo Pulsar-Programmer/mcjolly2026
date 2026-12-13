@@ -495,7 +495,7 @@ def main():
         recipe(name, materials, count)
     for name, (pattern, key, count) in SHAPED.items():
         shaped(name, pattern, key, count)
-    write(DATA, 'tags/item/frosting_ice', {'values': ['minecraft:ice', 'minecraft:snowball']})
+    write(DATA, 'tags/item/frosting_ice', {'values': ['minecraft:ice', 'minecraft:snowball', 'minecraft:ice_ball', 'minecraft:ice_crystal']})
     write(DATA, 'tags/item/repairs_frost_sword', {'replace': False,
           'values': [christmas('krampus_chain'), christmas('cryo_ingot')]})
     write(DATA, 'recipe/peppermint_shard', {'type': 'minecraft:smelting', 'experience': .2, 'cookingtime': 120,

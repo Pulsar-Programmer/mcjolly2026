@@ -12,12 +12,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +42,7 @@ public final class SleighCourse {
 
 	public static @Nullable SleighCourse start(ServerLevel level, SleighEntity sleigh) {
 		BlockPos below = BlockPos.containing(sleigh.position().add(0.0, -0.1, 0.0));
-		if (!level.getBlockState(below).is(Blocks.PACKED_ICE)) {
+		if (!level.getBlockState(below).is(BlockTags.ICE)) {
 			return null;
 		}
 		Marker start = HolidayExploration.nearestMarker(level, sleigh.blockPosition(), 3, "gate_0");

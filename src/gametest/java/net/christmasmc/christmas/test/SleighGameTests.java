@@ -129,7 +129,8 @@ public class SleighGameTests {
 	public void sleighOutrunsABoatOnIce(GameTestHelper helper) {
 		SleighEntity sleigh = sleighWithDriver(helper);
 		Vec3 start = sleigh.position();
-		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE}) {
+		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE,
+				Blocks.PACKED_ICE_BRICKS, Blocks.CHISELED_PACKED_ICE}) {
 			double boat = SleighEntity.boatTopSpeedOn(ice.getFriction());
 			double sleighSpeed = speedAfterGliding(helper, sleigh, start, ice, 200);
 			helper.assertTrue(sleighSpeed > boat * 1.1,

@@ -150,6 +150,7 @@ Use Day 3 → 4 and Day 7 → 8 to rehearse scene 14 at any time. For the real r
 
 ### Blocks
 - **Ornaments** unlock on Advent day 3. Stack string, a glass block and any dye vertically in a crafting table. Use a gold nugget in place of dye for a metallic gold ornament. Combine any non-gold ornament with a dye in any arrangement to recolor it. Ornaments stand on blocks or hang like lanterns and emit light level 6.
+- **Frosted Sugar** is made by mixing sugar with a snowball, ice, an ice ball or an ice crystal. The blue present at the Frozen Lake Run includes two ice crystals.
 - **Wrapping paper** comes in all 16 dye colors plus gold. Combine two paper, one Frosted Sugar and one dye or gold ingot in any order to make four matching sheets.
 - **Presents** use one matching sheet of wrapping paper, one ribbon and one chest in any order. Dyed presents hold 27 stacks and golden presents hold 54. Opening one releases confetti with a jingle. Breaking one drops what’s inside.
 - **Gingerbread block:** 4 cookies in a square. Plus **gingerbread stairs** (6 blocks makes 4) and **slabs** (3 blocks makes 6).

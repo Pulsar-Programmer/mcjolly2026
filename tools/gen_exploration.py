@@ -135,6 +135,9 @@ def cabin_materials(t, x, z, gingerbread=False):
         t.fill(x + inset + 1, y, z, x + 5 - inset, y, z + 6, wall)
     for dz in range(-1, 8):
         t.put(x + 3, 7, z + dz, 'snow_block' if gingerbread else 'spruce_slab')
+    for dx in (0, 6):
+        for dz in (-1, 7):
+            t.put(x + dx, 3, z + dz, 'icicle', {'vertical_direction': 'down', 'thickness': 'tip'})
     t.put(x + 3, 1, z + 6, 'spruce_door', {'facing': 'south', 'half': 'lower'})
     t.put(x + 3, 2, z + 6, 'spruce_door', {'facing': 'south', 'half': 'upper'})
     t.put(x + 3, 0, z + 7, 'spruce_stairs', {'facing': 'north'})
@@ -166,6 +169,9 @@ def crash():
     for x, z, color in ((2, 12, 'red'), (5, 8, 'blue'), (7, 7, 'green')):
         t.put(x, 1, z, 'xmasjolly26:' + color + '_present')
     t.fill(8, 0, 2, 13, 0, 6, 'packed_ice')
+    # Fractures radiate from the runners, leaving the wreck and presents on solid ice.
+    for x, z, age in ((8, 6, 2), (8, 5, 1), (8, 3, 0), (13, 4, 1), (13, 5, 2), (12, 6, 1)):
+        t.put(x, 0, z, 'brittle_ice', {'age': str(age)})
     t.fill(8, 1, 2, 13, 4, 6, 'air')
     t.fill(9, 1, 2, 9, 1, 6, 'dark_oak_slab')
     t.fill(12, 1, 2, 12, 1, 5, 'dark_oak_slab')
@@ -195,9 +201,13 @@ def course():
                 post_x, post_z, facing = x, z + offset, 'east'
             else:
                 post_x, post_z, facing = x + offset, z, 'south'
+            tile = 'chiseled_packed_ice' if offset == 0 else 'packed_ice_bricks'
+            t.put(post_x, 0, post_z, tile)
             t.put(post_x, 4, post_z, 'spruce_planks')
             if abs(offset) == 3:
-                t.fill(post_x, 1, post_z, post_x, 3, post_z, 'spruce_log')
+                t.put(post_x, 1, post_z, 'chiseled_packed_ice')
+                t.fill(post_x, 2, post_z, post_x, 3, post_z, 'packed_ice_bricks')
+                t.put(post_x, 5, post_z, 'ice_crystal', {'facing': 'up'})
             else:
                 dx, dz = (1, 0) if facing == 'east' else (0, 1)
                 t.put(post_x + dx, 4, post_z + dz, 'xmasjolly26:fairy_lights', {'facing': facing})
@@ -214,6 +224,13 @@ def hideout():
     t.fill(3, 5, 3, 11, 5, 10, 'air')
     t.fill(3, 7, 3, 11, 7, 10, 'snow_block')
     t.fill(6, 1, 11, 8, 3, 12, 'air')
+    for x in (5, 9):
+        t.fill(x, 1, 12, x, 4, 12, 'packed_ice_bricks')
+        t.put(x, 5, 12, 'chiseled_packed_ice')
+        t.put(x, 1, 13, 'packed_ice_brick_stairs', {'facing': 'north'})
+    t.fill(6, 5, 12, 8, 5, 12, 'packed_ice_bricks')
+    for x in (6, 8):
+        t.put(x, 4, 12, 'icicle', {'vertical_direction': 'down', 'thickness': 'tip'})
     for x in (2, 5, 9, 12):
         t.put(x, 0, 11, 'coal_block')
     for x, z in ((6, 14), (8, 15), (7, 17)):
@@ -302,6 +319,10 @@ def rescue():
     for x, z in ((4, 12), (6, 11), (6, 10), (6, 9)):
         t.put(x, 0, z, 'packed_ice')
         t.put(x, 1, z, 'air')
+    for x in (5, 7):
+        t.put(x, 0, 9, 'chiseled_packed_ice')
+        t.put(x, 1, 9, 'packed_ice_brick_wall')
+        t.put(x, 2, 9, 'lantern')
     t.sign(4, 1, 9, 'Stranded reindeer', 'Open the gate', 'and lead it', 'to a village elf')
     t.marker(6, 1, 5, 'rescue_spawn')
     return t
@@ -313,6 +334,11 @@ def village():
     cabin_materials(t, 17, 3)
     t.fill(8, 0, 4, 16, 0, 16, 'stone_bricks')
     t.fill(8, 1, 4, 16, 8, 16, 'air')
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            if abs(dx) + abs(dz) == 3:
+                tile = 'chiseled_packed_ice' if dx == 0 or dz == 0 else 'packed_ice_bricks'
+                t.put(12 + dx, 0, 9 + dz, tile)
     t.fill(11, 1, 8, 13, 1, 10, 'spruce_planks')
     t.fill(12, 2, 9, 12, 7, 9, 'spruce_log')
     for y, extent in ((4, 3), (5, 2), (6, 2), (7, 1)):
@@ -355,8 +381,18 @@ def outpost():
                 elif at_wall or divider:
                     t.put(x, y, z, 'stripped_spruce_log' if y == 4 else 'spruce_planks')
             t.put(x, 5 + (1 if 3 <= x <= 9 else 0), z, 'dark_oak_planks')
-            if (x + z) % 2 == 0:
+            if z == 12 and 4 <= x <= 8:
+                t.put(x, 7, z, 'packed_ice_brick_slab', {'type': 'bottom'})
+            elif (x + z) % 2 == 0:
                 t.put(x, 6 + (1 if 3 <= x <= 9 else 0), z, 'snow')
+    for x in (4, 8):
+        t.fill(x, 1, 12, x, 3, 12, 'packed_ice_bricks')
+        t.put(x, 4, 12, 'chiseled_packed_ice')
+    t.fill(5, 4, 12, 7, 4, 12, 'packed_ice_bricks')
+    for x in (0, 12):
+        for z in (0, 12):
+            t.put(x, 5, z, 'chiseled_packed_ice')
+            t.put(x, 6, z, 'ice_crystal', {'facing': 'up'})
     for x, y, z, name in [
         (2, 1, 2, 'xmasjolly26:toymakers_workbench'), (10, 1, 2, 'chest'), (4, 1, 3, 'barrel'),
         (8, 1, 3, 'xmasjolly26:gift_wrapper'), (2, 1, 8, 'xmasjolly26:fireplace_brick'), (2, 2, 8, 'xmasjolly26:chimney'),
@@ -439,7 +475,7 @@ def main():
     loot('cabin_gift', [('xmasjolly26:candy_cane', 4), ('xmasjolly26:hot_cocoa', 1), ('xmasjolly26:gingerbread_cookie', 4)])
     loot('gingerbread_cabin', [('minecraft:cookie', 4)],
          ['frozen_lake_run', 'krampus_hideout', 'holiday_village', 'reindeer_rescue'])
-    loot('sleigh_course', [('xmasjolly26:sleigh', 1), ('xmasjolly26:hot_cocoa', 1)])
+    loot('sleigh_course', [('xmasjolly26:sleigh', 1), ('xmasjolly26:hot_cocoa', 1), ('minecraft:ice_crystal', 2)])
     loot('reindeer_rescue', [('minecraft:carrot', 6), ('minecraft:lead', 1)])
     loot('holiday_village', [('minecraft:paper', 3), ('minecraft:map', 1), ('minecraft:compass', 1)],
          ['gingerbread_cabin'])

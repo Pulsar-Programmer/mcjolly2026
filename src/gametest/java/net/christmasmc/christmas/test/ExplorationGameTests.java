@@ -102,6 +102,7 @@ public class ExplorationGameTests {
 
 	@GameTest(structure = "xmasjolly26:gingerbread_cabin")
 	public void cabinHasShelterAndSupplies(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.ICICLE, new BlockPos(1, 3, 8));
 		BlockPos barrel = new BlockPos(6, 1, 2);
 		helper.assertBlockPresent(Blocks.BED.red(), new BlockPos(2, 1, 2));
 		var loot = helper.getBlockEntity(barrel, BarrelBlockEntity.class).getLootTable();
@@ -189,6 +190,7 @@ public class ExplorationGameTests {
 
 	@GameTest(structure = "xmasjolly26:reindeer_rescue", padding = 36)
 	public void rescuingAReindeerAwardsAndEquipsAHarness(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.PACKED_ICE_BRICK_WALL, new BlockPos(5, 1, 9));
 		BlockPos nearElf = new BlockPos(6, 1, 10);
 		ServerPlayer player = playerAt(helper, nearElf.south());
 		var elf = helper.spawn(ModEntities.ELF, nearElf);
@@ -250,6 +252,7 @@ public class ExplorationGameTests {
 
 	@GameTest(structure = "xmasjolly26:krampus_hideout")
 	public void hideoutBellSpawnsOneBossAndDropsAFilledPresent(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.ICICLE, new BlockPos(6, 4, 12));
 		BlockPos bell = new BlockPos(7, 1, 3);
 		ServerPlayer player = playerAt(helper, bell.south());
 		onDay(helper, 4, () -> {
@@ -280,6 +283,9 @@ public class ExplorationGameTests {
 	public void sleighCourseRequiresOrderedGatesAndRewardsBothRiders(GameTestHelper helper) {
 		List<BlockPos> gates = List.of(new BlockPos(8, 1, 35), new BlockPos(8, 1, 25),
 				new BlockPos(19, 1, 25), new BlockPos(19, 1, 14), new BlockPos(28, 1, 8));
+		for (BlockPos gate : gates) {
+			helper.assertBlockPresent(Blocks.CHISELED_PACKED_ICE, gate.below());
+		}
 		var sleigh = helper.spawn(ModEntities.SLEIGH, gates.getFirst());
 		ServerPlayer driver = playerAt(helper, gates.getFirst().south());
 		ServerPlayer navigator = playerAt(helper, gates.getFirst().south());
@@ -293,6 +299,7 @@ public class ExplorationGameTests {
 		});
 		onDay(helper, 4, () -> present.prepareLoot(helper.getLevel()));
 		helper.assertTrue(present.countItem(ModItems.SLEIGH) == 1, "The course should supply a sleigh");
+		helper.assertTrue(present.countItem(Items.ICE_CRYSTAL) == 2, "The course should supply two ice crystals");
 		SleighCourse course = SleighCourse.start(helper.getLevel(), sleigh);
 		helper.assertTrue(course != null, "The first gate should start the run");
 		moveTo(helper, sleigh, gates.getLast());
