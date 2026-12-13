@@ -8,7 +8,13 @@ import net.minecraft.world.phys.Vec3;
 /** Timings and footprints shared by server hit tests, model poses and client warnings. */
 public enum KrampusMove {
 	IDLE(0), CHAIN(22), CHARGE(26), QUAKE(24), COAL(30),
-	TOLL_OUT(30), TOLL_IN(30), RITUAL(60), STAGGER(36), RECOVER(14);
+	TOLL_OUT(30), TOLL_IN(30), RITUAL(60), STAGGER(36), RECOVER(14),
+	HELLFIRE(22), CROWN(34);
+
+	public static final int CROSS_LENGTH = 8;
+	public static final double CROSS_WIDTH = 1.5;
+	public static final double CROWN_INNER = 4;
+	public static final double CROWN_OUTER = 7;
 
 	public static final double CHAIN_RADIUS = 1.65;
 	public static final double COAL_RADIUS = 2.1;

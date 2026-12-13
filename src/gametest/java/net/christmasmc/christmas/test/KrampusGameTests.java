@@ -213,4 +213,60 @@ public class KrampusGameTests {
 		helper.assertTrue(rex.move() == RECOVER && pig.getHealth() < pig.getMaxHealth(), "Second volley must resolve and end");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void phaseTwoCrownLeavesOnlyTheGoldBandSafe(GameTestHelper helper) {
+		Boss rex = new Boss(helper, true);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(5));
+		rex.setTarget(target);
+		rex.setHealth(210);
+		rex.await(helper, RITUAL);
+		rex.setHealth(198);
+		rex.await(helper, CROWN);
+		var inner = helper.makeMockPlayer(GameType.SURVIVAL);
+		var outer = helper.makeMockPlayer(GameType.SURVIVAL);
+		helper.moveTo(inner, START.south(2));
+		helper.moveTo(outer, START.south(9));
+		helper.getLevel().addFreshEntity(inner);
+		helper.getLevel().addFreshEntity(outer);
+		rex.advance(CROWN.windup - 1);
+		helper.assertTrue(inner.getHealth() == inner.getMaxHealth() && outer.getHealth() == outer.getMaxHealth(),
+				"Both danger zones must wait for the full warning");
+		rex.advance(1);
+		helper.assertTrue(inner.getHealth() < inner.getMaxHealth() && outer.getHealth() < outer.getMaxHealth(),
+				"Both sides of the gold band should take damage");
+		inner.discard();
+		outer.discard();
+		helper.assertTrue(target.getHealth() == target.getMaxHealth(), "Five blocks out should be safe");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void midnightHellfireTracksThreeSeparateMarks(GameTestHelper helper) {
+		Boss rex = new Boss(helper, true);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, START.east(24));
+		rex.setTarget(target);
+		rex.setHealth(100);
+		rex.await(helper, RITUAL);
+		rex.advance(RITUAL.windup);
+		rex.await(helper, COAL);
+		for (int i = 0; i < 2; i++) {
+			helper.moveTo(target, START.east(27 + 3 * i).south(3 + 3 * i));
+			rex.advance(COAL.windup);
+		}
+		rex.await(helper, HELLFIRE);
+		for (int i = 0; i < 2; i++) {
+			helper.moveTo(target, START.east(27 - 3 * i).south(3 - 3 * i));
+			rex.advance(HELLFIRE.windup);
+			helper.assertTrue(rex.move() == HELLFIRE && rex.aim().closerThan(target.position(), .01)
+					&& target.getHealth() == target.getMaxHealth(), "Diagonal escape should trigger a fresh mark");
+		}
+		helper.moveTo(target, START.east(24).south(6));
+		rex.advance(HELLFIRE.windup - 1);
+		helper.assertTrue(target.getHealth() == target.getMaxHealth(), "The final strike needs a full warning");
+		rex.advance(1);
+		helper.assertTrue(rex.move() == RECOVER && target.getMaxHealth() - target.getHealth() >= 20,
+				"Running along one arm of the cross should take a heavy hit and end the combo");
+		helper.succeed();
+	}
 }

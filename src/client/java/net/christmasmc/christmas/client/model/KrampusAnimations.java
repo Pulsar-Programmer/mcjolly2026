@@ -26,14 +26,14 @@ final class KrampusAnimations {
 				left.zRot = -.5f;
 				if (t < 1) hoof.xRot = .55f * Mth.sin(age * .8f);
 			}
-			case QUAKE -> {
+			case QUAKE, HELLFIRE -> {
 				float strike = Math.clamp((age - state.move.windup + 3) / 3, 0, 1);
 				float settle = Math.clamp((age - state.move.windup) / 14, 0, 1);
 				hoof.xRot = -1.35f * lift * (1 - strike);
 				right.xRot = left.xRot = (-2.9f * lift + 2.2f * strike) * (1 - settle);
 				head.xRot += (-.45f * lift + 1.1f * strike) * (1 - settle);
 			}
-			case COAL, TOLL_IN, TOLL_OUT, RITUAL -> {
+			case CROWN, COAL, TOLL_IN, TOLL_OUT, RITUAL -> {
 				head.xRot = -.55f * lift;
 				right.xRot = left.xRot = -2.4f * lift + tremor;
 				right.zRot = .12f - .94f * lift;
