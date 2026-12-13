@@ -171,7 +171,12 @@ Watch the boss bar for the next move. A **green bar** gives you a short opening 
 - **Hoarfrost** sends a low wave outward from his raised hoof. Jump as it reaches you. At half health Krampus enters Winter’s Fury and a second stomp follows the first.
 - **Coal Rain** drops cursed coal on the red circles. Move diagonally once the three marks expand into a cross. The blasts leave blocks intact.
 
-Rex starts with 350 health. His **Death Knell** alternates between moving outside and inside the gold ring, five blocks from his hooves. The ember ring reaches the boundary when the bell strikes. At two-thirds and one-third health he can start **Black Mass**. Deal 12 damage in three seconds to interrupt him, take cover, or get more than 13 blocks away. The first transition adds a third toll and double stomps. At **Midnight** he also turns for a second rush and retargets a second coal volley.
+Rex starts with 350 health and hits for 20 raw melee damage. **Death Knell** alternates between moving outside and inside the gold ring, five blocks from his hooves. **Hellfire** marks a burning cross where you stood. Move diagonally to clear both arms.
+
+At two-thirds and one-third health Rex can start **Black Mass**. Deal 12 damage in three seconds to interrupt him, take cover, or get more than 13 blocks away. Interrupting buys a stagger but the phase change sticks.
+
+- **Phase II** opens with **Crown of Ash** at close range. Stand between the gold rings, four to seven blocks from Rex. Hellfire strikes twice, aiming again after the first blast. Expect triple tolls and double stomps.
+- **Midnight** adds a third Hellfire strike, a second rush and a second aimed coal volley. Specials deal 2.25 times their base damage, up from 1.75 at the start and 2 in Phase II.
 
 ### Gear
 - **Frost sword:** 2 Krampus chains over a stick. Between diamond and netherite (1800 durability). Hits slow the target and chill it. Repaired with Krampus chains.

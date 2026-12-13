@@ -22,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
 /** One attack at a time. Only IDLE hands control back to pursuit and ordinary melee. */
 final class KrampusCombat {
 	private static final KrampusMove[] HUNT = { CHAIN, QUAKE, CHARGE, COAL };
-	private static final KrampusMove[] ROYAL_HUNT = { TOLL_OUT, CHARGE, COAL, CHAIN, QUAKE };
+	private static final KrampusMove[] ROYAL_HUNT = { TOLL_OUT, HELLFIRE, CHARGE, COAL, CHAIN, QUAKE };
+	private static final KrampusMove[] MIDNIGHT_HUNT = { CROWN, CHARGE, COAL, HELLFIRE, TOLL_OUT, CHAIN, QUAKE, HELLFIRE };
 	private static final int INTERRUPT_DAMAGE = 12;
 
 	private final KrampusEntity boss;
@@ -80,6 +81,8 @@ final class KrampusCombat {
 			case CHARGE -> rush(level, target, active);
 			case QUAKE -> wave(level, target, active);
 			case COAL -> coal(level, target);
+			case HELLFIRE -> hellfire(level, target);
+			case CROWN -> crown(level, target);
 			case TOLL_OUT, TOLL_IN, RITUAL -> toll(level, target);
 		}
 	}
@@ -95,6 +98,7 @@ final class KrampusCombat {
 		int phase = boss.isRex() ? (health <= 1f / 3 ? 2 : health <= 2f / 3 ? 1 : 0) : (health <= .5f ? 1 : 0);
 		if (phase > boss.phase()) {
 			boss.setPhase(phase);
+			if (boss.isRex()) next = 0;
 			boss.playSound(SoundEvents.RAVAGER_ROAR, 1.5f, .75f);
 			repeats = boss.isRex() ? 0 : 1;
 			begin(boss.isRex() ? RITUAL : QUAKE, target);
@@ -102,7 +106,7 @@ final class KrampusCombat {
 		}
 
 		// Walk the deck, skipping moves that would whiff at the current distance.
-		KrampusMove[] deck = boss.isRex() ? ROYAL_HUNT : HUNT;
+		KrampusMove[] deck = !boss.isRex() ? HUNT : boss.phase() > 0 ? MIDNIGHT_HUNT : ROYAL_HUNT;
 		double distance = boss.distanceTo(target);
 		for (int i = 0; i < deck.length; i++) {
 			KrampusMove move = deck[next];
@@ -113,10 +117,12 @@ final class KrampusCombat {
 				case CHARGE -> distance <= 22 && Math.abs(target.getY() - boss.getY()) < 2
 						&& target.position().subtract(boss.position()).horizontalDistance() > .5;
 				case TOLL_OUT -> distance <= 9;
+				case CROWN -> distance <= 11 && Math.abs(target.getY() - boss.getY()) <= 4;
 				default -> true;
 			};
 			if (!possible) continue;
 			repeats = switch (move) {
+				case HELLFIRE -> boss.phase();
 				case TOLL_OUT -> boss.phase() > 0 ? 2 : 1;
 				case QUAKE -> boss.phase() > 0 ? 1 : 0;
 				case CHARGE -> boss.phase() == 2 ? 1 : 0;
@@ -137,6 +143,8 @@ final class KrampusCombat {
 			net.christmasmc.christmas.advent.AdventSchedule.progress(player, "off_balance", "stagger");
 		if (move != STAGGER && move != RECOVER) faceMark();
 		switch (move) {
+			case HELLFIRE -> boss.playSound(SoundEvents.BLAZE_SHOOT, 1.5f, 1.5f);
+			case CROWN -> boss.playSound(ModSounds.KRAMPUS_TOLL, 1.8f, .5f);
 			case CHAIN -> boss.playSound(ModSounds.KRAMPUS_CHAIN, 1.4f, 1);
 			case CHARGE -> boss.playSound(SoundEvents.RAVAGER_ATTACK, 1.3f, .65f);
 			case QUAKE -> boss.playSound(SoundEvents.PLAYER_HURT_FREEZE, 1.3f, .6f);
@@ -169,7 +177,7 @@ final class KrampusCombat {
 	}
 
 	private void finish() {
-		cooldown = boss.phase() == 2 ? 16 : boss.phase() == 1 ? 24 : 36;
+		cooldown = boss.isRex() ? 18 - 8 * boss.phase() : boss.phase() == 1 ? 24 : 36;
 		boss.beginMove(IDLE, boss.position());
 		updateBar();
 	}
@@ -192,15 +200,18 @@ final class KrampusCombat {
 		bar.setColor(switch (move) {
 			case STAGGER -> BossBarColor.GREEN;
 			case RITUAL -> BossBarColor.YELLOW;
-			default -> boss.isRex() ? BossBarColor.PURPLE : boss.phase() > 0 ? BossBarColor.BLUE : BossBarColor.RED;
+			default -> boss.isRex() ? (boss.phase() > 0 ? BossBarColor.RED : BossBarColor.PURPLE) : boss.phase() > 0 ? BossBarColor.BLUE : BossBarColor.RED;
 		});
 		var title = boss.getName().copy();
+		if (boss.isRex() && boss.phase() > 0) {
+			title.append("  ·  ").append(Component.translatable(boss.phase() == 2
+					? "boss.xmasjolly26.krampus.midnight" : "boss.xmasjolly26.krampus.phase_two"));
+		}
 		if (move != IDLE && move != RECOVER) {
 			title.append("  ·  ").append(move == RITUAL
 					? Component.translatable(move.translation, remaining()) : Component.translatable(move.translation));
-		} else if (boss.phase() > 0) {
-			title.append("  ·  ").append(Component.translatable(boss.phase() == 2
-					? "boss.xmasjolly26.krampus.midnight" : "boss.xmasjolly26.krampus.fury"));
+		} else if (!boss.isRex() && boss.phase() > 0) {
+			title.append("  ·  ").append(Component.translatable("boss.xmasjolly26.krampus.fury"));
 		}
 		bar.setName(title);
 	}
@@ -276,6 +287,35 @@ final class KrampusCombat {
 		followUp(COAL, target);
 	}
 
+	private void hellfire(ServerLevel level, LivingEntity target) {
+		Vec3 mark = boss.aim();
+		for (int i = -CROSS_LENGTH; i <= CROSS_LENGTH; i++) {
+			level.sendParticles(ParticleTypes.FLAME, mark.x + i, mark.y + .4, mark.z, 6, .2, .4, .5, .08);
+			level.sendParticles(ParticleTypes.FLAME, mark.x, mark.y + .4, mark.z + i, 6, .5, .4, .2, .08);
+		}
+		boss.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2f, .8f);
+		for (var victim : opponents(level, mark, CROSS_LENGTH, 3)) {
+			Vec3 offset = victim.position().subtract(mark);
+			double x = Math.abs(offset.x), z = Math.abs(offset.z);
+			if (Math.abs(offset.y) <= 3 && Math.max(x, z) <= CROSS_LENGTH && Math.min(x, z) <= CROSS_WIDTH) {
+				hit(level, victim, 11, offset.horizontal().normalize(), .35);
+			}
+		}
+		followUp(HELLFIRE, target);
+	}
+
+	private void crown(ServerLevel level, LivingEntity target) {
+		boss.playSound(ModSounds.KRAMPUS_TOLL, 2, 1.4f);
+		for (var victim : opponents(level, boss.origin(), ARENA_RADIUS, 4)) {
+			Vec3 offset = victim.position().subtract(boss.origin());
+			double distance = offset.horizontalDistance();
+			if (Math.abs(offset.y) <= 4 && distance <= ARENA_RADIUS && (distance < CROWN_INNER || distance > CROWN_OUTER)) {
+				hit(level, victim, 12, offset.horizontal().normalize(), .8);
+			}
+		}
+		begin(RECOVER, target);
+	}
+
 	private void toll(ServerLevel level, LivingEntity target) {
 		KrampusMove move = boss.move();
 		boss.playSound(ModSounds.KRAMPUS_TOLL, 1.8f, move == TOLL_IN ? 1.25f : .9f);
@@ -298,6 +338,7 @@ final class KrampusCombat {
 	}
 
 	private void hit(ServerLevel level, LivingEntity victim, float damage, Vec3 direction, double push) {
+		if (boss.isRex()) damage *= 1.75f + .25f * boss.phase();
 		if (victim.hurtServer(level, level.damageSources().mobAttack(boss), damage) && push > 0) {
 			victim.push(direction.x * push, .22, direction.z * push);
 			victim.syncVelocity = true;

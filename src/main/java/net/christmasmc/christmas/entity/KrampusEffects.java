@@ -31,6 +31,26 @@ final class KrampusEffects {
 		Vec3 origin = boss.origin();
 		Vec3 aim = boss.aim();
 		switch (move) {
+			case HELLFIRE -> {
+				if (age % 3 != 0) return;
+				for (int i = -CROSS_LENGTH; i <= CROSS_LENGTH; i++) {
+					for (int side = -1; side <= 1; side += 2) {
+						ground(level, aim.add(i, 0, side * CROSS_WIDTH), EMBER);
+						ground(level, aim.add(side * CROSS_WIDTH, 0, i), EMBER);
+					}
+					if (Math.abs(i) >= CROSS_LENGTH * (1 - progress)) {
+						ground(level, aim.add(i, 0, 0), ParticleTypes.FLAME);
+						ground(level, aim.add(0, 0, i), ParticleTypes.FLAME);
+					}
+				}
+			}
+			case CROWN -> {
+				if (age % 3 != 0) return;
+				ring(level, origin, CROWN_INNER, GOLD, 32);
+				ring(level, origin, CROWN_OUTER, GOLD, 48);
+				ring(level, origin, CROWN_INNER * progress, EMBER, 24);
+				ring(level, origin, ARENA_RADIUS - (ARENA_RADIUS - CROWN_OUTER) * progress, EMBER, 56);
+			}
 			case CHAIN -> {
 				if (age % 3 == 0) ring(level, aim, CHAIN_RADIUS, GOLD, 18);
 				Vec3 glint = origin.add(0, 1.8, 0).lerp(aim.add(0, 1, 0), progress);
