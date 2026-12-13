@@ -188,7 +188,7 @@ enum ManualQaScene {
 					give @s minecraft:writable_book 2
 					give @s xmasjolly26:workshop_coin 32
 					""",
-			"Visit empty-handed and listen for Ho ho ho! Try name and item-ID search, paging, Shift-click quantities and the 500-star limit. Review and close without sending, then reopen to check the draft was discarded.",
+			"Walk up and check Santa greets you by name with a candy cane or cookie. Visit empty-handed and listen for Ho ho ho! Try name and item-ID search, paging, Shift-click quantities and the 500-star limit. Review and close without sending, then reopen to check the draft was discarded.",
 			"Sign a Wish List with elytra, mending and 4 jungle saplings on separate lines. Review and send. Check the gifts and try a second wish.",
 			"Trade 16 Workshop Coins for a relic and Golden Present even after using your wish. Watch Santa’s eyes and smile during the laugh, then check that his face returns to idle."
 	),
@@ -366,7 +366,7 @@ enum ManualQaScene {
 					tp @s ~0.5 ~ ~0.5 0 -24
 					""",
 			"Watch the sky ahead. Santa flies in from the right after six seconds.",
-			"Follow the sparkling trail and collect four Golden Presents. Use /qa flyby to replay."
+			"Check that Rudolph leads four pairs of named reindeer and that Santa's roll call appears in chat. Collect the six Golden Presents tossed toward you. Use /qa flyby to replay."
 	);
 
 	private static String ornamentSupplies() {

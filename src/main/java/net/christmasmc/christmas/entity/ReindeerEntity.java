@@ -85,6 +85,13 @@ public class ReindeerEntity extends AbstractHorse {
 		getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(getAttributeBaseValue(Attributes.JUMP_STRENGTH) + jump);
 	}
 
+	/** Santa's own team can't be hurt; only commands that bypass invulnerability remove them early. */
+	@Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+		return entityTags().contains(SleighEntity.SANTA_TEAM)
+				&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+				|| super.isInvulnerableTo(level, source);
+	}
+
 	@Nullable SleighEntity hitchedSleigh() {
 		if (!isHitchedToSleigh() || !isAlive() || isVehicle()) return null;
 		return level().getEntity(entityData.get(HITCHED_SLEIGH_ID)) instanceof SleighEntity sleigh && sleigh.isAlive()

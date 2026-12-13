@@ -43,9 +43,19 @@ import net.christmasmc.christmas.registry.ModSounds;
 import net.christmasmc.christmas.registry.ModEntities;
 import net.minecraft.world.entity.EntitySpawnReason;
 
-/** A two-seat runner sled with the boat's mounting, collision and vehicle synchronization. */
+/**
+ * A two-seat runner sled with the boat's mounting, collision and vehicle synchronization. Up to nine
+ * reindeer can be hitched, like the team in the stories: a red nose leads alone and the rest run in pairs.
+ */
 public class SleighEntity extends Boat {
-	private static final String SANTA_TEAM = "christmas.santa_team";
+	/** Rudolph plus Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen. */
+	public static final int MAX_TEAM = 9;
+	/** Santa's team, hitched from the sleigh outward so the pairs read front to back as in the poem. */
+	private static final String[] SANTA_PAIRS = {"Donner", "Blitzen", "Comet", "Cupid", "Prancer", "Vixen", "Dasher", "Dancer"};
+	private static final double FIRST_ROW = 2.3;
+	private static final double ROW_SPACING = 2.0;
+	private static final double PAIR_SIDE = .62;
+	static final String SANTA_TEAM = "christmas.santa_team";
 	private static final int BUMPER = 1;
 	private static final int SACK = 2;
 	private static final int FLIGHT = 4;
@@ -53,17 +63,30 @@ public class SleighEntity extends Boat {
 	private static final EntityDataAccessor<Integer> TEAM_SIZE = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> STARLIGHT_COUNT = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Integer> FIRST_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
-	private static final EntityDataAccessor<Integer> SECOND_DEER_ID = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> HAS_LEADER = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Entity ids in formation order: the leader first when there is one, then the rows from the sleigh outward. */
+	@SuppressWarnings("unchecked")
+	private static final EntityDataAccessor<Integer>[] DEER_IDS = new EntityDataAccessor[MAX_TEAM];
+	static {
+		for (int i = 0; i < MAX_TEAM; i++) DEER_IDS[i] = SynchedEntityData.defineId(SleighEntity.class, EntityDataSerializers.INT);
+	}
 	private final SimpleContainer gifts = new SimpleContainer(27) {
 		@Override public boolean stillValid(Player player) { return isAlive() && player.distanceToSqr(SleighEntity.this) < 64; }
 	};
-	private UUID firstDeer;
-	private UUID secondDeer;
+	/** Hitched reindeer in hitch order. Shears unhitch the most recent one. */
+	private final java.util.List<UUID> team = new java.util.ArrayList<>();
 	private int bumperCooldown;
 	private double lastServerX;
 	private double lastServerZ;
 	private boolean hasLastServerPos;
+
+	private static final double BOAT_THRUST = 0.04;
+	/** A bare sleigh on ice tops out this much faster than a boat on the same block. */
+	private static final double ICE_LEAD_OVER_BOAT = 1.15;
+	private static final double ICE_THRUST = 0.045;
+	private static final double ICE_GLIDE_BONUS = 0.003;
+	/** Keeps a fully boosted team on blue ice from outrunning chunk loading. */
+	private static final double MAX_GROUND_SPEED = 5.0;
 
 	private Input driverInput = Input.EMPTY;
 	private boolean jumpWasDown;
@@ -80,23 +103,26 @@ public class SleighEntity extends Boat {
 		data.define(TEAM_SIZE, 0);
 		data.define(STARLIGHT_COUNT, 0);
 		data.define(FLYING, false);
-		data.define(FIRST_DEER_ID, -1);
-		data.define(SECOND_DEER_ID, -1);
+		data.define(HAS_LEADER, false);
+		for (var id : DEER_IDS) data.define(id, -1);
 	}
 
 	@Override protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("advent_sleigh_upgrades", entityData.get(UPGRADES));
-		if (firstDeer != null) output.store("advent_deer_1", net.minecraft.core.UUIDUtil.CODEC, firstDeer);
-		if (secondDeer != null) output.store("advent_deer_2", net.minecraft.core.UUIDUtil.CODEC, secondDeer);
+		if (!team.isEmpty()) output.store("advent_team", net.minecraft.core.UUIDUtil.CODEC.listOf(), java.util.List.copyOf(team));
 		net.minecraft.world.ContainerHelper.saveAllItems(output, gifts.getItems());
 	}
 
 	@Override protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		entityData.set(UPGRADES, input.getIntOr("advent_sleigh_upgrades", 0));
-		firstDeer = input.read("advent_deer_1", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
-		secondDeer = input.read("advent_deer_2", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+		team.clear();
+		input.read("advent_team", net.minecraft.core.UUIDUtil.CODEC.listOf()).ifPresent(team::addAll);
+		// Sleighs saved before larger teams kept two fixed slots.
+		input.read("advent_deer_1", net.minecraft.core.UUIDUtil.CODEC).ifPresent(team::add);
+		input.read("advent_deer_2", net.minecraft.core.UUIDUtil.CODEC).ifPresent(team::add);
+		while (team.size() > MAX_TEAM) team.removeLast();
 		net.minecraft.world.ContainerHelper.loadAllItems(input, gifts.getItems());
 	}
 
@@ -107,32 +133,28 @@ public class SleighEntity extends Boat {
 	@Override public void remove(RemovalReason reason) {
 		if (level() instanceof ServerLevel serverLevel) {
 			if (reason.shouldDestroy() && entityTags().contains(SANTA_TEAM)) dismissSantaTeam(serverLevel);
-			for (var uuid : new UUID[]{firstDeer, secondDeer}) {
-				if (uuid != null && serverLevel.getEntity(uuid) instanceof ReindeerEntity deer) {
-					deer.removeAttached(HITCHED_TO);
-					deer.setHitchedSleighId(-1);
-				}
-			}
-			entityData.set(FIRST_DEER_ID, -1);
-			entityData.set(SECOND_DEER_ID, -1);
+			releaseTeam(serverLevel);
 		}
 		super.remove(reason);
 	}
 
-	@Override public void destroy(ServerLevel level, Item item) {
-		for (var uuid : new UUID[]{firstDeer, secondDeer}) {
-			if (uuid != null && level.getEntity(uuid) instanceof ReindeerEntity deer) {
+	/** Unhitches every reindeer without forgetting the hitch count, which the harness drops still need. */
+	private void releaseTeam(ServerLevel level) {
+		for (var uuid : team) {
+			if (level.getEntity(uuid) instanceof ReindeerEntity deer) {
 				deer.removeAttached(HITCHED_TO);
 				deer.setHitchedSleighId(-1);
 			}
 		}
-		entityData.set(FIRST_DEER_ID, -1);
-		entityData.set(SECOND_DEER_ID, -1);
+		for (var id : DEER_IDS) entityData.set(id, -1);
+	}
+
+	@Override public void destroy(ServerLevel level, Item item) {
+		releaseTeam(level);
 		// Santa's flyby sleigh and team were never crafted, so breaking it gives nothing back.
 		if (!entityTags().contains(SANTA_TEAM) && level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
 			for (ItemStack gift : gifts.removeAllItems()) spawnAtLocation(level, gift);
-			if (firstDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
-			if (secondDeer != null) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
+			for (int i = 0; i < team.size(); i++) spawnAtLocation(level, AdventContent.REINDEER_HARNESS);
 			int upgrades = entityData.get(UPGRADES);
 			ItemStack sleighDrop = new ItemStack(item);
 			if (upgrades != 0) {
@@ -172,15 +194,15 @@ public class SleighEntity extends Boat {
 				entityData.set(UPGRADES, entityData.get(UPGRADES) | flag);
 				playSound(ModSounds.JINGLE, 1, 1);
 				if (flag == FLIGHT) showFlightHint(serverPlayer);
-				if (firstDeer != null) AdventSchedule.progress(serverPlayer, "dasher_and_dancer", "hitch");
+				if (!team.isEmpty()) AdventSchedule.progress(serverPlayer, "dasher_and_dancer", "hitch");
 			}
 			return InteractionResult.SUCCESS;
 		}
 		if (stack.is(AdventContent.REINDEER_HARNESS)) {
 			if (entityTags().contains(SANTA_TEAM)) return InteractionResult.FAIL;
 			if (player instanceof ServerPlayer owner) {
-				if (secondDeer != null) {
-					owner.sendSystemMessage(Component.literal("Your sleigh already has two reindeer hitched."), true);
+				if (team.size() >= MAX_TEAM) {
+					owner.sendSystemMessage(Component.literal("Your sleigh already pulls a full team of nine, just like Santa's!"), true);
 					return InteractionResult.FAIL;
 				}
 				UUID selected = stack.get(AdventStorage.HARNESS_TARGET);
@@ -198,6 +220,7 @@ public class SleighEntity extends Boat {
 				}
 				hitch(deer);
 				if (deer.isRedNosed()) showFlightHint(owner);
+				else owner.sendSystemMessage(Component.literal(team.size() + " of " + MAX_TEAM + " reindeer hitched."), true);
 				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
 				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
@@ -205,20 +228,14 @@ public class SleighEntity extends Boat {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (stack.is(net.minecraft.world.item.Items.SHEARS) && player.isShiftKeyDown() && firstDeer != null) {
+		if (stack.is(net.minecraft.world.item.Items.SHEARS) && player.isShiftKeyDown() && !team.isEmpty()) {
 			if (player instanceof ServerPlayer owner) {
-				UUID attached = secondDeer == null ? firstDeer : secondDeer;
+				UUID attached = team.getLast();
 				if (!(owner.level().getEntity(attached) instanceof ReindeerEntity deer) || deer.getOwner() != owner)
 					return InteractionResult.FAIL;
 				deer.removeAttached(HITCHED_TO);
 				deer.setHitchedSleighId(-1);
-				if (secondDeer == null) {
-					firstDeer = null;
-					entityData.set(FIRST_DEER_ID, -1);
-				} else {
-					secondDeer = null;
-					entityData.set(SECOND_DEER_ID, -1);
-				}
+				team.removeLast();
 				net.christmasmc.christmas.advent.AdventEvents.give(owner, new ItemStack(AdventContent.REINDEER_HARNESS));
 			}
 			return InteractionResult.SUCCESS;
@@ -244,51 +261,59 @@ public class SleighEntity extends Boat {
 					.buildAndRegister(net.christmasmc.christmas.ChristmasMod.id("hitched_sleigh"));
 
 	private void hitch(ReindeerEntity deer) {
-		if (firstDeer == null) {
-			firstDeer = deer.getUUID();
-			entityData.set(FIRST_DEER_ID, deer.getId());
-		} else {
-			secondDeer = deer.getUUID();
-			entityData.set(SECOND_DEER_ID, deer.getId());
-		}
+		team.add(deer.getUUID());
 		deer.setAttached(HITCHED_TO, getUUID());
 		deer.setHitchedSleighId(getId());
 	}
 
+	public int teamSize() { return team.size(); }
+
+	/** Hitches Rudolph and the eight reindeer from the poem, already in their formation. */
 	public boolean hitchSantaTeam(ServerLevel level) {
-		var lead = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
-		var partner = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
-		if (lead == null || partner == null) return false;
-		lead.setRedNosed(true);
-		var leadPosition = resolveDeerTarget(lead, 4.3, 0);
-		var partnerPosition = resolveDeerTarget(partner, 2.3, 0);
-		if (leadPosition == null || partnerPosition == null) return false;
-		lead.snapTo(leadPosition, getYRot(), 0);
-		partner.snapTo(partnerPosition, getYRot(), 0);
-		lead.addTag(SANTA_TEAM);
-		partner.addTag(SANTA_TEAM);
-		if (!level.addFreshEntity(lead) || !level.addFreshEntity(partner)) {
-			lead.discard();
-			partner.discard();
-			return false;
+		var members = new java.util.ArrayList<ReindeerEntity>();
+		for (int i = 0; i <= SANTA_PAIRS.length; i++) {
+			var deer = ModEntities.REINDEER.create(level, EntitySpawnReason.EVENT);
+			if (deer == null) return false;
+			boolean rudolph = i == SANTA_PAIRS.length;
+			deer.setRedNosed(rudolph);
+			deer.setCustomName(Component.literal(rudolph ? "Rudolph" : SANTA_PAIRS[i]));
+			deer.addTag(SANTA_TEAM);
+			members.add(deer);
+		}
+		// The leader goes first in formation order, then the pairs from the sleigh outward.
+		var formation = new java.util.ArrayList<ReindeerEntity>();
+		formation.add(members.getLast());
+		formation.addAll(members.subList(0, SANTA_PAIRS.length));
+		for (int slot = 0; slot < formation.size(); slot++) {
+			var deer = formation.get(slot);
+			Vec3 offset = slotOffset(slot, formation.size(), true);
+			Vec3 target = resolveDeerTarget(deer, offset.x, offset.z);
+			// High in the sky the slots are clear. Over a ridge, the team still flies through until clear air.
+			if (target == null) target = slotPosition(offset.x, offset.z);
+			deer.snapTo(target, getYRot(), 0);
+		}
+		for (var deer : formation) {
+			if (!level.addFreshEntity(deer)) {
+				formation.forEach(Entity::discard);
+				return false;
+			}
 		}
 		addTag(SANTA_TEAM);
-		hitch(lead);
-		hitch(partner);
+		for (var deer : members) hitch(deer);
 		return true;
 	}
 
 	private void dismissSantaTeam(ServerLevel level) {
 		removeTag(SANTA_TEAM);
 		setNoGravity(false);
-		for (UUID id : new UUID[]{firstDeer, secondDeer}) {
-			if (id != null && level.getEntity(id) instanceof ReindeerEntity deer && deer.entityTags().contains(SANTA_TEAM)) {
+		for (UUID id : team) {
+			if (level.getEntity(id) instanceof ReindeerEntity deer && deer.entityTags().contains(SANTA_TEAM)) {
 				level.sendParticles(ParticleTypes.SNOWFLAKE, deer.getX(), deer.getY() + 1, deer.getZ(), 18, .4, .5, .4, .04);
 				deer.discard();
 			}
 		}
-		firstDeer = null;
-		secondDeer = null;
+		team.clear();
+		for (var id : DEER_IDS) entityData.set(id, -1);
 	}
 
 	private ReindeerEntity deer(ServerLevel level, UUID uuid) {
@@ -302,31 +327,35 @@ public class SleighEntity extends Boat {
 	}
 
 	private boolean hasRedNose(ServerLevel level) {
-		var first = deer(level, firstDeer);
-		var second = deer(level, secondDeer);
-		return first != null && first.isRedNosed() || second != null && second.isRedNosed();
+		for (UUID id : team) {
+			var deer = deer(level, id);
+			if (deer != null && deer.isRedNosed()) return true;
+		}
+		return false;
 	}
 
 	private void updateTeamAndBumper(ServerLevel level) {
-		if (firstDeer != null && level.getEntity(firstDeer) instanceof ReindeerEntity deadFirst && !deadFirst.isAlive()) {
-			firstDeer = secondDeer;
-			secondDeer = null;
+		team.removeIf(id -> level.getEntity(id) instanceof ReindeerEntity dead && !dead.isAlive());
+		var present = new java.util.ArrayList<ReindeerEntity>();
+		for (UUID id : team) {
+			var deer = deer(level, id);
+			if (deer != null) present.add(deer);
 		}
-		if (secondDeer != null && level.getEntity(secondDeer) instanceof ReindeerEntity deadSecond && !deadSecond.isAlive()) {
-			secondDeer = null;
-		}
-		var first = deer(level, firstDeer);
-		var second = deer(level, secondDeer);
 		boolean driving = getControllingPassenger() instanceof Player;
-		int size = (first == null ? 0 : 1) + (second == null ? 0 : 1);
-		entityData.set(TEAM_SIZE, size);
-		entityData.set(STARLIGHT_COUNT, (first != null && first.isStarlightFed() ? 1 : 0)
-				+ (second != null && second.isStarlightFed() ? 1 : 0));
-		entityData.set(FIRST_DEER_ID, first != null ? first.getId() : -1);
-		entityData.set(SECOND_DEER_ID, second != null ? second.getId() : -1);
-		if (first != null) first.setHitchedSleighId(getId());
-		if (second != null) second.setHitchedSleighId(getId());
-		placeTeam(first, second, driving);
+		boolean leader = hasLeader(present);
+		var formation = formation(present, leader);
+		entityData.set(TEAM_SIZE, formation.size());
+		entityData.set(STARLIGHT_COUNT, (int) formation.stream().filter(ReindeerEntity::isStarlightFed).count());
+		entityData.set(HAS_LEADER, leader);
+		for (int slot = 0; slot < MAX_TEAM; slot++) {
+			entityData.set(DEER_IDS[slot], slot < formation.size() ? formation.get(slot).getId() : -1);
+		}
+		for (int slot = 0; slot < formation.size(); slot++) {
+			var deer = formation.get(slot);
+			deer.setHitchedSleighId(getId());
+			Vec3 offset = slotOffset(slot, formation.size(), leader);
+			placeDeer(deer, offset.x, offset.z, driving);
+		}
 		boolean flying = driving && has(FLIGHT) && hasRedNose(level);
 		if (flying || entityData.get(FLYING)) setNoGravity(flying);
 		entityData.set(FLYING, flying);
@@ -358,8 +387,7 @@ public class SleighEntity extends Boat {
 	}
 
 	private Vec3 resolveDeerTarget(ReindeerEntity deer, double distance, double side) {
-		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
-		Vec3 target = position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
+		Vec3 target = slotPosition(distance, side);
 		for (double yOffset : new double[]{0, 0.5, 1.0}) {
 			Vec3 candidate = yOffset == 0 ? target : target.add(0, yOffset, 0);
 			if (level().noCollision(deer, deer.getBoundingBox().move(candidate.subtract(deer.position())))) {
@@ -369,17 +397,41 @@ public class SleighEntity extends Boat {
 		return null;
 	}
 
-	private void placeTeam(ReindeerEntity first, ReindeerEntity second, boolean driving) {
-		// Keep the hitch order intact for shears. Only the formation changes.
-		if (first == null || second == null) {
-			placeDeer(first != null ? first : second, 2.3, 0, driving);
-		} else if (first.isRedNosed() != second.isRedNosed()) {
-			placeDeer(first.isRedNosed() ? first : second, 4.3, 0, driving);
-			placeDeer(first.isRedNosed() ? second : first, 2.3, 0, driving);
-		} else {
-			placeDeer(first, 2.3, -.62, driving);
-			placeDeer(second, 2.3, .62, driving);
-		}
+	/**
+	 * Orders the team for its harness without touching the hitch order, which shears rely on. A red nose
+	 * leads alone when the rest of the team has ordinary noses; otherwise everyone runs in pairs.
+	 */
+	private static boolean hasLeader(java.util.List<ReindeerEntity> present) {
+		return present.size() > 1 && present.stream().anyMatch(ReindeerEntity::isRedNosed)
+				&& !present.stream().allMatch(ReindeerEntity::isRedNosed);
+	}
+
+	private static java.util.List<ReindeerEntity> formation(java.util.List<ReindeerEntity> present, boolean leader) {
+		if (!leader) return present;
+		var red = present.stream().filter(ReindeerEntity::isRedNosed).findFirst().orElseThrow();
+		var ordered = new java.util.ArrayList<ReindeerEntity>(present.size());
+		ordered.add(red);
+		for (var deer : present) if (deer != red) ordered.add(deer);
+		return ordered;
+	}
+
+	/**
+	 * Distance ahead (x) and sideways offset (z) for a formation slot. The pairs fill rows from the
+	 * sleigh outward; an odd reindeer runs alone in the front row; the leader runs ahead of everyone.
+	 */
+	static Vec3 slotOffset(int slot, int size, boolean leader) {
+		int rest = leader ? size - 1 : size;
+		int rows = (rest + 1) / 2;
+		if (leader && slot == 0) return new Vec3(FIRST_ROW + ROW_SPACING * rows, 0, 0);
+		int index = leader ? slot - 1 : slot;
+		int row = index / 2;
+		boolean single = rest % 2 == 1 && index == rest - 1;
+		return new Vec3(FIRST_ROW + ROW_SPACING * row, 0, single ? 0 : index % 2 == 0 ? -PAIR_SIDE : PAIR_SIDE);
+	}
+
+	private Vec3 slotPosition(double distance, double side) {
+		Vec3 forward = Vec3.directionFromRotation(0, getYRot());
+		return position().add(forward.scale(distance)).add(forward.z * side, .03, -forward.x * side);
 	}
 
 	private void placeDeer(ReindeerEntity deer, double distance, double side, boolean driving) {
@@ -410,17 +462,16 @@ public class SleighEntity extends Boat {
 	}
 
 	public void positionClientTeam() {
-		int firstId = entityData.get(FIRST_DEER_ID);
-		int secondId = entityData.get(SECOND_DEER_ID);
-		ReindeerEntity first = firstId != -1 && level().getEntity(firstId) instanceof ReindeerEntity d ? d : null;
-		ReindeerEntity second = secondId != -1 && level().getEntity(secondId) instanceof ReindeerEntity d ? d : null;
-		// Keep the visible teammate in its slot while the other entity loads.
-		if (firstId != -1 && secondId != -1 && (first == null || second == null)) {
-			placeDeerClient(first, 2.3, -.62);
-			placeDeerClient(second, 2.3, .62);
-			return;
+		int size = Math.min(entityData.get(TEAM_SIZE), MAX_TEAM);
+		boolean leader = entityData.get(HAS_LEADER);
+		// The server sends the formation order, so teammates keep their slots while others are still loading.
+		for (int slot = 0; slot < size; slot++) {
+			int id = entityData.get(DEER_IDS[slot]);
+			if (id != -1 && level().getEntity(id) instanceof ReindeerEntity deer) {
+				Vec3 offset = slotOffset(slot, size, leader);
+				placeDeerClient(deer, offset.x, offset.z);
+			}
 		}
-		placeTeam(first, second, false);
 	}
 
 	private void placeDeerClient(ReindeerEntity deer, double distance, double side) {
@@ -468,8 +519,16 @@ public class SleighEntity extends Boat {
 		}
 	}
 
+	/** The first two fed reindeer add 25% each; further ones add less so a full team stays controllable. */
 	private double starlightBoost() {
-		return 1 + .25 * entityData.get(STARLIGHT_COUNT);
+		int fed = entityData.get(STARLIGHT_COUNT);
+		return 1 + .25 * Math.min(fed, 2) + .05 * Math.max(fed - 2, 0);
+	}
+
+	/** Each of the first two reindeer adds 45% on snow and ice; the rest of the team adds a little more each. */
+	private double teamBoost() {
+		int size = entityData.get(TEAM_SIZE);
+		return 1 + .45 * Math.min(size, 2) + .08 * Math.max(size - 2, 0);
 	}
 
 	private void drive(Input input) {
@@ -487,8 +546,13 @@ public class SleighEntity extends Boat {
 
 		Surface surface = afloat ? Surface.WATER : grounded ? this.surface() : Surface.GROUND;
 		double boost = afloat ? 1 : starlightBoost();
-		if (surface == Surface.SNOW || surface == Surface.ICE) boost *= 1 + .45 * entityData.get(TEAM_SIZE);
-		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / surface.topSpeed, 1) : 1.5f;
+		if (surface == Surface.SNOW || surface == Surface.ICE) boost *= teamBoost();
+		// On ice, outrun a boat on the same block: vanilla boats glide by the block's friction.
+		double friction = surface == Surface.ICE ? this.level().getBlockState(this.getOnPos()).getBlock().getFriction() : 0;
+		double baseTop = surface == Surface.ICE ? Math.max(surface.topSpeed, ICE_LEAD_OVER_BOAT * boatTopSpeedOn(friction)) : surface.topSpeed;
+		double thrust = surface == Surface.ICE ? Math.max(surface.thrust, ICE_THRUST) : surface.thrust;
+		double glide = surface == Surface.ICE ? Math.clamp(friction + ICE_GLIDE_BONUS, surface.glide, 0.995) : surface.glide;
+		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / baseTop, 1) : 1.5f;
 		this.turnRate = Mth.lerp(0.45f, this.turnRate, steering * turn);
 		this.setYRot(this.getYRot() + this.turnRate);
 
@@ -507,11 +571,11 @@ public class SleighEntity extends Boat {
 			along *= 0.66;
 			sideways = sideways.scale(0.66);
 		} else if (input.backward() != input.forward()) {
-			along += input.forward() ? surface.thrust * boost : -0.032;
+			along += input.forward() ? thrust * boost : -0.032;
 		}
 
-		double topSpeed = surface.topSpeed * boost;
-		along = Math.clamp(along * surface.glide, -0.15, topSpeed);
+		double topSpeed = Math.min(baseTop * boost, MAX_GROUND_SPEED);
+		along = Math.clamp(along * glide, -0.15, topSpeed);
 		Vec3 horizontal = forward.scale(along).add(sideways.scale(surface.sideGrip));
 		double newSpeed = horizontal.horizontalDistance();
 		if (newSpeed > topSpeed) {
@@ -528,6 +592,11 @@ public class SleighEntity extends Boat {
 			this.spraySnow(forward, horizontal, sideways.horizontalDistance() > 0.10);
 		}
 		this.setDeltaMovement(horizontal.x, vertical, horizontal.z);
+	}
+
+	/** The speed a vanilla boat settles at on a block: its 0.04 forward push against the block's friction. */
+	public static double boatTopSpeedOn(double friction) {
+		return BOAT_THRUST * friction / (1 - friction);
 	}
 
 	private void driveFlight(Input input) {

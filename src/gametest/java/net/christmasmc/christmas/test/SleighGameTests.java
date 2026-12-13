@@ -35,23 +35,72 @@ public class SleighGameTests {
 	public void santaFliesWithARedNosedLeader(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var start = helper.absolutePos(START).above(20);
+		// The full team stretches about 10 blocks ahead, past the test's own chunks. A watching player would keep them loaded.
+		for (int dx = -16; dx <= 32; dx += 16) level.getChunk(start.offset(dx, 0, 0));
 		helper.assertTrue(AdventWorld.startFlyby(level, start), "Santa should start his flight");
-		var area = new net.minecraft.world.phys.AABB(start).inflate(6);
+		var area = new net.minecraft.world.phys.AABB(start).inflate(14);
 		var sleigh = level.getEntitiesOfClass(SleighEntity.class, area).getFirst();
 		var team = level.getEntitiesOfClass(ReindeerEntity.class, area);
-		helper.assertTrue(team.size() == 2 && team.stream().allMatch(ReindeerEntity::isHitchedToSleigh),
-				"Both reindeer should be hitched");
+		helper.assertTrue(team.size() == SleighEntity.MAX_TEAM && team.stream().allMatch(ReindeerEntity::isHitchedToSleigh),
+				"All nine reindeer should be hitched, got " + team.size() + " of " + sleigh.teamSize());
+		var names = team.stream().map(deer -> deer.getName().getString()).collect(java.util.stream.Collectors.toSet());
+		helper.assertTrue(names.equals(java.util.Set.of("Rudolph", "Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid",
+				"Donner", "Blitzen")), "Santa's team should be the reindeer from the stories, got " + names);
 		var lead = team.stream().filter(ReindeerEntity::isRedNosed).findFirst().orElseThrow();
-		var partner = team.stream().filter(deer -> !deer.isRedNosed()).findFirst().orElseThrow();
+		helper.assertTrue(lead.getName().getString().equals("Rudolph"), "Rudolph should have the red nose");
+		var dasher = team.stream().filter(deer -> deer.getName().getString().equals("Dasher")).findFirst().orElseThrow();
+		var donner = team.stream().filter(deer -> deer.getName().getString().equals("Donner")).findFirst().orElseThrow();
 		helper.runAfterDelay(10, () -> {
-			helper.assertTrue(sleigh.getX() > start.getX() + 1 && lead.getX() > partner.getX() && partner.getX() > sleigh.getX(),
-					"The red-nosed reindeer should lead the moving sleigh");
+			helper.assertTrue(sleigh.getX() > start.getX() + 1, "Santa's sleigh should fly forward");
+			helper.assertTrue(team.stream().allMatch(deer -> deer == lead || lead.getX() > deer.getX() + 1),
+					"Rudolph should lead the whole team");
+			helper.assertTrue(dasher.getX() > donner.getX() + 4 && donner.getX() > sleigh.getX(),
+					"Dasher should run in the front pair and Donner beside the sleigh");
 			sleigh.ejectPassengers();
 			sleigh.tick();
-			helper.assertTrue(lead.isRemoved() && partner.isRemoved(), "Santa’s team should leave after dismount");
+			helper.assertTrue(team.stream().allMatch(ReindeerEntity::isRemoved), "Santa’s team should leave after dismount");
 			sleigh.discard();
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void sleighHitchesAFullTeamOfNine(GameTestHelper helper) {
+		setFloor(helper, Blocks.SNOW_BLOCK);
+		SleighEntity sleigh = sleighWithDriver(helper);
+		var owner = helper.makeMockServerPlayerInLevel();
+		owner.setGameMode(GameType.SURVIVAL);
+		var team = new java.util.ArrayList<ReindeerEntity>();
+		for (int i = 0; i <= SleighEntity.MAX_TEAM; i++) {
+			boolean red = i == 4;
+			var deer = new ReindeerEntity(ModEntities.REINDEER, helper.getLevel()) {
+				@Override public boolean isRedNosed() { return red; }
+			};
+			deer.setTamed(true);
+			deer.setOwner(owner);
+			deer.snapTo(sleigh.position().add(2, 0, 0), 0, 0);
+			helper.getLevel().addFreshEntity(deer);
+			owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AdventContent.REINDEER_HARNESS));
+			sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+			drive(sleigh, Input.EMPTY);
+			team.add(deer);
+		}
+		helper.assertValueEqual(sleigh.teamSize(), SleighEntity.MAX_TEAM, "A sleigh should take nine reindeer");
+		helper.assertTrue(team.getLast().isHitchedToSleigh() == false, "A tenth reindeer should not fit");
+		helper.assertTrue(owner.getMainHandItem().is(AdventContent.REINDEER_HARNESS), "The refused harness should stay in hand");
+		var red = team.get(4);
+		helper.assertTrue(team.subList(0, SleighEntity.MAX_TEAM).stream().allMatch(deer -> deer == red || red.getZ() > deer.getZ() + 1),
+				"The red nose should lead all eight others");
+		long pairs = team.subList(0, SleighEntity.MAX_TEAM).stream().filter(deer -> deer != red)
+				.filter(deer -> Math.abs(deer.getX() - sleigh.getX()) > .5).count();
+		helper.assertValueEqual(pairs, 8L, "The other eight should run side by side in pairs");
+
+		owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.SHEARS));
+		owner.setShiftKeyDown(true);
+		sleigh.interact(owner, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertValueEqual(sleigh.teamSize(), SleighEntity.MAX_TEAM - 1, "Shears should unhitch one reindeer");
+		helper.assertTrue(!team.get(SleighEntity.MAX_TEAM - 1).isHitchedToSleigh(), "Shears unhitch the last reindeer hitched");
+		helper.succeed();
 	}
 
 	@GameTest
@@ -73,6 +122,19 @@ public class SleighGameTests {
 			drive(sleigh, BRAKE);
 		}
 		helper.assertTrue(sleigh.getDeltaMovement().z < 0, "Holding back should brake before engaging reverse");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sleighOutrunsABoatOnIce(GameTestHelper helper) {
+		SleighEntity sleigh = sleighWithDriver(helper);
+		Vec3 start = sleigh.position();
+		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE}) {
+			double boat = SleighEntity.boatTopSpeedOn(ice.getFriction());
+			double sleighSpeed = speedAfterGliding(helper, sleigh, start, ice, 200);
+			helper.assertTrue(sleighSpeed > boat * 1.1,
+					"A sleigh on " + ice + " should outrun a boat's " + boat + " blocks/tick, got " + sleighSpeed);
+		}
 		helper.succeed();
 	}
 
@@ -281,9 +343,13 @@ public class SleighGameTests {
 	}
 
 	private static double speedAfterGliding(GameTestHelper helper, SleighEntity sleigh, Vec3 start, Block floor) {
+		return speedAfterGliding(helper, sleigh, start, floor, 30);
+	}
+
+	private static double speedAfterGliding(GameTestHelper helper, SleighEntity sleigh, Vec3 start, Block floor, int ticks) {
 		setFloor(helper, floor);
 		sleigh.setDeltaMovement(Vec3.ZERO);
-		for (int i = 0; i < 30; i++) {
+		for (int i = 0; i < ticks; i++) {
 			sleigh.setPos(start);
 			drive(sleigh, GLIDE);
 		}
