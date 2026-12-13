@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -39,11 +40,68 @@ import net.christmasmc.christmas.registry.ModItems;
 public class ChristmasGameTests {
 	static {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			if (server instanceof GameTestServer) AdventSchedule.setOverride(server, 13);
+			if (server instanceof GameTestServer) AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		});
 	}
 
 	private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
+
+	@GameTest
+	public void everyCalendarAdvancementLoads(GameTestHelper helper) {
+		try (var stream = ChristmasMod.class.getResourceAsStream("/assets/xmasjolly26/advent_calendar.json");
+				var reader = new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)) {
+			var advancements = helper.getLevel().getServer().getAdvancements();
+			int count = 0;
+			for (var day : com.google.gson.JsonParser.parseReader(reader).getAsJsonArray()) {
+				for (var name : day.getAsJsonObject().get("advancements").getAsString().split(" ")) {
+					helper.assertTrue(advancements.get(ChristmasMod.id(name)) != null, "Missing advancement xmasjolly26:" + name);
+					count++;
+				}
+			}
+			long loaded = advancements.getAllAdvancements().stream()
+					.filter(holder -> holder.id().getNamespace().equals(ChristmasMod.MOD_ID)).count();
+			helper.assertTrue(loaded == count, "Calendar lists " + count + " advancements but " + loaded + " loaded");
+		} catch (java.io.IOException error) {
+			throw new IllegalStateException(error);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void fullyTrimmedTree(GameTestHelper helper) {
+		var player = mockPlayer(helper);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		placeBlock(helper, player, ModBlocks.CHRISTMAS_TREE, ORIGIN.below(), Direction.UP);
+		var level = helper.getLevel();
+		var ornaments = new ItemStack(ModBlocks.GOLD_ORNAMENT, 48);
+		player.setItemInHand(InteractionHand.MAIN_HAND, ornaments);
+		for (int tier = 0; tier < 3; tier++) {
+			var pos = helper.absolutePos(ORIGIN.above(tier));
+			for (var side : Direction.Plane.HORIZONTAL) {
+				for (int i = 0; i < 4; i++) {
+					helper.assertFalse(earned(player, "fully_trimmed"), "The tree is not full yet");
+					var hit = new BlockHitResult(Vec3.atCenterOf(pos), side, pos, false);
+					player.gameMode.useItemOn(player, level, ornaments, InteractionHand.MAIN_HAND, hit);
+				}
+			}
+		}
+		helper.assertTrue(ornaments.isEmpty(), "All 48 ornaments should hang on the tree");
+		helper.assertTrue(earned(player, "fully_trimmed"), "A full tree should earn Fully Trimmed");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void newLeafNeedsNaughtinessFirst(GameTestHelper helper) {
+		var player = mockPlayer(helper);
+		net.christmasmc.christmas.advent.AdventEvents.reputation(player, 10);
+		net.christmasmc.christmas.advent.AdventEvents.reputation(player, -10);
+		helper.assertFalse(earned(player, "new_leaf"), "Dropping to zero without reaching 25 should not count");
+		net.christmasmc.christmas.advent.AdventEvents.reputation(player, 30);
+		helper.assertFalse(earned(player, "new_leaf"), "Reaching 25 is only half of A New Leaf");
+		net.christmasmc.christmas.advent.AdventEvents.clearReputation(player);
+		helper.assertTrue(earned(player, "new_leaf"), "Clearing Naughtiness after 25 should earn A New Leaf");
+		helper.succeed();
+	}
 
 	@GameTest
 	public void decorateAndBreakTree(GameTestHelper helper) {
@@ -157,11 +215,12 @@ public class ChristmasGameTests {
 	@GameTest
 	public void hotCocoaThaws(GameTestHelper helper) {
 		Pig pig = helper.spawn(EntityTypes.PIG, ORIGIN);
+		pig.addEffect(new MobEffectInstance(MobEffects.FREEZING, 100));
 		pig.setTicksFrozen(100);
 
 		ModItems.HOT_COCOA.finishUsingItem(new ItemStack(ModItems.HOT_COCOA), helper.getLevel(), pig);
 
-		helper.assertTrue(pig.getTicksFrozen() == 0, "Hot cocoa should clear freezing");
+		helper.assertTrue(!pig.hasEffect(MobEffects.FREEZING) && pig.getTicksFrozen() == 0, "Hot cocoa should clear freezing");
 		helper.assertTrue(pig.hasEffect(MobEffects.REGENERATION), "Hot cocoa should give Regeneration");
 		helper.succeed();
 	}

@@ -1,0 +1,47 @@
+{
+  "parent": "xmasjolly26:coal_for_krampus",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:golden_bell"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.rex_wrecked.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.rex_wrecked.description"
+    },
+    "announce_to_chat": true,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "kill_rex": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "xmasjolly26:krampus_rex"
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "rewards": {
+    "experience": 200
+  },
+  "requirements": [
+    [
+      "kill_rex"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

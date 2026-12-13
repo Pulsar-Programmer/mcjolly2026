@@ -129,7 +129,8 @@ public class SleighGameTests {
 	public void sleighOutrunsABoatOnIce(GameTestHelper helper) {
 		SleighEntity sleigh = sleighWithDriver(helper);
 		Vec3 start = sleigh.position();
-		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE}) {
+		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE,
+				Blocks.PACKED_ICE_BRICKS, Blocks.CHISELED_PACKED_ICE}) {
 			double boat = SleighEntity.boatTopSpeedOn(ice.getFriction());
 			double sleighSpeed = speedAfterGliding(helper, sleigh, start, ice, 200);
 			helper.assertTrue(sleighSpeed > boat * 1.1,
@@ -166,7 +167,7 @@ public class SleighGameTests {
 
 	@GameTest
 	public void sleighBumperPushesMonsterWhenMovedByClient(GameTestHelper helper) {
-		AdventSchedule.setOverride(helper.getLevel().getServer(), 13);
+		AdventSchedule.setOverride(helper.getLevel().getServer(), AdventSchedule.LAST_DAY);
 		setFloor(helper, Blocks.PACKED_ICE);
 		SleighEntity sleigh = new SleighEntity(ModEntities.SLEIGH, helper.getLevel(), () -> ModItems.SLEIGH);
 		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(START));
@@ -200,7 +201,7 @@ public class SleighGameTests {
 
 	@GameTest
 	public void sleighReindeerHitchAndDestroyPreservesUpgrades(GameTestHelper helper) {
-		AdventSchedule.setOverride(helper.getLevel().getServer(), 13);
+		AdventSchedule.setOverride(helper.getLevel().getServer(), AdventSchedule.LAST_DAY);
 		setFloor(helper, Blocks.SNOW_BLOCK);
 		SleighEntity sleigh = new SleighEntity(ModEntities.SLEIGH, helper.getLevel(), () -> ModItems.SLEIGH);
 		Vec3 start = helper.absoluteVec(Vec3.atBottomCenterOf(START));

@@ -1,0 +1,35 @@
+{
+  "parent": "xmasjolly26:deck_the_halls",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:christmas_tree"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.fully_trimmed.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.fully_trimmed.description"
+    },
+    "announce_to_chat": true,
+    "frame": "goal"
+  },
+  "criteria": {
+    "trim": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "trim"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

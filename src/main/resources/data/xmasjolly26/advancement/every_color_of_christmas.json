@@ -1,0 +1,236 @@
+{
+  "parent": "xmasjolly26:no_peeking",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:gold_wrapping_paper"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.every_color_of_christmas.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.every_color_of_christmas.description"
+    },
+    "announce_to_chat": true,
+    "frame": "goal"
+  },
+  "criteria": {
+    "red": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:red_present"
+        }
+      }
+    },
+    "green": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:green_present"
+        }
+      }
+    },
+    "blue": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:blue_present"
+        }
+      }
+    },
+    "white": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:white_present"
+        }
+      }
+    },
+    "orange": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:orange_present"
+        }
+      }
+    },
+    "magenta": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:magenta_present"
+        }
+      }
+    },
+    "light_blue": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:light_blue_present"
+        }
+      }
+    },
+    "yellow": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:yellow_present"
+        }
+      }
+    },
+    "lime": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:lime_present"
+        }
+      }
+    },
+    "pink": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:pink_present"
+        }
+      }
+    },
+    "gray": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:gray_present"
+        }
+      }
+    },
+    "light_gray": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:light_gray_present"
+        }
+      }
+    },
+    "cyan": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:cyan_present"
+        }
+      }
+    },
+    "purple": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:purple_present"
+        }
+      }
+    },
+    "brown": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:brown_present"
+        }
+      }
+    },
+    "black": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:black_present"
+        }
+      }
+    },
+    "golden": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:golden_present"
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 3
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  },
+  "requirements": [
+    [
+      "red"
+    ],
+    [
+      "green"
+    ],
+    [
+      "blue"
+    ],
+    [
+      "white"
+    ],
+    [
+      "orange"
+    ],
+    [
+      "magenta"
+    ],
+    [
+      "light_blue"
+    ],
+    [
+      "yellow"
+    ],
+    [
+      "lime"
+    ],
+    [
+      "pink"
+    ],
+    [
+      "gray"
+    ],
+    [
+      "light_gray"
+    ],
+    [
+      "cyan"
+    ],
+    [
+      "purple"
+    ],
+    [
+      "brown"
+    ],
+    [
+      "black"
+    ],
+    [
+      "golden"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

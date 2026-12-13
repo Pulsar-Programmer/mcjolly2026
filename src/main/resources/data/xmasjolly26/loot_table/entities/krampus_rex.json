@@ -11,7 +11,7 @@
       ],
       "condition": {
         "type": "xmasjolly26:advent_day",
-        "min_day": 13
+        "min_day": 7
       }
     }
   ]

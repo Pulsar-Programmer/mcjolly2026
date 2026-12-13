@@ -1,0 +1,140 @@
+{
+  "parent": "xmasjolly26:north_pole_economy",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:toymakers_workbench"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.master_toymaker.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.master_toymaker.description"
+    },
+    "announce_to_chat": true,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "cryo_ingot": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:cryo_ingot"
+      }
+    },
+    "cryo_helmet": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:cryo_helmet"
+      }
+    },
+    "cryo_chestplate": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:cryo_chestplate"
+      }
+    },
+    "cryo_leggings": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:cryo_leggings"
+      }
+    },
+    "cryo_boots": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:cryo_boots"
+      }
+    },
+    "icicle_bow": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:icicle_bow"
+      }
+    },
+    "snowball_cannon": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:snowball_cannon"
+      }
+    },
+    "nutcracker_kit": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:nutcracker_kit"
+      }
+    },
+    "gingerbread_golem_kit": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:gingerbread_golem_kit"
+      }
+    },
+    "chain_grapple": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:chain_grapple"
+      }
+    },
+    "north_pole_compass": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:north_pole_compass"
+      }
+    },
+    "gift_wrapper": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "xmasjolly26:gift_wrapper"
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  },
+  "requirements": [
+    [
+      "cryo_ingot"
+    ],
+    [
+      "cryo_helmet"
+    ],
+    [
+      "cryo_chestplate"
+    ],
+    [
+      "cryo_leggings"
+    ],
+    [
+      "cryo_boots"
+    ],
+    [
+      "icicle_bow"
+    ],
+    [
+      "snowball_cannon"
+    ],
+    [
+      "nutcracker_kit"
+    ],
+    [
+      "gingerbread_golem_kit"
+    ],
+    [
+      "chain_grapple"
+    ],
+    [
+      "north_pole_compass"
+    ],
+    [
+      "gift_wrapper"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

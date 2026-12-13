@@ -154,6 +154,8 @@ public final class WishMenu extends AbstractContainerMenu {
 		player.closeContainer();
 		for (var gift : gifts) AdventEvents.give(player, gift);
 		santa.celebrate(player.level());
+		AdventSchedule.progress(player, "dear_santa", "wish");
+		if (!book.isEmpty()) AdventSchedule.progress(player, "checking_it_twice", "letter");
 		player.sendSystemMessage(Component.literal("Ho ho ho! Your Christmas wish came true."), false);
 	}
 }

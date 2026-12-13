@@ -149,7 +149,7 @@ public final class AdventWorld {
 	}
 
 	public static boolean blizzard(ServerLevel level, BlockPos pos) {
-		return AdventSchedule.unlocked(level, 9) && level.dimension().equals(Level.OVERWORLD)
+		return AdventSchedule.unlocked(level, 5) && level.dimension().equals(Level.OVERWORLD)
 				&& level.getGameTime() >= level.getAttachedOrElse(CALMED, 0L)
 				&& Math.floorMod(level.getOverworldClockTime(), 24_000) < 6_000
 				&& level.getBiome(pos).is(ConventionalBiomeTags.IS_SNOWY);
@@ -183,6 +183,7 @@ public final class AdventWorld {
 		if (offerings.contains(plate)) return false;
 		level.setAttached(OFFERINGS, append(offerings, plate));
 		player.sendSystemMessage(Component.literal("Santa’s milk and cookies are ready."), true);
+		AdventSchedule.progress(player, "cookies_for_santa", "set_out");
 		return true;
 	}
 
@@ -221,6 +222,7 @@ public final class AdventWorld {
 				|| !level.canSeeSky(player.blockPosition()) || level.getRandom().nextInt(90) != 0) return;
 		if (startFlyby(level, player.blockPosition().offset(-20, 18, 0))) {
 			player.setAttached(LAST_FLYBY_DAY, today);
+			AdventSchedule.progress(player, "here_comes_santa_claus", "flyby");
 		}
 	}
 

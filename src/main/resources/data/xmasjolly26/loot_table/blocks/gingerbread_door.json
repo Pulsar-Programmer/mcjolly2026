@@ -17,7 +17,7 @@
           },
           {
             "type": "xmasjolly26:advent_day",
-            "min_day": 2
+            "min_day": 1
           },
           {
             "type": "minecraft:match_block",

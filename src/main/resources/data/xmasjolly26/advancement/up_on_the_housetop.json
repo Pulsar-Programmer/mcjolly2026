@@ -4,7 +4,7 @@
     "title": "Up on the Housetop",
     "description": "Pilot a Stardust sleigh above cloud level (Y 192).",
     "icon": {
-      "id": "xmasjolly26:stardust"
+      "id": "xmasjolly26:north_pole_compass"
     },
     "announce_to_chat": false
   },
@@ -15,7 +15,7 @@
     "advent_day": {
       "trigger": "xmasjolly26:advent_day",
       "conditions": {
-        "min_day": 12
+        "min_day": 6
       }
     }
   },

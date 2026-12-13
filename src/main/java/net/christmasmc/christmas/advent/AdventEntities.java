@@ -48,7 +48,7 @@ public final class AdventEntities {
 	public static final EntityType<KrampusRex> REX = ModEntities.register("krampus_rex",
 			FabricEntityType.Builder.createMob(KrampusRex::new, MobCategory.MONSTER, mob -> mob
 					.defaultAttributes(() -> KrampusEntity.createKrampusAttributes().add(Attributes.MAX_HEALTH, 350)
-							.add(Attributes.ATTACK_DAMAGE, 16)))
+							.add(Attributes.ATTACK_DAMAGE, 20)))
 					.sized(1.2f, 3.0f).eyeHeight(2.7f).clientTrackingRange(14).fireImmune().notInPeaceful());
 
 	private AdventEntities() {}

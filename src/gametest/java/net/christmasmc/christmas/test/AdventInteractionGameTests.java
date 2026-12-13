@@ -58,6 +58,8 @@ public class AdventInteractionGameTests {
 		helper.setBlock(POS.south().below(), Blocks.STONE);
 		var nearby = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
 		var distant = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north(2).west(2));
+		distant.setNoGravity(true);
+		distant.setPos(distant.position().add(0, 8, 0));
 		var bottle = AdventContent.FROSTBITE_POTION.getDefaultInstance();
 		bottle.set(DataComponents.CUSTOM_NAME, Component.literal("Deep Freeze"));
 		var expected = bottle.copy();
@@ -70,8 +72,12 @@ public class AdventInteractionGameTests {
 		helper.assertTrue(ItemStack.matches(expected, shot.getItem()), "Flight should preserve the named Frostbite bottle");
 		helper.succeedWhen(() -> {
 			helper.assertTrue(shot.isRemoved(), "The bottle should break on the ground");
-			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.getTicksFrozen() > 0,
+			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.hasEffect(MobEffects.FREEZING) && nearby.getTicksFrozen() > 0,
 					"The splash should slow and freeze nearby mobs");
+			helper.assertValueEqual(nearby.getEffect(MobEffects.SLOWNESS).getAmplifier(), 3, "Splash should apply Slowness IV");
+			helper.assertTrue(nearby.getEffect(MobEffects.FREEZING).getDuration() >= 390, "Freezing should last 20 seconds");
+			helper.assertTrue(nearby.getTicksFrozen() >= nearby.getTicksRequiredToFreeze(), "Targets should freeze immediately");
+			helper.assertTrue(nearby.getHealth() <= nearby.getMaxHealth() - 8, "Splash should deal at least 8 damage on impact");
 			helper.assertFalse(player.hasEffect(MobEffects.SLOWNESS), "The thrower should be safe");
 			helper.assertFalse(distant.hasEffect(MobEffects.SLOWNESS), "The splash should have a limited radius");
 		});
@@ -137,11 +143,11 @@ public class AdventInteractionGameTests {
 		var server = level.getServer();
 		var attacker = player(helper);
 		try {
-			AdventSchedule.setOverride(server, 9);
+			AdventSchedule.setOverride(server, 4);
 			var early = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS.west());
 			early.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			helper.assertItemEntityNotPresent(ModItems.KRAMPUS_CHAIN, POS.west(), 1);
-			AdventSchedule.setOverride(server, 10);
+			AdventSchedule.setOverride(server, 5);
 			var krampus = helper.spawnWithNoFreeWill(ModEntities.KRAMPUS, POS);
 			krampus.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			int chains = helper.getEntities(EntityTypes.ITEM).stream()
@@ -149,12 +155,12 @@ public class AdventInteractionGameTests {
 					.mapToInt(drop -> drop.getItem().getCount()).sum();
 			helper.assertTrue(chains >= 2 && chains <= 3, "Krampus should drop two or three chains, got " + chains);
 			helper.assertItemEntityPresent(AdventContent.CURSED_COAL, POS, 1);
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 			var rex = helper.spawnWithNoFreeWill(AdventEntities.REX, POS.east());
 			rex.hurtServer(level, attacker.damageSources().playerAttack(attacker), 1000);
 			helper.assertItemEntityPresent(AdventContent.GOLDEN_BELL, POS.east(), 1);
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		helper.succeed();
 	}
@@ -266,7 +272,7 @@ public class AdventInteractionGameTests {
 		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
 		hold(player, ModItems.FROST_SWORD, 1);
 		player.attack(target);
-		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.getTicksFrozen() > 0,
+		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS) && target.hasEffect(MobEffects.FREEZING) && target.getTicksFrozen() > 0,
 				"A Frost Sword melee hit should slow and chill its target");
 		helper.succeed();
 	}
@@ -429,11 +435,11 @@ public class AdventInteractionGameTests {
 		var santa = helper.spawnWithNoFreeWill(AdventEntities.SANTA, POS);
 		var server = helper.getLevel().getServer();
 		try {
-			AdventSchedule.setOverride(server, 12);
+			AdventSchedule.setOverride(server, 6);
 			player.interactOn(santa, HAND, Vec3.ZERO);
 			helper.assertTrue(player.containerMenu == player.inventoryMenu, "No early wish");
 		} finally {
-			AdventSchedule.setOverride(server, 13);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		player.interactOn(santa, HAND, Vec3.ZERO);
 		var menu = (WishMenu) player.containerMenu;

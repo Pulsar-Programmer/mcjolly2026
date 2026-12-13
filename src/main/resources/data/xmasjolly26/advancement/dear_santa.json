@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:believe",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:santa_hat"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.dear_santa.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.dear_santa.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "wish": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wish"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

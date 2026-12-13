@@ -71,7 +71,7 @@ public class ElfEntity extends PathfinderMob {
 
 	/** Elves only spawn naturally inside villages, in the snowy biomes ModSpawns adds them to. */
 	public static boolean checkElfSpawnRules(EntityType<ElfEntity> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 4)) return false;
+		if (!net.christmasmc.christmas.advent.AdventSchedule.unlocked(level.getLevel(), 2)) return false;
 		if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)) {
 			return false;
 		}
@@ -97,6 +97,7 @@ public class ElfEntity extends PathfinderMob {
 		if (player instanceof net.minecraft.server.level.ServerPlayer trader
 				&& net.christmasmc.christmas.advent.AdventEvents.elfTrade(this, trader, held, tinker, tradeExperience)) {
 			tradeExperience++;
+			if (tradeExperience >= 12) net.christmasmc.christmas.advent.AdventSchedule.progress(trader, "elfs_best_friend", "level_three");
 			return InteractionResult.SUCCESS;
 		}
 		if (!held.is(Items.EMERALD)) {

@@ -65,7 +65,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			var connection = world.getConnection();
 			server.runCommand("fill -8 180 -8 8 180 24 minecraft:snow_block");
 			server.runCommand("tp @a 0.5 181 0.5 0 0");
-			server.runCommand("christmas day 3");
+			server.runCommand("christmas day 2");
 			testTree(context, world);
 			server.runCommand("setblock 0 182 3 xmasjolly26:toymakers_workbench");
 			connection.waitForChunksRender();
@@ -87,7 +87,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.player.closeContainer());
 			context.waitFor(client -> client.gui.screen() == null);
 			server.waitFor(s -> connection.getServerPlayer().containerMenu == connection.getServerPlayer().inventoryMenu);
-			server.runCommand("christmas day 12");
+			server.runCommand("christmas day 6");
 			server.runCommand("setblock 0 182 3 xmasjolly26:gift_wrapper");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:cookie 8");
 			server.runCommand("item replace entity @a hotbar.2 with xmasjolly26:red_wrapping_paper 2");
@@ -172,12 +172,12 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			testSnowyChunk(context, world);
 		}
 		try (var reopened = save.open()) {
-			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == 11),
+			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == 6),
 					"Reopening the world must retain the Advent override");
 			check(reopened.getServer().computeOnServer(server -> WishMenu.claimed(reopened.getConnection().getServerPlayer())),
 					"Reopening the world must retain the Christmas wish");
 			reopened.getServer().runCommand("christmas day auto");
-			int expected = AdventSchedule.dayForDate(java.time.LocalDate.now(java.time.ZoneId.of(
+			int expected = AdventSchedule.dayForDateTime(java.time.LocalDateTime.now(java.time.ZoneId.of(
 					System.getProperty("christmas.timezone", "America/New_York"))), Integer.getInteger("christmas.year", 2026));
 			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == expected),
 					"Auto must restore the configured calendar");
@@ -227,7 +227,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 				}
 				throw new AssertionError("Expected a sealed outpost reward on day 0");
 			});
-			server.runCommand("christmas day 11");
+			server.runCommand("christmas day 6");
 			server.waitFor(s -> s.overworld().getEntities(AdventEntities.NUTCRACKER, area, e -> true).size() == 1);
 			server.runOnServer(s -> {
 				var level = s.overworld();
@@ -283,7 +283,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 
 	private static void testWorkbenchCraft(ClientGameTestContext context, TestSingleplayerContext world) {
 		var server = world.getServer();
-		server.runCommand("christmas day 8");
+		server.runCommand("christmas day 4");
 		clickSlot(context, 38, ContainerInput.PICKUP);
 		clickSlot(context, 1, ContainerInput.PICKUP);
 		context.waitFor(client -> client.player.containerMenu.getSlot(1).getItem().is(AdventContent.PERMAFROST_ORE.asItem()));
@@ -422,7 +422,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty()),
 				"Preparing the plate on day 12 must not bring Santa early");
 
-		server.runCommand("christmas day 13");
+		server.runCommand("christmas day 7");
 		server.waitFor(s -> s.overworld().getBlockState(plate).isAir()
 				&& !s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty());
 		server.runCommand("time set noon");
@@ -568,13 +568,13 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.runCommand("fillbiome " + x + " -24 " + z + " " + (x + 15) + " 64 " + (z + 15) + " minecraft:ice_spikes");
 		server.runCommand("place template xmasjolly26:north_pole_outpost " + (x + 2) + " 55 " + (z + 2));
 		server.waitFor(s -> s.overworld().getBlockState(center.offset(4, 0, -4)).is(Blocks.CHEST));
-		server.runCommand("christmas day 8");
+		server.runCommand("christmas day 4");
 		context.waitTicks(25);
 		check(!hasOre(world, chunk, AdventContent.PEPPERMINT_ORE) && !hasOre(world, chunk, AdventContent.PERMAFROST_ORE),
 				"Unlocks must leave the stone in existing chunks alone");
 
 		server.runCommand("time set 1000");
-		server.runCommand("christmas day 9");
+		server.runCommand("christmas day 5");
 		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState()));
 		server.runCommand("tp @a " + (x + 13.5) + " 56 " + (z + 8.5));
 		server.waitFor(s -> AdventWorld.blizzard(s.overworld(), water) && s.overworld().getBlockState(water).is(Blocks.ICE));

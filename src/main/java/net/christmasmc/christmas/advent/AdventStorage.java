@@ -52,13 +52,13 @@ public final class AdventStorage {
 		gift.set(net.minecraft.core.component.DataComponents.CONTAINER,
 				net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(
 						new ItemStack(AdventContent.WORKSHOP_COIN, 4 + level.getRandom().nextInt(5)),
-						new ItemStack(AdventSchedule.unlocked(level, 12) ? AdventContent.STARDUST : Items.DIAMOND))));
+						new ItemStack(AdventSchedule.unlocked(level, 6) ? AdventContent.STARDUST : Items.DIAMOND))));
 		return gift;
 	}
 
 	public static void fillRarePresent(PresentBlockEntity present, ServerLevel level) {
 		present.setItem(0, new ItemStack(AdventContent.WORKSHOP_COIN, 4 + level.getRandom().nextInt(5)));
-		present.setItem(1, new ItemStack(AdventSchedule.unlocked(level, 12) ? AdventContent.STARDUST : Items.DIAMOND));
+		present.setItem(1, new ItemStack(AdventSchedule.unlocked(level, 6) ? AdventContent.STARDUST : Items.DIAMOND));
 	}
 
 	public static class StockingBlock extends FairyLightsBlock implements EntityBlock {

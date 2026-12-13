@@ -52,7 +52,7 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 		AABB box = super.getBoundingBoxForCulling(entity, tickProgress);
 		return switch (entity.move()) {
 			case COAL, CHAIN -> box.minmax(AABB.ofSize(entity.aim().add(0, 3, 0), 11, 7, 11));
-			case TOLL_IN, TOLL_OUT, RITUAL -> box.inflate(2);
+			case SUMMON, CROWN, TOLL_IN, TOLL_OUT, RITUAL -> box.inflate(2);
 			default -> box;
 		};
 	}
@@ -68,7 +68,7 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 		ItemStack prop = switch (state.move) {
 			case CHAIN -> ModItems.KRAMPUS_CHAIN.getDefaultInstance();
 			case COAL -> AdventContent.CURSED_COAL.getDefaultInstance();
-			case TOLL_OUT, TOLL_IN, RITUAL -> AdventContent.GOLDEN_BELL.getDefaultInstance();
+			case SUMMON, CROWN, TOLL_OUT, TOLL_IN, RITUAL -> AdventContent.GOLDEN_BELL.getDefaultInstance();
 			default -> ItemStack.EMPTY;
 		};
 		state.prop.clear();
@@ -102,7 +102,7 @@ public class KrampusRenderer extends MobRenderer<KrampusEntity, KrampusRenderSta
 					prop(state, poses, collector, camera, link, .48f, i % 2 == 0 ? .45f : -.45f);
 				}
 			}
-			case TOLL_OUT, TOLL_IN, RITUAL -> {
+			case SUMMON, CROWN, TOLL_OUT, TOLL_IN, RITUAL -> {
 				boolean ritual = state.move == KrampusMove.RITUAL;
 				for (int i = 0; i < (ritual ? 6 : 3); i++) {
 					double angle = i * Math.TAU / (ritual ? 6 : 3) + state.moveAge * .08;

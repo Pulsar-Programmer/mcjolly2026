@@ -4,6 +4,10 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -66,7 +70,7 @@ public class ExplorationGameTests {
 		var generator = level.getChunkSource().getGenerator();
 		var randomState = level.getChunkSource().randomState();
 		for (String landmark : List.of("gingerbread_cabin", "sleigh_wreck", "frozen_lake_run",
-				"krampus_hideout", "reindeer_rescue", "holiday_village", "north_pole_outpost")) {
+				"krampus_hideout", "krampus_rex_arena", "reindeer_rescue", "holiday_village", "north_pole_outpost")) {
 			var structure = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, ChristmasMod.id(landmark)));
 			var start = structure.value().generate(structure, level.dimension(), level.registryAccess(), generator,
 					generator.getBiomeSource(), randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState,
@@ -86,12 +90,12 @@ public class ExplorationGameTests {
 		var pos = helper.absolutePos(BlockPos.ZERO);
 		var ore = AdventContent.PERMAFROST_ORE.defaultBlockState();
 		var tool = new ItemStack(Items.IRON_PICKAXE);
-		onDay(helper, 7, () -> helper.assertTrue(Block.getDrops(ore, level, pos, null, null, tool).isEmpty(),
-				"Permafrost should yield nothing before day 8"));
-		onDay(helper, 8, () -> {
+		onDay(helper, 3, () -> helper.assertTrue(Block.getDrops(ore, level, pos, null, null, tool).isEmpty(),
+				"Permafrost should yield nothing before day 4"));
+		onDay(helper, 4, () -> {
 			var drops = Block.getDrops(ore, level, pos, null, null, tool);
 			helper.assertTrue(drops.size() == 1 && drops.getFirst().is(AdventContent.PERMAFROST_ORE.asItem()),
-					"Permafrost should drop on day 8");
+					"Permafrost should drop on day 4");
 		});
 		helper.succeed();
 	}
@@ -109,6 +113,7 @@ public class ExplorationGameTests {
 
 	@GameTest(structure = "xmasjolly26:gingerbread_cabin")
 	public void cabinHasShelterAndSupplies(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.ICICLE, new BlockPos(1, 3, 8));
 		BlockPos barrel = new BlockPos(6, 1, 2);
 		helper.assertBlockPresent(Blocks.BED.red(), new BlockPos(2, 1, 2));
 		var loot = helper.getBlockEntity(barrel, BarrelBlockEntity.class).getLootTable();
@@ -117,15 +122,15 @@ public class ExplorationGameTests {
 		BlockPos gift = new BlockPos(6, 1, 5);
 		var present = helper.getBlockEntity(gift, PresentBlockEntity.class);
 		var player = playerAt(helper, gift.south());
-		onDay(helper, 1, () -> {
+		onDay(helper, 0, () -> {
 			useBlock(helper, player, gift, ItemStack.EMPTY);
 			helper.assertTrue(player.containerMenu == player.inventoryMenu && present.isEmpty(), "Early use must leave the gift sealed");
 			helper.assertTrue(present.getSlotsForFace(Direction.DOWN).length == 0, "No early hopper access");
 			helper.assertFalse(player.gameMode.destroyBlock(helper.absolutePos(gift)), "Early mining must preserve the reward");
 		});
-		onDay(helper, 2, () -> {
+		onDay(helper, 1, () -> {
 			useBlock(helper, player, gift, ItemStack.EMPTY);
-			helper.assertTrue(present.countItem(ModItems.CANDY_CANE) == 4, "Hidden candy should open on day 2");
+			helper.assertTrue(present.countItem(ModItems.CANDY_CANE) == 4, "Hidden candy should open on day 1");
 			present.clearContent();
 			player.closeContainer();
 			useBlock(helper, player, gift, ItemStack.EMPTY);
@@ -146,7 +151,7 @@ public class ExplorationGameTests {
 		helper.assertFalse(has(player, ModItems.LOST_SACK), "A map for a different wreck should not open the sack");
 
 		address(map, "lost_sack", wreck, wreck.west(50));
-		onDay(helper, 6, () -> {
+		onDay(helper, 3, () -> {
 			useBlock(helper, player, barrel, map);
 			helper.assertFalse(map.isEmpty() || has(player, ModItems.LOST_SACK), "An early visit should keep the map");
 		});
@@ -166,16 +171,14 @@ public class ExplorationGameTests {
 		BlockPos star = new BlockPos(12, 8, 9);
 		BlockPos gift = new BlockPos(12, 1, 7);
 		ServerPlayer player = playerAt(helper, bell.south());
-		onDay(helper, 2, () -> {
+		onDay(helper, 1, () -> {
 			ItemStack early = new ItemStack(ModBlocks.RED_ORNAMENT);
 			useBlock(helper, player, bell, early);
-			helper.assertFalse(early.isEmpty(), "The tree should keep the player's ornament until day 3");
+			helper.assertFalse(early.isEmpty(), "The tree should keep the player's ornament until day 2");
 		});
-		onDay(helper, 3, () -> {
+		onDay(helper, 2, () -> {
 			HolidayExploration.activateNearby(helper.getLevel(), player);
-			helper.assertEntityNotPresent(ModEntities.ELF);
 		});
-		onDay(helper, 4, () -> HolidayExploration.activateNearby(helper.getLevel(), player));
 		helper.findOneEntity(ModEntities.ELF);
 		for (Block ornament : List.of(ModBlocks.RED_ORNAMENT, ModBlocks.GREEN_ORNAMENT, ModBlocks.BLUE_ORNAMENT)) {
 			ItemStack stack = new ItemStack(ornament);
@@ -198,14 +201,15 @@ public class ExplorationGameTests {
 
 	@GameTest(structure = "xmasjolly26:reindeer_rescue", padding = 36)
 	public void rescuingAReindeerAwardsAndEquipsAHarness(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.PACKED_ICE_BRICK_WALL, new BlockPos(5, 1, 9));
 		BlockPos nearElf = new BlockPos(6, 1, 10);
 		ServerPlayer player = playerAt(helper, nearElf.south());
 		var elf = helper.spawn(ModEntities.ELF, nearElf);
-		onDay(helper, 5, () -> {
+		onDay(helper, 2, () -> {
 			HolidayExploration.activateNearby(helper.getLevel(), player);
 			helper.assertEntityNotPresent(ModEntities.REINDEER);
 		});
-		onDay(helper, 6, () -> {
+		onDay(helper, 3, () -> {
 			HolidayExploration.activateNearby(helper.getLevel(), player);
 			HolidayExploration.activateNearby(helper.getLevel(), player);
 		});
@@ -225,15 +229,48 @@ public class ExplorationGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(structure = "xmasjolly26:krampus_rex_arena")
+	public void arenaBellCallsRexOnceOnChristmas(GameTestHelper helper) {
+		BlockPos bell = new BlockPos(20, 3, 35);
+		BlockPos center = new BlockPos(20, 3, 20);
+		// makeMockServerPlayerInLevel hardcodes Creative, which mobs cannot target.
+		ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player,
+				CommonListenerCookie.createInitial(player.getGameProfile(), false));
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.setGameMode(GameType.SURVIVAL);
+		player.setInvulnerableTime(0);
+		moveTo(helper, player, bell.south());
+		onDay(helper, AdventSchedule.LAST_DAY - 1, () -> {
+			useBlock(helper, player, bell, ItemStack.EMPTY);
+			helper.assertEntityNotPresent(AdventEntities.REX);
+		});
+		helper.setBlock(center, Blocks.STONE);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		helper.assertEntityNotPresent(AdventEntities.REX);
+		helper.setBlock(center, Blocks.AIR);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		useBlock(helper, player, bell, ItemStack.EMPTY);
+		var rex = helper.findOneEntity(AdventEntities.REX);
+		helper.assertTrue(rex.blockPosition().equals(helper.absolutePos(center)),
+				"Expected Rex at " + helper.absolutePos(center) + " but got " + rex.position());
+		helper.assertTrue(rex.getTarget() == player, "Rex should target the bell ringer, got " + rex.getTarget());
+		helper.assertEntityNotPresent(ModEntities.KRAMPUS);
+		helper.succeed();
+	}
+
 	@GameTest(structure = "xmasjolly26:krampus_hideout")
 	public void hideoutBellSpawnsOneBossAndDropsAFilledPresent(GameTestHelper helper) {
+		helper.assertBlockPresent(Blocks.ICICLE, new BlockPos(6, 4, 12));
 		BlockPos bell = new BlockPos(7, 1, 3);
 		ServerPlayer player = playerAt(helper, bell.south());
-		onDay(helper, 9, () -> {
+		onDay(helper, 4, () -> {
 			useBlock(helper, player, bell, ItemStack.EMPTY);
 			helper.assertEntityNotPresent(ModEntities.KRAMPUS);
 		});
-		onDay(helper, 10, () -> useBlock(helper, player, bell, ItemStack.EMPTY));
+		onDay(helper, 5, () -> useBlock(helper, player, bell, ItemStack.EMPTY));
 		useBlock(helper, player, bell, ItemStack.EMPTY);
 		var boss = helper.findOneEntity(ModEntities.KRAMPUS);
 		boss.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000.0f);
@@ -257,19 +294,23 @@ public class ExplorationGameTests {
 	public void sleighCourseRequiresOrderedGatesAndRewardsBothRiders(GameTestHelper helper) {
 		List<BlockPos> gates = List.of(new BlockPos(8, 1, 35), new BlockPos(8, 1, 25),
 				new BlockPos(19, 1, 25), new BlockPos(19, 1, 14), new BlockPos(28, 1, 8));
+		for (BlockPos gate : gates) {
+			helper.assertBlockPresent(Blocks.CHISELED_PACKED_ICE, gate.below());
+		}
 		var sleigh = helper.spawn(ModEntities.SLEIGH, gates.getFirst());
 		ServerPlayer driver = playerAt(helper, gates.getFirst().south());
 		ServerPlayer navigator = playerAt(helper, gates.getFirst().south());
 		helper.assertTrue(driver.startRiding(sleigh) && navigator.startRiding(sleigh), "Sleigh should seat two players");
 		moveTo(helper, sleigh, gates.getFirst());
 		var present = helper.getBlockEntity(new BlockPos(5, 1, 37), PresentBlockEntity.class);
-		onDay(helper, 6, () -> {
+		onDay(helper, 3, () -> {
 			present.prepareLoot(helper.getLevel());
 			helper.assertTrue(present.isEmpty(), "Course reward should stay sealed");
-			helper.assertTrue(SleighCourse.start(helper.getLevel(), sleigh) == null, "Course opens on day 7");
+			helper.assertTrue(SleighCourse.start(helper.getLevel(), sleigh) == null, "Course opens on day 4");
 		});
-		onDay(helper, 7, () -> present.prepareLoot(helper.getLevel()));
+		onDay(helper, 4, () -> present.prepareLoot(helper.getLevel()));
 		helper.assertTrue(present.countItem(ModItems.SLEIGH) == 1, "The course should supply a sleigh");
+		helper.assertTrue(present.countItem(Items.ICE_CRYSTAL) == 2, "The course should supply two ice crystals");
 		SleighCourse course = SleighCourse.start(helper.getLevel(), sleigh);
 		helper.assertTrue(course != null, "The first gate should start the run");
 		moveTo(helper, sleigh, gates.getLast());
@@ -289,22 +330,21 @@ public class ExplorationGameTests {
 		var level = helper.getLevel();
 		var player = playerAt(helper, new BlockPos(6, 1, 6));
 		var present = helper.getBlockEntity(new BlockPos(10, 1, 9), PresentBlockEntity.class);
-		onDay(helper, 10, () -> {
+		onDay(helper, 5, () -> {
 			helper.assertBlockPresent(AdventContent.WRAPPER, new BlockPos(8, 1, 3));
 			HolidayExploration.activateNearby(level, player);
 			helper.assertEntityNotPresent(ModEntities.ELF);
 			helper.assertEntityNotPresent(AdventEntities.NUTCRACKER);
 			present.prepareLoot(level);
-			helper.assertTrue(present.isEmpty() && present.sealed(), "Outpost reward opens on day 11");
+			helper.assertTrue(present.isEmpty() && present.sealed(), "Outpost reward opens on day 6");
 		});
-		onDay(helper, 11, () -> {
+		onDay(helper, 6, () -> {
 			HolidayExploration.activateNearby(level, player);
 			HolidayExploration.activateNearby(level, player);
 			helper.assertEntitiesPresent(ModEntities.ELF, 2);
 			helper.assertEntitiesPresent(AdventEntities.NUTCRACKER, 1);
 			present.prepareLoot(level);
 			helper.assertFalse(present.isEmpty(), "The existing outpost should now contain loot");
-			helper.assertTrue(present.countItem(AdventContent.STARDUST) == 0, "Stardust waits until day 12");
 		});
 		helper.succeed();
 	}
@@ -322,9 +362,9 @@ public class ExplorationGameTests {
 		helper.assertFalse(parcel.isEmpty(), "A villager outside the destination should not take the parcel");
 		helper.assertFalse(has(player, Items.EMERALD), "The wrong village should not grant the reward");
 		address(parcel, "post", helper.absolutePos(near), helper.absolutePos(near).west(400));
-		onDay(helper, 3, () -> {
+		onDay(helper, 1, () -> {
 			player.connection.handleInteract(delivery);
-			helper.assertFalse(parcel.isEmpty() || has(player, Items.EMERALD), "Post opens on day 4");
+			helper.assertFalse(parcel.isEmpty() || has(player, Items.EMERALD), "Post opens on day 2");
 		});
 		player.connection.handleInteract(delivery);
 		helper.assertTrue(parcel.isEmpty() && has(player, Items.EMERALD) && has(player, ModItems.GINGERBREAD_COOKIE),

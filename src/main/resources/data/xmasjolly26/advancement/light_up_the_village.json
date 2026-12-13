@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:o_christmas_tree",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:red_ornament"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.light_up_the_village.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.light_up_the_village.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "light": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "light"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

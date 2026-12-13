@@ -3,6 +3,7 @@ package net.christmasmc.christmas.advent;
 import java.util.List;
 import java.util.Optional;
 
+import net.christmasmc.christmas.FrostEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -62,7 +64,9 @@ public final class AdventTools {
 	}
 
 	public static final class FrostbitePotion extends SplashPotionItem {
-		private static final double RADIUS = 2.75;
+		private static final double RADIUS = 6;
+		private static final int DURATION = 20 * 20;
+		private static final float IMPACT_DAMAGE = 8;
 
 		public FrostbitePotion(Properties properties) {
 			super(properties.component(DataComponents.POTION_CONTENTS,
@@ -79,9 +83,13 @@ public final class AdventTools {
 			for (var target : level.getEntitiesOfClass(LivingEntity.class, area,
 					entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
 							&& entity.getBoundingBox().distanceToSqr(point) <= RADIUS * RADIUS)) {
-				chill(target, 160);
+				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DURATION, 3), owner);
+				if (target.canFreeze()) {
+					FrostEffects.freeze(target, owner, DURATION, target.getTicksRequiredToFreeze());
+					target.hurtServer(level, level.damageSources().source(DamageTypes.FREEZE, projectile, owner), IMPACT_DAMAGE);
+				}
 			}
-			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 40, .65, .35, .65, .07);
+			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 160, 2, .65, 2, .07);
 		}
 	}
 
@@ -110,7 +118,7 @@ public final class AdventTools {
 					Vec3 pull = player.position().subtract(mob.position()).normalize().scale(1.15);
 					mob.push(pull.x, Math.max(.24, pull.y), pull.z);
 					mob.syncVelocity = true;
-					chill(mob, 100);
+					chill(mob, player, 100);
 				} else {
 					Vec3 pull = end.subtract(origin).normalize().scale(1.30);
 					player.push(pull.x, Math.max(.28, pull.y), pull.z);
@@ -148,7 +156,10 @@ public final class AdventTools {
 				Monster target = world.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(24),
 						mob -> mob.isAlive() && player.hasLineOfSight(mob)).stream()
 						.min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-				if (player.isShiftKeyDown()) AdventWorld.calm(world);
+				if (player.isShiftKeyDown()) {
+					if (AdventWorld.blizzard(world, player.blockPosition())) AdventSchedule.progress(serverPlayer, "silent_night", "calm");
+					AdventWorld.calm(world);
+				}
 				else shoot(world, player, Items.NETHER_STAR, "starlight", 1.4f, target);
 				cooldown = 35;
 			} else return InteractionResult.PASS;
@@ -170,9 +181,9 @@ public final class AdventTools {
 		level.addFreshEntity(shot);
 	}
 
-	public static void chill(LivingEntity target, int ticks) {
-		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1));
-		if (target.canFreeze()) target.freezeForTicks(ticks);
+	private static void chill(LivingEntity target, Entity source, int ticks) {
+		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1), source);
+		FrostEffects.freeze(target, source, ticks, ticks / 2);
 	}
 
 	public static void impact(Projectile projectile, HitResult hit) {
@@ -198,7 +209,7 @@ public final class AdventTools {
 				harmed = shooter.canHarmPlayer(victim);
 			}
 			// Frost only follows a hit that was allowed, so it never slips past PvP being off.
-			if (harmed && (icicle || slug || starlight)) chill(target, 110);
+			if (harmed && (icicle || slug || starlight)) chill(target, projectile.getOwner(), 110);
 		}
 		BlockPos center = BlockPos.containing(hit.getLocation());
 		if (icicle || slug) freezeWater(level, center, 1, false);

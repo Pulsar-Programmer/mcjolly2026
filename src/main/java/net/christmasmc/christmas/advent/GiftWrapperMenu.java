@@ -175,6 +175,8 @@ public final class GiftWrapperMenu extends AbstractContainerMenu {
 		ItemStack paper = state == Status.FROM_INVENTORY ? inventory.removeItem(findPaper(inventory), 1) : wrapper.removeItem(PAPER, 1);
 		pack(wrapper, paper, StringUtil.filterText(name).trim());
 		PresentBlock.burstConfetti(level, machine.getBlockPos());
+		if (player instanceof net.minecraft.server.level.ServerPlayer wrapperUser)
+			AdventSchedule.progress(wrapperUser, "thats_a_wrap", "wrap");
 		broadcastChanges();
 		return true;
 	}

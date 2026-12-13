@@ -62,12 +62,12 @@ public final class HolidayExploration {
 	private static final String LIT_TREE = "christmas.lit_tree";
 	private static final String SACK_ROUTE = "lost_sack";
 	private static final String POST_ROUTE = "post";
-	private static final int TREE_DAY = 3;
-	private static final int POST_DAY = 4;
-	private static final int RESCUE_DAY = 6;
-	static final int SLEIGH_DAY = 7;
-	private static final int KRAMPUS_DAY = 10;
-	private static final int OUTPOST_DAY = 11;
+	private static final int TREE_DAY = 2;
+	private static final int POST_DAY = 2;
+	private static final int RESCUE_DAY = 3;
+	static final int SLEIGH_DAY = 4;
+	private static final int KRAMPUS_DAY = 5;
+	private static final int OUTPOST_DAY = 6;
 	private static final int SEARCH_RADIUS = 16;
 	private static final int DELIVERY_RADIUS = 96;
 	private static final TagKey<Structure> POST_OFFICES = structure("post_offices");
@@ -171,8 +171,10 @@ public final class HolidayExploration {
 				}
 				Marker challenge = markerAt(server, pos, "challenge");
 				if (challenge != null) {
-					if (!AdventSchedule.unlocked(server, KRAMPUS_DAY)) return locked(serverPlayer, KRAMPUS_DAY);
-					return challengeKrampus(server, serverPlayer, challenge);
+					boolean rex = challenge.entityTags().contains("christmas.rex_arena");
+					int day = rex ? AdventSchedule.LAST_DAY : KRAMPUS_DAY;
+					if (!AdventSchedule.unlocked(server, day)) return locked(serverPlayer, day);
+					return challengeKrampus(server, serverPlayer, challenge, rex);
 				}
 			}
 			return InteractionResult.PASS;
@@ -189,7 +191,8 @@ public final class HolidayExploration {
 
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof KrampusEntity krampus && krampus.level() instanceof ServerLevel level
-					&& krampus.entityTags().contains(CHALLENGER) && krampus.getKillCredit() instanceof ServerPlayer) {
+					&& krampus.entityTags().contains(CHALLENGER) && krampus.getKillCredit() instanceof ServerPlayer winner) {
+				AdventSchedule.progress(winner, "stolen_back", "reclaim");
 				ItemStack gift = new ItemStack(ModBlocks.RED_PRESENT);
 				gift.set(DataComponents.CUSTOM_NAME, name("stolen_present"));
 				gift.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
@@ -213,6 +216,7 @@ public final class HolidayExploration {
 		if (held.is(ModItems.LOST_SACK)) {
 			held.shrink(1);
 			give(player, new ItemStack(ModItems.SLEIGH_BELL));
+			AdventSchedule.progress(player, "lost_and_found", "return");
 			elf.playSound(ModSounds.JINGLE, 1.0f, 1.0f);
 			return tell(player, "sack_returned");
 		}
@@ -279,6 +283,7 @@ public final class HolidayExploration {
 		}
 		deer.getFirst().removeTag(STRANDED_REINDEER);
 		give(player, new ItemStack(ModItems.FESTIVE_HARNESS));
+		AdventSchedule.progress(player, "home_for_the_holidays", "rescue");
 		elf.playSound(ModSounds.JINGLE, 1.0f, 1.0f);
 		return tell(player, "reindeer_returned");
 	}
@@ -296,6 +301,7 @@ public final class HolidayExploration {
 		held.shrink(1);
 		give(player, new ItemStack(Items.EMERALD, 3));
 		give(player, new ItemStack(ModItems.GINGERBREAD_COOKIE, 4));
+		AdventSchedule.progress(player, "special_delivery", "deliver");
 		if (next == null) {
 			return tell(player, "parcel_last_stop");
 		}
@@ -378,21 +384,23 @@ public final class HolidayExploration {
 		}
 		tree.addTag(LIT_TREE);
 		ring(level, tree.blockPosition());
+		AdventSchedule.progress(player, "light_up_the_village", "light");
 		return tell(player, "tree_lit");
 	}
 
-	private static InteractionResult challengeKrampus(ServerLevel level, ServerPlayer player, Marker bell) {
+	private static InteractionResult challengeKrampus(ServerLevel level, ServerPlayer player, Marker bell, boolean rex) {
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {
 			return tell(player, "hideout_peaceful");
 		}
 		if (bell.entityTags().contains(CHALLENGED)) {
 			return tell(player, "hideout_active");
 		}
-		Marker spawn = nearestMarker(level, bell.blockPosition(), 12, "krampus_spawn");
+		Marker spawn = nearestMarker(level, bell.blockPosition(), 18, rex ? "rex_spawn" : "krampus_spawn");
 		if (spawn == null) {
 			return tell(player, "hideout_blocked");
 		}
-		KrampusEntity krampus = ModEntities.KRAMPUS.create(level, EntitySpawnReason.TRIGGERED);
+		var type = rex ? AdventEntities.REX : ModEntities.KRAMPUS;
+		KrampusEntity krampus = type.create(level, EntitySpawnReason.TRIGGERED);
 		if (krampus == null) {
 			return tell(player, "hideout_blocked");
 		}
@@ -401,7 +409,7 @@ public final class HolidayExploration {
 		if (!level.noCollision(krampus)) {
 			return tell(player, "hideout_blocked");
 		}
-		krampus.addTag(CHALLENGER);
+		if (!rex) krampus.addTag(CHALLENGER);
 		krampus.setPersistenceRequired();
 		if (!level.addFreshEntity(krampus)) {
 			return tell(player, "hideout_blocked");
@@ -409,7 +417,7 @@ public final class HolidayExploration {
 		bell.addTag(CHALLENGED);
 		krampus.setTarget(player);
 		ring(level, bell.blockPosition());
-		return tell(player, "hideout_challenged");
+		return tell(player, rex ? "arena_challenged" : "hideout_challenged");
 	}
 
 	private static void ring(ServerLevel level, BlockPos pos) {

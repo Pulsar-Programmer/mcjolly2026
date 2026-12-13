@@ -5,14 +5,18 @@ import static net.christmasmc.christmas.entity.KrampusMove.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.entity.KrampusEntity;
 import net.christmasmc.christmas.entity.KrampusMove;
@@ -42,6 +46,81 @@ public class KrampusGameTests {
 		}
 	}
 
+	private static java.util.List<Mob> guardsNear(Boss boss, int radius) {
+		return boss.level().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(radius),
+				mob -> mob.isAlive() && (mob.is(EntityTypes.FROSTBITE) || mob.is(EntityTypes.STRAY)));
+	}
+
+	@GameTest(structure = "xmasjolly26:krampus_rex_arena")
+	public void krampusGuardsAvoidObstructionsAndRespectTheLimit(GameTestHelper helper) {
+		BlockPos center = new BlockPos(20, 3, 20);
+		Boss boss = new Boss(helper, false);
+		helper.moveTo(boss, center);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, center.above(24));
+		boss.setTarget(target);
+		for (int y = 0; y < 3; y++) helper.setBlock(center.east(3).above(y), Blocks.STONE);
+		boss.await(helper, COAL);
+		boss.await(helper, SUMMON);
+		boss.advance(SUMMON.windup);
+		var guards = guardsNear(boss, 6);
+		helper.assertTrue(guards.size() == 2 && guards.stream().allMatch(mob -> helper.getLevel().noCollision(mob)),
+				"Krampus should find two open positions around the blocked mark");
+		helper.assertTrue(guards.stream().anyMatch(mob -> mob.is(EntityTypes.STRAY) && mob.getMainHandItem().is(Items.BOW)),
+				"Krampus should summon a Stray with its bow");
+		for (var guard : guards) helper.moveTo(guard, center.north(8));
+		boss.await(helper, COAL);
+		boss.await(helper, SUMMON);
+		boss.advance(SUMMON.windup);
+		boss.await(helper, COAL);
+		boss.advance(COAL.windup);
+		boss.await(helper, COAL);
+		helper.assertTrue(guardsNear(boss, 12).size() == 4, "Four living guards should prevent further summons");
+		helper.succeed();
+	}
+
+	@GameTest(structure = "xmasjolly26:krampus_rex_arena")
+	public void winterGuardSummonsFrostbitesAndAStray(GameTestHelper helper) {
+		BlockPos center = new BlockPos(20, 3, 20);
+		Boss boss = new Boss(helper, true);
+		helper.moveTo(boss, center);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, center.above(24));
+		boss.setTarget(target);
+		boss.await(helper, HELLFIRE);
+		boss.await(helper, COAL);
+		boss.await(helper, SUMMON);
+		boss.advance(SUMMON.windup - 1);
+		helper.assertEntityNotPresent(EntityTypes.FROSTBITE);
+		helper.assertEntityNotPresent(EntityTypes.STRAY);
+		boss.advance(1);
+		var guards = guardsNear(boss, 6);
+		helper.assertTrue(guards.size() == 3 && guards.stream().allMatch(mob -> mob.getTarget() == target),
+				"Rex should summon three guards focused on his opponent");
+		helper.assertTrue(guards.stream().filter(mob -> mob.is(EntityTypes.FROSTBITE) && mob.getMainHandItem().is(Items.ICE_BALL)).count() == 1,
+				"One Frostbite should throw Ice Balls");
+		helper.assertTrue(guards.stream().filter(mob -> mob.is(EntityTypes.STRAY) && mob.getMainHandItem().is(Items.BOW)).count() == 1,
+				"Rex should summon a Stray with its bow");
+		helper.assertTrue(guards.stream().anyMatch(mob -> mob.is(EntityTypes.FROSTBITE) && mob.getMainHandItem().isEmpty()),
+				"Rex should also summon a melee Frostbite");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void krampusMeleeFreezesUntilCozy(GameTestHelper helper) {
+		Boss boss = new Boss(helper, true);
+		var cow = helper.spawnWithNoFreeWill(EntityTypes.COW, START.east());
+		var level = helper.getLevel();
+		cow.hurtServer(level, level.damageSources().mobAttack(boss), 1);
+		helper.assertTrue(cow.hasEffect(MobEffects.FREEZING) && cow.getTicksFrozen() > 0,
+				"Rex melee should start Freezing on impact");
+		cow.addEffect(new MobEffectInstance(AdventContent.COZY, 100));
+		helper.assertTrue(!cow.hasEffect(MobEffects.FREEZING) && cow.getTicksFrozen() == 0,
+				"Cozy should thaw existing frost");
+		cow.setInvulnerableTime(0);
+		cow.hurtServer(level, level.damageSources().mobAttack(boss), 1);
+		helper.assertFalse(cow.hasEffect(MobEffects.FREEZING), "Cozy should prevent another freeze");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void krampusChainPullLimitsVerticalLaunch(GameTestHelper helper) {
 		Boss boss = new Boss(helper, false);
@@ -59,7 +138,7 @@ public class KrampusGameTests {
 		boss.advance(CHAIN.windup - 1);
 		helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "The chain must give a warning before pulling");
 		boss.advance(1);
-		helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "The chain should slow a target that stays in the mark");
+		helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS) && pig.hasEffect(MobEffects.FREEZING), "The chain should slow and freeze a target that stays in the mark");
 		helper.assertTrue(pig.getDeltaMovement().y <= .45, "The chain should tug uphill without launching the target");
 		helper.assertTrue(pig.getDeltaMovement().dot(boss.position().subtract(pig.position()).horizontal()) > 0,
 				"The chain should pull toward Krampus");
@@ -77,7 +156,7 @@ public class KrampusGameTests {
 		boss.await(helper, CHAIN);
 		helper.moveTo(pig, START.east(5).south(3));
 		boss.advance(CHAIN.windup);
-		helper.assertTrue(boss.move() == STAGGER && !pig.hasEffect(MobEffects.SLOWNESS), "Dodge should break the chain");
+		helper.assertTrue(boss.move() == STAGGER && !pig.hasEffect(MobEffects.SLOWNESS) && !pig.hasEffect(MobEffects.FREEZING), "Dodge should break the chain");
 		boss.advance(STAGGER.windup - 1);
 		helper.assertTrue(boss.move() == STAGGER, "Preserve the opening for a counterattack");
 		helper.succeed();
@@ -94,9 +173,11 @@ public class KrampusGameTests {
 		boss.advance(QUAKE.windup + WAVE_TICKS);
 		helper.assertTrue(boss.phase() == 1 && boss.move() == QUAKE && pig.getHealth() == pig.getMaxHealth(),
 				"Airborne targets should clear the first wave");
+		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), "Jumping should avoid Freezing");
 		pig.setOnGround(true);
 		boss.advance(QUAKE.windup + WAVE_TICKS);
 		helper.assertTrue(boss.move() == RECOVER && pig.getHealth() < pig.getMaxHealth(), "The echo should catch grounded targets");
+		helper.assertTrue(pig.hasEffect(MobEffects.FREEZING), "Hoarfrost should freeze grounded targets");
 		helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "A wave should not also apply the melee chill");
 		helper.succeed();
 	}
@@ -211,6 +292,62 @@ public class KrampusGameTests {
 				&& pig.getHealth() == pig.getMaxHealth(), "Dodging diagonally should lead to a newly aimed warning");
 		rex.advance(COAL.windup);
 		helper.assertTrue(rex.move() == RECOVER && pig.getHealth() < pig.getMaxHealth(), "Second volley must resolve and end");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void phaseTwoCrownLeavesOnlyTheGoldBandSafe(GameTestHelper helper) {
+		Boss rex = new Boss(helper, true);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, START.east(5));
+		rex.setTarget(target);
+		rex.setHealth(210);
+		rex.await(helper, RITUAL);
+		rex.setHealth(198);
+		rex.await(helper, CROWN);
+		var inner = helper.makeMockPlayer(GameType.SURVIVAL);
+		var outer = helper.makeMockPlayer(GameType.SURVIVAL);
+		helper.moveTo(inner, START.south(2));
+		helper.moveTo(outer, START.south(9));
+		helper.getLevel().addFreshEntity(inner);
+		helper.getLevel().addFreshEntity(outer);
+		rex.advance(CROWN.windup - 1);
+		helper.assertTrue(inner.getHealth() == inner.getMaxHealth() && outer.getHealth() == outer.getMaxHealth(),
+				"Both danger zones must wait for the full warning");
+		rex.advance(1);
+		helper.assertTrue(inner.getHealth() < inner.getMaxHealth() && outer.getHealth() < outer.getMaxHealth(),
+				"Both sides of the gold band should take damage");
+		inner.discard();
+		outer.discard();
+		helper.assertTrue(target.getHealth() == target.getMaxHealth(), "Five blocks out should be safe");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void midnightHellfireTracksThreeSeparateMarks(GameTestHelper helper) {
+		Boss rex = new Boss(helper, true);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, START.east(24));
+		rex.setTarget(target);
+		rex.setHealth(100);
+		rex.await(helper, RITUAL);
+		rex.advance(RITUAL.windup);
+		rex.await(helper, COAL);
+		for (int i = 0; i < 2; i++) {
+			helper.moveTo(target, START.east(27 + 3 * i).south(3 + 3 * i));
+			rex.advance(COAL.windup);
+		}
+		rex.await(helper, HELLFIRE);
+		for (int i = 0; i < 2; i++) {
+			helper.moveTo(target, START.east(27 - 3 * i).south(3 - 3 * i));
+			rex.advance(HELLFIRE.windup);
+			helper.assertTrue(rex.move() == HELLFIRE && rex.aim().closerThan(target.position(), .01)
+					&& target.getHealth() == target.getMaxHealth(), "Diagonal escape should trigger a fresh mark");
+		}
+		helper.moveTo(target, START.east(24).south(6));
+		rex.advance(HELLFIRE.windup - 1);
+		helper.assertTrue(target.getHealth() == target.getMaxHealth(), "The final strike needs a full warning");
+		rex.advance(1);
+		helper.assertTrue(rex.move() == RECOVER && target.getMaxHealth() - target.getHealth() >= 20,
+				"Running along one arm of the cross should take a heavy hit and end the combo");
 		helper.succeed();
 	}
 }

@@ -243,7 +243,7 @@ enum ManualQaScene {
 					give @s xmasjolly26:peppermint_shard
 					give @s xmasjolly26:north_star_staff
 					""",
-			"Try /christmas day 0, 3, 4, 8, 13 and auto. Check item tooltips and compare workbench access on days 3 and 4.",
+			"Try /christmas day 0, 2, 4, 7 and auto. Check item tooltips and compare workbench access on days 1 and 2.",
 			"Set day 9 and /time set 1000. Stand by the water beside spawn to see snow particles and freezing. Sneak-use the staff on day 13 to calm the storm.",
 			"Visit the outpost on day 10 and try the Golden Present. Set day 11, follow the compass back, and check the two elves, sentinel and unlocked loot.",
 			"Optionally save and reopen this world from Singleplayer to verify that the day override persists."
@@ -367,7 +367,8 @@ enum ManualQaScene {
 					""",
 			"Watch the sky ahead. Santa flies in from the right after six seconds.",
 			"Check that Rudolph leads four pairs of named reindeer and that Santa's roll call appears in chat. Collect the six Golden Presents tossed toward you. Use /qa flyby to replay."
-	);
+	),
+	PLAYGROUND("Christmas Playground", "");
 
 	private static String ornamentSupplies() {
 		var commands = new StringBuilder();
@@ -390,7 +391,7 @@ enum ManualQaScene {
 			gamerule minecraft:advance_weather false
 			gamerule minecraft:random_tick_speed 0
 			time set noon
-			christmas day 13
+			christmas day 7
 			""";
 	static final String PLATFORM = "fill ~-12 ~-1 ~-12 ~12 ~-1 ~35 minecraft:stone\n";
 	static final String POSITION_PLAYER = "spawnpoint @s ~ ~ ~\ntp @s ~0.5 ~ ~0.5 0 0\n";
@@ -417,32 +418,48 @@ enum ManualQaScene {
 	}
 
 	BlockPos origin(long seed) {
+		if (this == PLAYGROUND) return ADVENT.origin(seed).offset(-40, 0, -48);
 		if (this != ADVENT) return new BlockPos(0, 100, 0);
 		RandomSource random = RandomSource.create(seed);
 		return new BlockPos(random.nextInt(8) * 16 + 8, 100, random.nextInt(8) * 16 + 8 - 12);
 	}
 
 	void install(ServerLevel level, ServerPlayer player, BlockPos origin, boolean configureWorld) {
-		int radius = this == FLYBY ? 26 : 12;
+		if (this == PLAYGROUND) {
+			ManualQaPlayground.install(level, player, origin, configureWorld);
+			return;
+		}
+		load(level, origin, this == FLYBY ? 26 : 12);
+		Stream<String> arenaCommands = Stream.of(PLATFORM, POSITION_PLAYER, commands).flatMap(String::lines);
+		Stream<String> settings = WORLD_SETTINGS.lines().map(command -> {
+			if (command.equals("christmas day 7") && this == ARRIVAL) return "christmas day 6";
+			if (command.equals("christmas day 7") && this == ROLLOVER) return "christmas day 2";
+			return command;
+		});
+		run(level, player, origin, configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands);
+	}
+
+	static void load(ServerLevel level, BlockPos origin, int radius) {
 		for (int x = (origin.getX() - radius) >> 4; x <= (origin.getX() + radius) >> 4; x++) {
 			for (int z = (origin.getZ() - 12) >> 4; z <= (origin.getZ() + 35) >> 4; z++) {
 				level.getChunk(x, z);
 			}
 		}
+	}
+
+	void run(ServerLevel level, ServerPlayer player, BlockPos origin, Stream<String> setup) {
+		run(level, player, origin, setup, false);
+	}
+
+	// The playground lays a shared floor first, so a scene's own floor fill may change nothing.
+	void run(ServerLevel level, ServerPlayer player, BlockPos origin, Stream<String> setup, boolean allowEmptyFills) {
 		MinecraftServer server = level.getServer();
 		CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withLevel(level)
 				.withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
-		Stream<String> arenaCommands = Stream.of(PLATFORM, POSITION_PLAYER, commands).flatMap(String::lines);
-		Stream<String> settings = WORLD_SETTINGS.lines().map(command -> {
-			if (command.equals("christmas day 13") && this == ARRIVAL) return "christmas day 12";
-			if (command.equals("christmas day 13") && this == ROLLOVER) return "christmas day 3";
-			return command;
-		});
-		Stream<String> setup = configureWorld ? Stream.concat(settings, arenaCommands) : arenaCommands;
 		for (String command : setup.toList()) {
 			boolean[] success = new boolean[1];
 			server.getCommands().performPrefixedCommand(source.withCallback((ok, result) -> success[0] = ok), command);
-			if (!success[0]) throw new IllegalStateException(title + " setup failed at: " + command);
+			if (!success[0] && !(allowEmptyFills && command.startsWith("fill "))) throw new IllegalStateException(title + " setup failed at: " + command);
 		}
 	}
 }

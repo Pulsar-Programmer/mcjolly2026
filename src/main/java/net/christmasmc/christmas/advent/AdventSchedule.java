@@ -3,6 +3,7 @@ package net.christmasmc.christmas.advent;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -35,7 +36,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class AdventSchedule extends SavedData {
-	public static final int LAST_DAY = 13;
+	public static final int LAST_DAY = 7;
+	public static final int START_DAY = 19;
+	public static final int START_HOUR = 10;
 	private static final int AUTO = -1;
 	private static final ZoneId ZONE = ZoneId.of(System.getProperty("christmas.timezone", "America/New_York"));
 	private static final int YEAR = Integer.getInteger("christmas.year", 2026);
@@ -54,7 +57,7 @@ public final class AdventSchedule extends SavedData {
 		try (var stream = AdventSchedule.class.getResourceAsStream("/assets/xmasjolly26/advent_calendar.json");
 				var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
 			var days = JsonParser.parseReader(reader).getAsJsonArray();
-			if (days.size() != LAST_DAY) throw new IllegalStateException("Expected 13 Advent days");
+			if (days.size() != LAST_DAY) throw new IllegalStateException("Expected " + LAST_DAY + " Advent days");
 			for (int day = 1; day <= LAST_DAY; day++) {
 				var row = days.get(day - 1).getAsJsonObject();
 				TITLES[day] = row.get("title").getAsString();
@@ -75,15 +78,20 @@ public final class AdventSchedule extends SavedData {
 	}
 
 	public static int dayForDate(LocalDate date, int year) {
-		if (date.isBefore(LocalDate.of(year, Month.DECEMBER, 13))) return 0;
+		if (date.isBefore(LocalDate.of(year, Month.DECEMBER, START_DAY))) return 0;
 		if (!date.isBefore(LocalDate.of(year, Month.DECEMBER, 25))) return LAST_DAY;
-		return date.getDayOfMonth() - 12;
+		return date.getDayOfMonth() - (START_DAY - 1);
+	}
+
+	public static int dayForDateTime(LocalDateTime dateTime, int year) {
+		if (dateTime.isBefore(LocalDateTime.of(year, Month.DECEMBER, START_DAY, START_HOUR, 0))) return 0;
+		return dayForDate(dateTime.toLocalDate(), year);
 	}
 
 	public static int day(MinecraftServer server) {
 		var schedule = state(server);
 		if (schedule.override != AUTO) return schedule.override;
-		return dayForDate(LocalDate.now(ZONE), YEAR);
+		return dayForDateTime(LocalDateTime.now(ZONE), YEAR);
 	}
 
 	public static boolean unlocked(Level level, int minimumDay) {
@@ -93,7 +101,7 @@ public final class AdventSchedule extends SavedData {
 	public static String title(int day) { return TITLES[day]; }
 
 	public static Component opensOn(int day) {
-		return Component.translatable("exploration.xmasjolly26.locked", day + 12, title(day));
+		return Component.translatable("exploration.xmasjolly26.locked", day + (START_DAY - 1), title(day));
 	}
 
 	public static int itemDay(Identifier id) {
@@ -119,6 +127,24 @@ public final class AdventSchedule extends SavedData {
 	public static boolean earned(ServerPlayer player, String advancement) {
 		var holder = player.level().getServer().getAdvancements().get(ChristmasMod.id(advancement));
 		return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+	}
+
+	public static boolean earned(ServerPlayer player, String advancement, String criterion) {
+		var holder = player.level().getServer().getAdvancements().get(ChristmasMod.id(advancement));
+		if (holder == null) return false;
+		var progress = player.getAdvancements().getOrStartProgress(holder).getCriterion(criterion);
+		return progress != null && progress.isDone();
+	}
+
+	/** True once the player holds every other advancement in the mod's tab. */
+	public static boolean mastered(ServerPlayer player, String capstone) {
+		var tracker = player.getAdvancements();
+		for (var holder : player.level().getServer().getAdvancements().getAllAdvancements()) {
+			var id = holder.id();
+			if (!id.getNamespace().equals(ChristmasMod.MOD_ID) || id.getPath().equals(capstone)) continue;
+			if (!tracker.getOrStartProgress(holder).isDone()) return false;
+		}
+		return true;
 	}
 
 	public static void setOverride(MinecraftServer server, int day) {
@@ -149,7 +175,7 @@ public final class AdventSchedule extends SavedData {
 						crafting.slotsChanged(crafting.getInputGridSlots().getFirst().container);
 					if (player.containerMenu != player.inventoryMenu && day < previous) player.closeContainer();
 					if (previous >= 0 && day > previous) {
-						player.sendSystemMessage(Component.literal("December " + (day + 12) + " • " + TITLES[day]), true);
+						player.sendSystemMessage(Component.literal("December " + (day + (START_DAY - 1)) + " • " + TITLES[day]), true);
 						player.playSound(ModSounds.JINGLE, 1, 1);
 					}
 				}
@@ -176,7 +202,7 @@ public final class AdventSchedule extends SavedData {
 
 	private static int report(net.minecraft.commands.CommandSourceStack source) {
 		int day = day(source.getServer());
-		source.sendSuccess(() -> Component.literal(day == 0 ? "Advent opens December 13 (" + ZONE + ")."
+		source.sendSuccess(() -> Component.literal(day == 0 ? "Advent opens December " + START_DAY + " at " + START_HOUR + ":00 (" + ZONE + ")."
 				: "Advent day " + day + " • " + TITLES[day]), false);
 		return day;
 	}

@@ -1,0 +1,38 @@
+{
+  "parent": "xmasjolly26:dasher_and_dancer",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:reindeer_harness"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.now_dash_away_all.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.now_dash_away_all.description"
+    },
+    "announce_to_chat": true,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "team": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 4
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  },
+  "requirements": [
+    [
+      "team"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

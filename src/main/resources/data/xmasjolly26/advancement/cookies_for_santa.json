@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:up_on_the_housetop",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:milk_and_cookies"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.cookies_for_santa.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.cookies_for_santa.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "set_out": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 6
+      }
+    }
+  },
+  "requirements": [
+    [
+      "set_out"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}
