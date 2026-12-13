@@ -126,6 +126,19 @@ public class SleighGameTests {
 	}
 
 	@GameTest
+	public void sleighOutrunsABoatOnIce(GameTestHelper helper) {
+		SleighEntity sleigh = sleighWithDriver(helper);
+		Vec3 start = sleigh.position();
+		for (Block ice : new Block[]{Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE}) {
+			double boat = SleighEntity.boatTopSpeedOn(ice.getFriction());
+			double sleighSpeed = speedAfterGliding(helper, sleigh, start, ice, 200);
+			helper.assertTrue(sleighSpeed > boat * 1.1,
+					"A sleigh on " + ice + " should outrun a boat's " + boat + " blocks/tick, got " + sleighSpeed);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void sleighHopClearsOneBlock(GameTestHelper helper) {
 		SleighEntity sleigh = sleighWithDriver(helper);
 		setFloor(helper, Blocks.SNOW_BLOCK);
@@ -330,9 +343,13 @@ public class SleighGameTests {
 	}
 
 	private static double speedAfterGliding(GameTestHelper helper, SleighEntity sleigh, Vec3 start, Block floor) {
+		return speedAfterGliding(helper, sleigh, start, floor, 30);
+	}
+
+	private static double speedAfterGliding(GameTestHelper helper, SleighEntity sleigh, Vec3 start, Block floor, int ticks) {
 		setFloor(helper, floor);
 		sleigh.setDeltaMovement(Vec3.ZERO);
-		for (int i = 0; i < 30; i++) {
+		for (int i = 0; i < ticks; i++) {
 			sleigh.setPos(start);
 			drive(sleigh, GLIDE);
 		}
