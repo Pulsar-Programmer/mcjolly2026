@@ -65,6 +65,14 @@ public class SleighEntity extends Boat {
 	private double lastServerZ;
 	private boolean hasLastServerPos;
 
+	private static final double BOAT_THRUST = 0.04;
+	/** A bare sleigh on ice tops out this much faster than a boat on the same block. */
+	private static final double ICE_LEAD_OVER_BOAT = 1.15;
+	private static final double ICE_THRUST = 0.045;
+	private static final double ICE_GLIDE_BONUS = 0.003;
+	/** Keeps a fully boosted team on blue ice from outrunning chunk loading. */
+	private static final double MAX_GROUND_SPEED = 5.0;
+
 	private Input driverInput = Input.EMPTY;
 	private boolean jumpWasDown;
 	private float turnRate;
@@ -477,7 +485,12 @@ public class SleighEntity extends Boat {
 		Surface surface = afloat ? Surface.WATER : grounded ? this.surface() : Surface.GROUND;
 		double boost = afloat ? 1 : starlightBoost();
 		if (surface == Surface.SNOW || surface == Surface.ICE) boost *= 1 + .45 * entityData.get(TEAM_SIZE);
-		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / surface.topSpeed, 1) : 1.5f;
+		// On ice, outrun a boat on the same block: vanilla boats glide by the block's friction.
+		double friction = surface == Surface.ICE ? this.level().getBlockState(this.getOnPos()).getBlock().getFriction() : 0;
+		double baseTop = surface == Surface.ICE ? Math.max(surface.topSpeed, ICE_LEAD_OVER_BOAT * boatTopSpeedOn(friction)) : surface.topSpeed;
+		double thrust = surface == Surface.ICE ? Math.max(surface.thrust, ICE_THRUST) : surface.thrust;
+		double glide = surface == Surface.ICE ? Math.clamp(friction + ICE_GLIDE_BONUS, surface.glide, 0.995) : surface.glide;
+		float turn = grounded || afloat ? 4.0f + 2.5f * (float) Math.min(speed / baseTop, 1) : 1.5f;
 		this.turnRate = Mth.lerp(0.45f, this.turnRate, steering * turn);
 		this.setYRot(this.getYRot() + this.turnRate);
 
@@ -496,11 +509,11 @@ public class SleighEntity extends Boat {
 			along *= 0.66;
 			sideways = sideways.scale(0.66);
 		} else if (input.backward() != input.forward()) {
-			along += input.forward() ? surface.thrust * boost : -0.032;
+			along += input.forward() ? thrust * boost : -0.032;
 		}
 
-		double topSpeed = surface.topSpeed * boost;
-		along = Math.clamp(along * surface.glide, -0.15, topSpeed);
+		double topSpeed = Math.min(baseTop * boost, MAX_GROUND_SPEED);
+		along = Math.clamp(along * glide, -0.15, topSpeed);
 		Vec3 horizontal = forward.scale(along).add(sideways.scale(surface.sideGrip));
 		double newSpeed = horizontal.horizontalDistance();
 		if (newSpeed > topSpeed) {
@@ -517,6 +530,11 @@ public class SleighEntity extends Boat {
 			this.spraySnow(forward, horizontal, sideways.horizontalDistance() > 0.10);
 		}
 		this.setDeltaMovement(horizontal.x, vertical, horizontal.z);
+	}
+
+	/** The speed a vanilla boat settles at on a block: its 0.04 forward push against the block's friction. */
+	public static double boatTopSpeedOn(double friction) {
+		return BOAT_THRUST * friction / (1 - friction);
 	}
 
 	private void driveFlight(Input input) {
