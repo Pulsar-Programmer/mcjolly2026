@@ -97,6 +97,7 @@ public class ElfEntity extends PathfinderMob {
 		if (player instanceof net.minecraft.server.level.ServerPlayer trader
 				&& net.christmasmc.christmas.advent.AdventEvents.elfTrade(this, trader, held, tinker, tradeExperience)) {
 			tradeExperience++;
+			if (tradeExperience >= 12) net.christmasmc.christmas.advent.AdventSchedule.progress(trader, "elfs_best_friend", "level_three");
 			return InteractionResult.SUCCESS;
 		}
 		if (!held.is(Items.EMERALD)) {

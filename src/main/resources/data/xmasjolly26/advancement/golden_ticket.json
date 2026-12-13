@@ -1,0 +1,40 @@
+{
+  "parent": "xmasjolly26:no_peeking",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:golden_present"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.golden_ticket.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.golden_ticket.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "xmasjolly26:golden_present"
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "open"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "xmasjolly26:christmas_miracle",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:star_tree_topper"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.spirit_of_christmas.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.spirit_of_christmas.description"
+    },
+    "announce_to_chat": true,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "master": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 13
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  },
+  "requirements": [
+    [
+      "master"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -146,7 +146,10 @@ public final class AdventTools {
 				Monster target = world.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(24),
 						mob -> mob.isAlive() && player.hasLineOfSight(mob)).stream()
 						.min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-				if (player.isShiftKeyDown()) AdventWorld.calm(world);
+				if (player.isShiftKeyDown()) {
+					if (AdventWorld.blizzard(world, player.blockPosition())) AdventSchedule.progress(serverPlayer, "silent_night", "calm");
+					AdventWorld.calm(world);
+				}
 				else shoot(world, player, Items.NETHER_STAR, "starlight", 1.4f, target);
 				cooldown = 35;
 			} else return InteractionResult.PASS;

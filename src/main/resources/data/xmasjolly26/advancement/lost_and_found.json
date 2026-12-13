@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:sleigh_bells_ring",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:lost_sack"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.lost_and_found.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.lost_and_found.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "return": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "requirements": [
+    [
+      "return"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -78,6 +78,15 @@ public final class ChristmasTreeBlock extends BaseEntityBlock {
 		HOOKS.values().forEach(builder::add);
 	}
 
+	/** Every face of every tier carries four ornaments: 48 in all. */
+	private boolean fullyTrimmed(Level level, BlockPos base) {
+		for (int i = 0; i <= 2; i++) {
+			if (!(level.getBlockEntity(base.above(i)) instanceof ChristmasTreeBlockEntity tier)) return false;
+			for (var side : Direction.Plane.HORIZONTAL) if (tier.count(side) < 4) return false;
+		}
+		return true;
+	}
+
 	public static boolean decorated(BlockState state) {
 		for (var hook : HOOKS.values()) if (state.getValue(hook) != 0) return true;
 		return false;
@@ -160,6 +169,7 @@ public final class ChristmasTreeBlock extends BaseEntityBlock {
 			if (next != 0) {
 				AdventSchedule.progress(server, "deck_the_halls", BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
 				stack.consume(1, player);
+				if (fullyTrimmed(level, pos.below(state.getValue(TIER)))) AdventSchedule.progress(server, "fully_trimmed", "trim");
 			} else if (!player.hasInfiniteMaterials()) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(ornament(old)), Prediction.SERVER_ONLY);
 			}

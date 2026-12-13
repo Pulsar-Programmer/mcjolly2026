@@ -133,6 +133,8 @@ final class KrampusCombat {
 		struck.clear();
 		hold();
 		boss.beginMove(move, target.position());
+		if (move == STAGGER && target instanceof net.minecraft.server.level.ServerPlayer player)
+			net.christmasmc.christmas.advent.AdventSchedule.progress(player, "off_balance", "stagger");
 		if (move != STAGGER && move != RECOVER) faceMark();
 		switch (move) {
 			case CHAIN -> boss.playSound(ModSounds.KRAMPUS_CHAIN, 1.4f, 1);

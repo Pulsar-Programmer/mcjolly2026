@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:coal_for_krampus",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:chain_grapple"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.off_balance.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.off_balance.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "stagger": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stagger"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -177,6 +177,7 @@ public final class AdventWorld {
 		if (offerings.contains(plate)) return false;
 		level.setAttached(OFFERINGS, append(offerings, plate));
 		player.sendSystemMessage(Component.literal("Santa’s milk and cookies are ready."), true);
+		AdventSchedule.progress(player, "cookies_for_santa", "set_out");
 		return true;
 	}
 
@@ -214,6 +215,7 @@ public final class AdventWorld {
 				|| !level.canSeeSky(player.blockPosition()) || level.getRandom().nextInt(90) != 0) return;
 		if (startFlyby(level, player.blockPosition().offset(-20, 18, 0))) {
 			player.setAttached(LAST_FLYBY_DAY, today);
+			AdventSchedule.progress(player, "here_comes_santa_claus", "flyby");
 		}
 	}
 

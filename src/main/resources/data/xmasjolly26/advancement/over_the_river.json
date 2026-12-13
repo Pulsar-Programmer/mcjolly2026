@@ -1,0 +1,151 @@
+{
+  "parent": "xmasjolly26:root",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:north_pole_compass"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.over_the_river.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.over_the_river.description"
+    },
+    "announce_to_chat": true,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "gingerbread_cabin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:gingerbread_cabin"
+            }
+          }
+        }
+      }
+    },
+    "holiday_village": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:holiday_village"
+            }
+          }
+        }
+      }
+    },
+    "reindeer_rescue": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:reindeer_rescue"
+            }
+          }
+        }
+      }
+    },
+    "frozen_lake_run": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:frozen_lake_run"
+            }
+          }
+        }
+      }
+    },
+    "sleigh_wreck": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:sleigh_wreck"
+            }
+          }
+        }
+      }
+    },
+    "krampus_hideout": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:krampus_hideout"
+            }
+          }
+        }
+      }
+    },
+    "north_pole_outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "xmasjolly26:north_pole_outpost"
+            }
+          }
+        }
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 2
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  },
+  "requirements": [
+    [
+      "gingerbread_cabin"
+    ],
+    [
+      "holiday_village"
+    ],
+    [
+      "reindeer_rescue"
+    ],
+    [
+      "frozen_lake_run"
+    ],
+    [
+      "sleigh_wreck"
+    ],
+    [
+      "krampus_hideout"
+    ],
+    [
+      "north_pole_outpost"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

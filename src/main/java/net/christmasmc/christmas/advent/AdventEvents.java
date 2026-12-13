@@ -55,7 +55,15 @@ public final class AdventEvents {
 	}
 
 	public static int naughtiness(ServerPlayer player) { return player.getAttachedOrElse(NAUGHTY, 0); }
-	public static void clearReputation(ServerPlayer player) { player.removeAttached(NAUGHTY); }
+	public static void clearReputation(ServerPlayer player) {
+		if (naughtiness(player) > 0) turnedNice(player);
+		player.removeAttached(NAUGHTY);
+	}
+
+	/** A New Leaf: the climb back to zero only counts after reaching 25. */
+	private static void turnedNice(ServerPlayer player) {
+		if (AdventSchedule.earned(player, "new_leaf", "naughty")) AdventSchedule.progress(player, "new_leaf", "nice");
+	}
 
 	public static void reputation(ServerPlayer player, int change) {
 		if (!AdventSchedule.unlocked(player.level(), 10)) return;
@@ -63,6 +71,8 @@ public final class AdventEvents {
 		int next = Math.clamp(previous + change, 0, 100);
 		if (next == previous) return;
 		player.setAttached(NAUGHTY, next);
+		if (next >= 25) AdventSchedule.progress(player, "new_leaf", "naughty");
+		else if (next == 0) turnedNice(player);
 		player.sendSystemMessage(Component.literal("Naughtiness " + next + "/100"), true);
 	}
 
@@ -152,6 +162,7 @@ public final class AdventEvents {
 				held.consume(1, player);
 				if (type == AdventEntities.NUTCRACKER && AdventWorld.blizzard(level, target))
 					AdventSchedule.progress(player, "march_of_the_nutcrackers", "summon");
+				if (type == AdventEntities.GINGERBREAD_GOLEM) AdventSchedule.progress(player, "gingerbread_guardian", "build");
 				return InteractionResult.SUCCESS;
 			}
 		}
@@ -249,6 +260,7 @@ public final class AdventEvents {
 			if (player.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.SANTA_HAT)
 					&& player.getItemBySlot(EquipmentSlot.CHEST).is(AdventContent.SANTA_COAT)) {
 				player.addEffect(new MobEffectInstance(MobEffects.LUCK, 65, 0, true, false));
+				AdventSchedule.progress(player, "dressed_as_santa", "outfit");
 				player.addEffect(new MobEffectInstance(AdventContent.COZY, 65, 0, true, false));
 				if (AdventWorld.blizzard(level, player.blockPosition()))
 					player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 250, 0, true, false));
@@ -258,6 +270,8 @@ public final class AdventEvents {
 					"on_the_naughty_list", "secret_of_the_north", "up_on_the_housetop", "believe");
 			if (days.stream().allMatch(id -> AdventSchedule.earned(player, id)))
 				AdventSchedule.progress(player, "christmas_miracle", "complete");
+			if (!AdventSchedule.earned(player, "spirit_of_christmas") && AdventSchedule.mastered(player, "spirit_of_christmas"))
+				AdventSchedule.progress(player, "spirit_of_christmas", "master");
 		}
 	}
 }

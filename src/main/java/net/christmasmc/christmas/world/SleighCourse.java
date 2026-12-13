@@ -96,6 +96,7 @@ public final class SleighCourse {
 						.addIfRegistered(patterns, BannerPatterns.BORDER, DyeColor.GREEN).build());
 				HolidayExploration.give(player, pennant);
 				player.sendSystemMessage(HolidayExploration.name("course_finished"));
+				net.christmasmc.christmas.advent.AdventSchedule.progress(player, "thin_ice", "finish");
 			}
 		}
 		return false;

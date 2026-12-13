@@ -215,6 +215,7 @@ public class ReindeerEntity extends AbstractHorse {
 			if (player instanceof net.minecraft.server.level.ServerPlayer feeder) {
 				feeder.sendSystemMessage(net.minecraft.network.chat.Component.literal(
 						"Faster running, higher jumps and +25% sleigh speed when hitched!"), true);
+				net.christmasmc.christmas.advent.AdventSchedule.progress(feeder, "starlight_snack", "feed");
 			}
 			held.consume(1, player);
 			if (!isBaby() && canFallInLove()) setInLove(player);
@@ -231,6 +232,8 @@ public class ReindeerEntity extends AbstractHorse {
 			if (!this.level().isClientSide()) {
 				ItemStack accessory = equip ? held.copyWithCount(1) : ItemStack.EMPTY;
 				if (equip) {
+					if (player instanceof net.minecraft.server.level.ServerPlayer dresser)
+						net.christmasmc.christmas.advent.AdventSchedule.progress(dresser, "jingle_all_the_way", "dress");
 					held.consume(1, player);
 					this.setGuaranteedDrop(EquipmentSlot.BODY);
 				}

@@ -121,6 +121,24 @@ public final class AdventSchedule extends SavedData {
 		return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
 	}
 
+	public static boolean earned(ServerPlayer player, String advancement, String criterion) {
+		var holder = player.level().getServer().getAdvancements().get(ChristmasMod.id(advancement));
+		if (holder == null) return false;
+		var progress = player.getAdvancements().getOrStartProgress(holder).getCriterion(criterion);
+		return progress != null && progress.isDone();
+	}
+
+	/** True once the player holds every other advancement in the mod's tab. */
+	public static boolean mastered(ServerPlayer player, String capstone) {
+		var tracker = player.getAdvancements();
+		for (var holder : player.level().getServer().getAdvancements().getAllAdvancements()) {
+			var id = holder.id();
+			if (!id.getNamespace().equals(ChristmasMod.MOD_ID) || id.getPath().equals(capstone)) continue;
+			if (!tracker.getOrStartProgress(holder).isDone()) return false;
+		}
+		return true;
+	}
+
 	public static void setOverride(MinecraftServer server, int day) {
 		if (day < AUTO || day > LAST_DAY) throw new IllegalArgumentException("Invalid Advent day " + day);
 		var schedule = state(server);

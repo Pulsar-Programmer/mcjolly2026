@@ -1,0 +1,34 @@
+{
+  "parent": "xmasjolly26:march_of_the_nutcrackers",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:north_star_staff"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.silent_night.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.silent_night.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "calm": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 13
+      }
+    }
+  },
+  "requirements": [
+    [
+      "calm"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "parent": "xmasjolly26:believe",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:miracle_bell"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.relic_hunter.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.relic_hunter.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "relic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xmasjolly26:santa_hat",
+              "xmasjolly26:santa_coat",
+              "xmasjolly26:santa_pants",
+              "xmasjolly26:santa_boots",
+              "xmasjolly26:north_star_staff",
+              "xmasjolly26:starlight_blade",
+              "xmasjolly26:miracle_bell"
+            ]
+          }
+        ]
+      }
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 13
+      }
+    }
+  },
+  "requirements": [
+    [
+      "relic"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}
