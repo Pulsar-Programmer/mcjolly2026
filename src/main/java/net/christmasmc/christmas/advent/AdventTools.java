@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -63,7 +64,9 @@ public final class AdventTools {
 	}
 
 	public static final class FrostbitePotion extends SplashPotionItem {
-		private static final double RADIUS = 2.75;
+		private static final double RADIUS = 6;
+		private static final int DURATION = 20 * 20;
+		private static final float IMPACT_DAMAGE = 8;
 
 		public FrostbitePotion(Properties properties) {
 			super(properties.component(DataComponents.POTION_CONTENTS,
@@ -80,9 +83,13 @@ public final class AdventTools {
 			for (var target : level.getEntitiesOfClass(LivingEntity.class, area,
 					entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
 							&& entity.getBoundingBox().distanceToSqr(point) <= RADIUS * RADIUS)) {
-				chill(target, owner, 160);
+				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DURATION, 3), owner);
+				if (target.canFreeze()) {
+					FrostEffects.freeze(target, owner, DURATION, target.getTicksRequiredToFreeze());
+					target.hurtServer(level, level.damageSources().source(DamageTypes.FREEZE, projectile, owner), IMPACT_DAMAGE);
+				}
 			}
-			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 40, .65, .35, .65, .07);
+			level.sendParticles(ParticleTypes.SNOWFLAKE, point.x, point.y, point.z, 160, 2, .65, 2, .07);
 		}
 	}
 

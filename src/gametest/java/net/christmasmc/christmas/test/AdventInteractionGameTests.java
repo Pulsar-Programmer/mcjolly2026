@@ -58,6 +58,8 @@ public class AdventInteractionGameTests {
 		helper.setBlock(POS.south().below(), Blocks.STONE);
 		var nearby = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS);
 		var distant = helper.spawnWithNoFreeWill(EntityTypes.PIG, POS.north(2).west(2));
+		distant.setNoGravity(true);
+		distant.setPos(distant.position().add(0, 8, 0));
 		var bottle = AdventContent.FROSTBITE_POTION.getDefaultInstance();
 		bottle.set(DataComponents.CUSTOM_NAME, Component.literal("Deep Freeze"));
 		var expected = bottle.copy();
@@ -72,6 +74,10 @@ public class AdventInteractionGameTests {
 			helper.assertTrue(shot.isRemoved(), "The bottle should break on the ground");
 			helper.assertTrue(nearby.hasEffect(MobEffects.SLOWNESS) && nearby.hasEffect(MobEffects.FREEZING) && nearby.getTicksFrozen() > 0,
 					"The splash should slow and freeze nearby mobs");
+			helper.assertValueEqual(nearby.getEffect(MobEffects.SLOWNESS).getAmplifier(), 3, "Splash should apply Slowness IV");
+			helper.assertTrue(nearby.getEffect(MobEffects.FREEZING).getDuration() >= 390, "Freezing should last 20 seconds");
+			helper.assertTrue(nearby.getTicksFrozen() >= nearby.getTicksRequiredToFreeze(), "Targets should freeze immediately");
+			helper.assertTrue(nearby.getHealth() <= nearby.getMaxHealth() - 8, "Splash should deal at least 8 damage on impact");
 			helper.assertFalse(player.hasEffect(MobEffects.SLOWNESS), "The thrower should be safe");
 			helper.assertFalse(distant.hasEffect(MobEffects.SLOWNESS), "The splash should have a limited radius");
 		});
