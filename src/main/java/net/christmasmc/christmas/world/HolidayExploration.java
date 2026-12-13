@@ -189,7 +189,8 @@ public final class HolidayExploration {
 
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof KrampusEntity krampus && krampus.level() instanceof ServerLevel level
-					&& krampus.entityTags().contains(CHALLENGER) && krampus.getKillCredit() instanceof ServerPlayer) {
+					&& krampus.entityTags().contains(CHALLENGER) && krampus.getKillCredit() instanceof ServerPlayer winner) {
+				AdventSchedule.progress(winner, "stolen_back", "reclaim");
 				ItemStack gift = new ItemStack(ModBlocks.RED_PRESENT);
 				gift.set(DataComponents.CUSTOM_NAME, name("stolen_present"));
 				gift.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
@@ -213,6 +214,7 @@ public final class HolidayExploration {
 		if (held.is(ModItems.LOST_SACK)) {
 			held.shrink(1);
 			give(player, new ItemStack(ModItems.SLEIGH_BELL));
+			AdventSchedule.progress(player, "lost_and_found", "return");
 			elf.playSound(ModSounds.JINGLE, 1.0f, 1.0f);
 			return tell(player, "sack_returned");
 		}
@@ -279,6 +281,7 @@ public final class HolidayExploration {
 		}
 		deer.getFirst().removeTag(STRANDED_REINDEER);
 		give(player, new ItemStack(ModItems.FESTIVE_HARNESS));
+		AdventSchedule.progress(player, "home_for_the_holidays", "rescue");
 		elf.playSound(ModSounds.JINGLE, 1.0f, 1.0f);
 		return tell(player, "reindeer_returned");
 	}
@@ -296,6 +299,7 @@ public final class HolidayExploration {
 		held.shrink(1);
 		give(player, new ItemStack(Items.EMERALD, 3));
 		give(player, new ItemStack(ModItems.GINGERBREAD_COOKIE, 4));
+		AdventSchedule.progress(player, "special_delivery", "deliver");
 		if (next == null) {
 			return tell(player, "parcel_last_stop");
 		}
@@ -378,6 +382,7 @@ public final class HolidayExploration {
 		}
 		tree.addTag(LIT_TREE);
 		ring(level, tree.blockPosition());
+		AdventSchedule.progress(player, "light_up_the_village", "light");
 		return tell(player, "tree_lit");
 	}
 

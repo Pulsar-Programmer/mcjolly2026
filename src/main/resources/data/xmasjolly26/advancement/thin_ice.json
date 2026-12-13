@@ -1,0 +1,35 @@
+{
+  "parent": "xmasjolly26:sleigh_bells_ring",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:sleigh"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.thin_ice.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.thin_ice.description"
+    },
+    "announce_to_chat": true,
+    "frame": "goal"
+  },
+  "criteria": {
+    "finish": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 7
+      }
+    }
+  },
+  "requirements": [
+    [
+      "finish"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

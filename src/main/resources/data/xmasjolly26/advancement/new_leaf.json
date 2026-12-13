@@ -1,0 +1,41 @@
+{
+  "parent": "xmasjolly26:on_the_naughty_list",
+  "display": {
+    "icon": {
+      "id": "xmasjolly26:cursed_coal"
+    },
+    "title": {
+      "translate": "advancements.xmasjolly26.new_leaf.title"
+    },
+    "description": {
+      "translate": "advancements.xmasjolly26.new_leaf.description"
+    },
+    "announce_to_chat": true,
+    "frame": "goal"
+  },
+  "criteria": {
+    "naughty": {
+      "trigger": "minecraft:impossible"
+    },
+    "nice": {
+      "trigger": "minecraft:impossible"
+    },
+    "advent_day": {
+      "trigger": "xmasjolly26:advent_day",
+      "conditions": {
+        "min_day": 10
+      }
+    }
+  },
+  "requirements": [
+    [
+      "naughty"
+    ],
+    [
+      "nice"
+    ],
+    [
+      "advent_day"
+    ]
+  ]
+}

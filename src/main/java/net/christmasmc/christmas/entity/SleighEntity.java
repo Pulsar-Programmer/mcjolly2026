@@ -225,6 +225,7 @@ public class SleighEntity extends Boat {
 				stack.remove(AdventStorage.HARNESS_TARGET);
 				stack.consume(1, player);
 				if (has(BUMPER) || has(SACK)) AdventSchedule.progress(owner, "dasher_and_dancer", "hitch");
+				if (team.size() >= MAX_TEAM) AdventSchedule.progress(owner, "now_dash_away_all", "team");
 				playSound(ModSounds.JINGLE, 1, 1);
 			}
 			return InteractionResult.SUCCESS;
