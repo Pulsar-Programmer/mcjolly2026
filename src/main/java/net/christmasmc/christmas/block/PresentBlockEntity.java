@@ -38,6 +38,8 @@ import net.christmasmc.christmas.advent.GiftWrapperMenu;
 
 public class PresentBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
 	public static final int SIZE = 27;
+	/** Custom data key on a Golden Present item that was crafted or broken, so it never rolls its reward again. */
+	public static final String SPENT = "xmasjolly26_spent";
 	private final NonNullList<ItemStack> items;
 	private String recipient = "";
 	private String placedBy = "";
@@ -161,13 +163,15 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
 		this.recipient = components.getOrDefault(AdventStorage.RECIPIENT, "");
-		// An item that carries contents, even none, was already opened or crafted empty, so it never rolls Golden loot.
-		// A bare Golden Present (from an outpost chest or held from before) still opens with its reward.
 		var contents = components.get(DataComponents.CONTAINER);
 		if (contents != null) {
 			contents.copyInto(items);
 			generatedLoot = true;
 		}
+		// Crafted Golden Presents and ones dropped by breaking a placed present are marked spent, so they never roll
+		// Golden loot. A bare one, from an outpost chest or held from before, still opens with its reward.
+		var custom = components.get(DataComponents.CUSTOM_DATA);
+		if (custom != null && custom.copyTag().getBooleanOr(SPENT, false)) generatedLoot = true;
 	}
 
 	@Override public int[] getSlotsForFace(Direction side) {

@@ -10,7 +10,7 @@
     "id": "xmasjolly26:golden_present",
     "count": 1,
     "components": {
-      "minecraft:container": []
+      "minecraft:custom_data": "{xmasjolly26_spent:1b}"
     }
   }
 }

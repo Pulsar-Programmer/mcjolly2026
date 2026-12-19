@@ -47,8 +47,8 @@ def recipe(name, materials, count=1, components=None):
           'ingredients': [ingredient(material) for material in materials], 'result': result})
 
 
-# A Golden Present that already carries contents, even none, never rolls its reward again.
-SPENT_PRESENT = {'minecraft:container': []}
+# A crafted or broken Golden Present is marked spent, so it never rolls its reward again.
+SPENT_PRESENT = {'minecraft:custom_data': '{xmasjolly26_spent:1b}'}
 
 
 def shaped(name, pattern, key, count=1):

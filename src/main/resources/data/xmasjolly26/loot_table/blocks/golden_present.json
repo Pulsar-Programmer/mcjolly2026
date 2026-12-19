@@ -11,7 +11,7 @@
             {
               "function": "minecraft:set_components",
               "components": {
-                "minecraft:container": []
+                "minecraft:custom_data": "{xmasjolly26_spent:1b}"
               }
             }
           ]

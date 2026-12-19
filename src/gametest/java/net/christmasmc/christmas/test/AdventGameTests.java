@@ -219,6 +219,11 @@ public class AdventGameTests {
 		});
 	}
 
+	private static boolean isSpent(ItemStack stack) {
+		var custom = stack.get(DataComponents.CUSTOM_DATA);
+		return custom != null && custom.copyTag().getBooleanOr(PresentBlockEntity.SPENT, false);
+	}
+
 	@SuppressWarnings("removal")
 	@GameTest
 	public void placedGoldenPresentNeverRerollsItsReward(GameTestHelper helper) {
@@ -238,7 +243,7 @@ public class AdventGameTests {
 		// Breaking it marks the dropped present as spent, so placing it again never refills it.
 		present.clearContent();
 		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present, null, ItemStack.EMPTY);
-		helper.assertTrue(drops.size() == 1 && drops.getFirst().has(DataComponents.CONTAINER),
+		helper.assertTrue(drops.size() == 1 && isSpent(drops.getFirst()),
 				"A broken Golden Present should drop as a spent box, got " + drops + " with "
 						+ drops.stream().map(ItemStack::getComponentsPatch).toList());
 		helper.setBlock(POS, Blocks.AIR);
@@ -253,8 +258,7 @@ public class AdventGameTests {
 		var input = CraftingInput.of(3, 1, List.of(new ItemStack(AdventContent.GOLD_WRAPPING_PAPER),
 				new ItemStack(AdventContent.RIBBON), new ItemStack(Items.CHEST)));
 		var crafted = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value().assemble(input);
-		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && crafted.has(DataComponents.CONTAINER)
-				&& crafted.get(DataComponents.CONTAINER).itemCopies().toList().isEmpty(), "A crafted Golden Present should be an empty box");
+		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && isSpent(crafted), "A crafted Golden Present should be an empty box");
 		var gift = AdventStorage.rarePresent(level).get(DataComponents.CONTAINER).itemCopies().toList();
 		helper.assertTrue(gift.size() == 2 && gift.getFirst().is(AdventContent.WORKSHOP_COIN),
 				"Santa's Golden Present should carry its coins and gem");
