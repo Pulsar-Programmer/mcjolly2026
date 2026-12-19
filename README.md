@@ -1,18 +1,18 @@
 # Christmas
 
-A festive Fabric mod for Minecraft **26.4**: treats, decorations, presents, elves, reindeer and a Krampus boss.
+A festive Fabric mod for Minecraft **26.4.1**: treats, decorations, presents, elves, reindeer and a Krampus boss.
 
 **Upgrading an existing world?** Back it up before switching to `xmasjolly26`. This release changes the mod ID from `christmas` and does not migrate saved blocks, items or entities. The `/christmas day` command stays the same.
 
 ## Deluxe Christmas Tree
 
-On Advent day 3, craft a tree with a Star Tree Topper in the top center, Fairy Lights in the middle and a spruce log in the bottom center. Fill the remaining four slots in the middle and bottom rows with spruce leaves. You can also use `/give @s xmasjolly26:christmas_tree`.
+On Advent day 2, craft a tree with a Star Tree Topper in the top center, Fairy Lights in the middle and a spruce log in the bottom center. Fill the remaining four slots in the middle and bottom rows with spruce leaves. You can also use `/give @s xmasjolly26:christmas_tree`.
 
 Place the tree on a solid floor with three clear blocks above it. Right-click any side of any tier with any of the 17 ornaments. Each click adds one ornament. Mix up to four colors on each face, for **48 ornaments** across three tiers. The first ornament activates Cozy. Right-click with an empty hand to take back the last ornament you added to that face. Breaking any tier in Survival drops the tree and its remaining ornaments.
 
-## December 13–25 Advent event
+## December 19–25 Advent event
 
-The server opens one day at midnight Eastern in December 2026. Unlocks accumulate and stay open after Christmas Day. Use `/christmas day` to see the active day. Operators can use `/christmas day 0` through `/christmas day 13` to rehearse or hold the event, then `/christmas day auto` to restore the calendar. An override is saved with the world. JVM properties `-Dchristmas.year=2026` and `-Dchristmas.timezone=America/New_York` control the automatic schedule.
+Day 1 starts December 19, 2026 at 10 a.m. Eastern. Days 2–7 open at midnight Eastern on December 20–25. Unlocks accumulate and stay open after Christmas Day. Use `/christmas day` to see the active day. Operators can use `/christmas day 0` through `/christmas day 7` to rehearse or hold the event, then `/christmas day auto` to restore the calendar. An override is saved with the world. JVM properties `-Dchristmas.year=2026` and `-Dchristmas.timezone=America/New_York` control the automatic schedule.
 
 [Portrait server calendar](assets/mcjolly-advent-calendar.png) · [Landscape server calendar](assets/mcjolly-advent-calendar-alternate.png)
 
@@ -26,7 +26,7 @@ The server opens one day at midnight Eastern in December 2026. Unlocks accumulat
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
 - Santa greets each visitor by name and hands out a candy cane or gingerbread cookie, at most once every two minutes per player. Every ten seconds he gives nearby players Regeneration and heals nearby reindeer and elves. He rings his bell to knock back monsters within five blocks. Anyone who hits him gets a lump of Cursed Coal.
-- On Advent Day 13, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by. Rudolph leads Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen. Santa calls the roll from *A Visit from St. Nicholas* and tosses six Golden Presents toward the nearest player below. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
+- On Advent Day 7, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by. Rudolph leads Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen. Santa calls the roll from *A Visit from St. Nicholas* and tosses six Golden Presents toward the nearest player below. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
 
 ### Holiday exploration
 
@@ -36,21 +36,21 @@ Beds and supply barrels are available immediately. Special presents show their o
 
 | Opens | What to do |
 |---|---|
-| Dec 13 · Day 1 | Mine Peppermint Ore in snowy biomes for crystals. |
-| Dec 14 · Day 2 | Check behind the stairs in gingerbread cabins for a hidden green present. The barrel may hold a map to another landmark. |
-| Dec 15 · Day 3 | Use red, green, blue and gold ornaments on the holiday village bell to light the tree and earn a gift. |
-| Dec 16 · Day 4 | The village elf arrives. Give an elf paper for a parcel and deliver it to an elf or villager at the marked village. |
-| Dec 18 · Day 6 | Show an elf a compass for a rescue map. Lead the stranded reindeer to an elf and show the elf a carrot to earn a Festive Harness. |
-| Dec 19 · Day 7 | Open the blue present at a frozen lake and ride through all five gates in order within 100 seconds. Both riders can win a pennant. Give an elf a blank map, use it at the marked sleigh wreck’s barrel and return the Lost Sack for a Sleigh Bell. |
-| Dec 20 · Day 8 | Mine Permafrost Ore in Frozen Peaks and Ice Spikes with an iron pickaxe or better. |
-| Dec 22 · Day 10 | Ring the hideout bell to challenge Krampus for a filled Stolen Present. |
-| Dec 23 · Day 11 | Visit a North Pole Outpost in Snowy Plains or Ice Spikes to meet two elves and a sentinel and open the Golden Present. |
+| Dec 19 · Day 1 | Mine Peppermint Ore in snowy biomes for crystals. |
+| Dec 19 · Day 1 | Check behind the stairs in gingerbread cabins for a hidden green present. The barrel may hold a map to another landmark. |
+| Dec 20 · Day 2 | Use red, green, blue and gold ornaments on the holiday village bell to light the tree and earn a gift. |
+| Dec 20 · Day 2 | The village elf arrives. Give an elf paper for a parcel and deliver it to an elf or villager at the marked village. |
+| Dec 21 · Day 3 | Show an elf a compass for a rescue map. Lead the stranded reindeer to an elf and show the elf a carrot to earn a Festive Harness. |
+| Dec 22 · Day 4 | Open the blue present at a frozen lake and ride through all five gates in order within 100 seconds. Both riders can win a pennant. Give an elf a blank map, use it at the marked sleigh wreck’s barrel and return the Lost Sack for a Sleigh Bell. |
+| Dec 22 · Day 4 | Mine Permafrost Ore in Frozen Peaks and Ice Spikes with an iron pickaxe or better. |
+| Dec 23 · Day 5 | Ring the hideout bell to challenge Krampus for a filled Stolen Present. |
+| Dec 24 · Day 6 | Visit a North Pole Outpost in Snowy Plains or Ice Spikes to meet two elves and a sentinel and open the Golden Present. |
 
 Use a Sleigh Bell or Festive Harness on your own tamed reindeer. Sneak and interact empty-handed to take it off. The Reindeer Harness for hitching a sleigh is a separate item.
 
 ### Santa’s Wish List
 
-On Advent day 13, right-click Santa **empty-handed**. Everyone starts with **500 free stars** for **one list per player per world**. Stars are a spending limit for that list. You don't have to earn them, and unused stars expire when you send the letter.
+On Advent day 7, right-click Santa **empty-handed**. Everyone starts with **500 free stars** for **one list per player per world**. Stars are a spending limit for that list. You don't have to earn them, and unused stars expire when you send the letter.
 
 Choose up to eight different gifts. Search by name or item ID, or scroll through the pages. The first page features late-game gear and things you may struggle to find in a winter world. A **Bee Nest (3 Bees)** comes stocked, and four jungle saplings are enough for a giant tree.
 
@@ -90,9 +90,9 @@ The `26.3` branch contains the Minecraft 26.3 version.
 
 | | Version |
 |---|---|
-| Minecraft | 26.4 |
+| Minecraft | 26.4.1 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.169.3+26.4 |
+| Fabric API | 0.169.3+26.4.1 |
 | Fabric Loom | 1.19.7 |
 | Gradle | 9.8.2 |
 | Java | 25 |
@@ -105,7 +105,7 @@ Since 26.1 the game ships unobfuscated, so the code uses Mojang's own names and 
 ./gradlew build
 ```
 
-The jar lands in `build/libs/christmas-mod-1.0.0+26.4.jar`. `build` also runs the headless server tests in `src/gametest`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
+The jar lands in `build/libs/christmas-mod-1.0.0+26.4.1.jar`. `build` also runs the headless server tests in `src/gametest`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
 
 Run `./gradlew runClientGameTest` on a machine with a display to play through Advent features in the Minecraft client. The test uses its own world and writes screenshots to `build/run/clientGameTest/screenshots`.
 
@@ -113,7 +113,7 @@ To play in a dev client: `./gradlew runClient`.
 
 ## Manual UX test worlds
 
-Run `./gradlew runManualQa -PqaScene=1` to open a fresh Survival world with supplies near spawn. Most scenes start on Advent Day 13. Press **T** to see the checklist and shortcuts, or type `/qa` to bring them back. Use `/qa return` to reach the fixture. Quit Minecraft before launching another scene. Earlier saves are available in the QA client's Singleplayer menu and under `run/manual-qa/saves`.
+Run `./gradlew runManualQa -PqaScene=1` to open a fresh Survival world with supplies near spawn. Most scenes start on Advent Day 7. Press **T** to see the checklist and shortcuts, or type `/qa` to bring them back. Use `/qa return` to reach the fixture. Quit Minecraft before launching another scene. Earlier saves are available in the QA client's Singleplayer menu and under `run/manual-qa/saves`.
 
 For one world with everything, run `./gradlew runManualQa -PqaScene=16`. The Christmas Playground lays out every scene, plus the hideout, rescue, wreck, village, frozen-lake race, ores and gingerbread cabin, on a 5×4 grid around the Christmas tree. Each stop has a sign and a supply barrel. The barrels east of spawn hold a full stack of every mod item. Type `/qa` for the clickable stop list, `/qa go <stop>` to travel and see that stop's checklist, and `/qa return` to go back to the tree.
 
@@ -129,7 +129,7 @@ For one world with everything, run `./gradlew runManualQa -PqaScene=16`. The Chr
 | 8 | Icing, ornaments, garland, snowglobe clearance, Gumdrop Blocks and drinks |
 | 9 | Advent overrides, locked tooltips, the outpost compass and a Solstice Blizzard |
 | 10 | Deluxe Christmas Trees, all 17 ornaments, crafting supplies, removal, Cozy and Survival drops |
-| 11 | Santa’s Day 12 plate registration, invalid hearth feedback, Day 13 recovery and spawn location |
+| 11 | Santa’s Day 6 plate registration, invalid hearth feedback, Day 7 recovery and spawn location |
 | 12 | Shared recipient locks, mixed-owner sleigh teams, simultaneous Gift Sack access and per-player wishes |
 | 13 | Powered hopper-fed wrapping, rejected inputs, and automation while two players view the wrapper |
 | 14 | Live Advent menu and recipe updates, along with reconnect and real midnight checks |
@@ -139,7 +139,7 @@ Scenes 12–14 work with two modded clients. For a LAN pass, launch the scene as
 
 For a dedicated-server pass, run `./gradlew runManualQaServer -PqaScene=14`. The run uses `run/manual-qa-server`. On first setup, review the generated `eula.txt`, accept the Minecraft EULA there if you agree, and set `level-type=minecraft:flat` and `spawn-protection=0` in `server.properties` before creating the world. Restart the task and join with the same mod and Fabric versions. The first join installs the scene. Use the server console for Advent day changes while a player keeps a screen open. A dedicated QA save is reused on restart. Pass a fresh name with `-PqaWorld=qa-14-retry` for a clean fixture, and use a different save name for each scene.
 
-Use Day 3 → 4 and Day 7 → 8 to rehearse scene 14 at any time. For the real rollover, switch to `christmas day auto` in the console before midnight Eastern during the December event. Record what the connected player sees before and after midnight, then compare it with what the joining player sees. For multiplayer issues, record each player's role, the current Advent day, and what each screen showed.
+Use Day 3 → 4 and Day 6 → 7 to rehearse scene 14 at any time. For the real rollover, switch to `christmas day auto` in the console before midnight Eastern during the December event. Record what the connected player sees before and after midnight, then compare it with what the joining player sees. For multiplayer issues, record each player's role, the current Advent day, and what each screen showed.
 
 ## What's in it
 
@@ -149,7 +149,7 @@ Use Day 3 → 4 and Day 7 → 8 to rehearse scene 14 at any time. For the real r
 - **Gingerbread cookie:** 2 wheat + sugar + honey bottle (shapeless) makes 4.
 
 ### Blocks
-- **Ornaments** unlock on Advent day 3. Stack string, a glass block and any dye vertically in a crafting table. Use a gold nugget in place of dye for a metallic gold ornament. Combine any non-gold ornament with a dye in any arrangement to recolor it. Ornaments stand on blocks or hang like lanterns and emit light level 6.
+- **Ornaments** unlock on Advent day 2. Stack string, a glass block and any dye vertically in a crafting table. Use a gold nugget in place of dye for a metallic gold ornament. Combine any non-gold ornament with a dye in any arrangement to recolor it. Ornaments stand on blocks or hang like lanterns and emit light level 6.
 - **Frosted Sugar** is made by mixing sugar with a snowball, ice, an ice ball or an ice crystal. The blue present at the Frozen Lake Run includes two ice crystals.
 - **Wrapping paper** comes in all 16 dye colors plus gold. Combine two paper, one Frosted Sugar and one dye or gold ingot in any order to make four matching sheets.
 - **Presents** use one matching sheet of wrapping paper, one ribbon and one chest in any order. Dyed presents hold 27 stacks and golden presents hold 54. Opening one releases confetti with a jingle. Breaking one drops what’s inside.
@@ -211,6 +211,6 @@ python3 gen_entities.py   # mob models (Java) and mob textures
 python3 gen_sleigh.py     # sleigh model texture
 python3 gen_assets.py     # item/block textures, models, blockstates, recipes, loot, tags, lang
 python3 gen_sounds.py     # .ogg sounds
-python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4/minecraft-client.jar
+python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4.1/minecraft-client.jar
 python3 gen_exploration.py # landmark templates, worldgen and exploration loot
 ```

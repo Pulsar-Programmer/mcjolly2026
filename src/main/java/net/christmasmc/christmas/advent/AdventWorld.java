@@ -66,16 +66,16 @@ public final class AdventWorld {
 			for (var player : level.players()) {
 				if (player.isSpectator()) continue;
 				HolidayExploration.activateNearby(level, player);
-				if (day >= 9 && blizzard(level, player.blockPosition())) storm(level, player, day);
-				if (day >= 11) {
+				if (day >= 5 && blizzard(level, player.blockPosition())) storm(level, player, day);
+				if (day >= 6) {
 					for (BlockPos workshop : level.getAttachedOrElse(OUTPOSTS, List.of())) {
 						if (entranceDistance(workshop, player.blockPosition()))
 							AdventSchedule.progress(player, "secret_of_the_north", "enter");
 					}
 				}
-				if (day == 13) visit(level, player);
+				if (day == AdventSchedule.LAST_DAY) visit(level, player);
 			}
-			if (day == 13) {
+			if (day == AdventSchedule.LAST_DAY) {
 				for (var player : level.players()) {
 					for (var gift : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(64),
 							item -> item.entityTags().contains("christmas.airdrop"))) {
@@ -164,12 +164,12 @@ public final class AdventWorld {
 			var spot = spawnSpot(level, pos.offset(level.getRandom().nextBoolean() ? 18 : -18, 0, level.getRandom().nextInt(17) - 8));
 			if (spot != null) net.minecraft.world.entity.EntityTypes.STRAY.spawn(level, spot, EntitySpawnReason.EVENT);
 		}
-		if (day >= 12 && level.getRandom().nextInt(70) == 0) player.spawnAtLocation(level, new ItemStack(AdventContent.STARDUST));
+		if (day >= 6 && level.getRandom().nextInt(70) == 0) player.spawnAtLocation(level, new ItemStack(AdventContent.STARDUST));
 	}
 
 	static boolean prepareSanta(ServerPlayer player, BlockPos plate) {
 		ServerLevel level = player.level();
-		if (AdventSchedule.day(level.getServer()) < 12 || !level.isDarkOutside() || !hasHearth(level, plate)) {
+		if (AdventSchedule.day(level.getServer()) < 6 || !level.isDarkOutside() || !hasHearth(level, plate)) {
 			player.sendSystemMessage(Component.literal("Set the plate down after dark within 5 blocks of a chimney, fireplace and Cozy tree."), true);
 			return false;
 		}
