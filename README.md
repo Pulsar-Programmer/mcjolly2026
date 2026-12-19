@@ -1,6 +1,6 @@
 # Christmas
 
-A festive Fabric mod for Minecraft **26.4.1**: treats, decorations, presents, elves, reindeer and a Krampus boss.
+A festive Fabric mod for Minecraft **26.4**: treats, decorations, presents, elves, reindeer and a Krampus boss.
 
 **Upgrading an existing world?** Back it up before switching to `xmasjolly26`. This release changes the mod ID from `christmas` and does not migrate saved blocks, items or entities. The `/christmas day` command stays the same.
 
@@ -90,9 +90,9 @@ The `26.3` branch contains the Minecraft 26.3 version.
 
 | | Version |
 |---|---|
-| Minecraft | 26.4.1 |
+| Minecraft | 26.4 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.169.3+26.4.1 |
+| Fabric API | 0.169.3+26.4 |
 | Fabric Loom | 1.19.7 |
 | Gradle | 9.8.2 |
 | Java | 25 |
@@ -105,7 +105,7 @@ Since 26.1 the game ships unobfuscated, so the code uses Mojang's own names and 
 ./gradlew build
 ```
 
-The jar lands in `build/libs/christmas-mod-1.0.0+26.4.1.jar`. `build` also runs the headless server tests in `src/gametest`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
+The jar lands in `build/libs/christmas-mod-1.0.0+26.4.jar`. `build` also runs the headless server tests in `src/gametest`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push and uploads the jar.
 
 Run `./gradlew runClientGameTest` on a machine with a display to play through Advent features in the Minecraft client. The test uses its own world and writes screenshots to `build/run/clientGameTest/screenshots`.
 
@@ -211,6 +211,6 @@ python3 gen_entities.py   # mob models (Java) and mob textures
 python3 gen_sleigh.py     # sleigh model texture
 python3 gen_assets.py     # item/block textures, models, blockstates, recipes, loot, tags, lang
 python3 gen_sounds.py     # .ogg sounds
-python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4.1/minecraft-client.jar
+python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4/minecraft-client.jar
 python3 gen_exploration.py # landmark templates, worldgen and exploration loot
 ```
