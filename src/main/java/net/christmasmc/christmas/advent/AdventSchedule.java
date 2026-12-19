@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.google.gson.JsonParser;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.Codec;
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.registry.ModSounds;
@@ -245,15 +244,21 @@ public final class AdventSchedule extends SavedData {
 				update(settings.withDefaultDoors());
 				return reportDoors(context.getSource());
 			}));
-			door.then(Commands.argument("door", IntegerArgumentType.integer(1, LAST_DAY)).requires(operator)
-					.then(Commands.argument("day", IntegerArgumentType.integer(0, LAST_DAY)).executes(context -> {
-						int number = IntegerArgumentType.getInteger(context, "door");
-						int openDay = IntegerArgumentType.getInteger(context, "day");
+			// Literals, like /christmas day, since this game version won't serialize brigadier's integer arguments.
+			for (int doorNumber = 1; doorNumber <= LAST_DAY; doorNumber++) {
+				int number = doorNumber;
+				var choice = Commands.literal(Integer.toString(number)).requires(operator);
+				for (int day = 0; day <= LAST_DAY; day++) {
+					int openDay = day;
+					choice.then(Commands.literal(Integer.toString(openDay)).executes(context -> {
 						update(settings.withDoor(number, openDay));
 						context.getSource().sendSuccess(() -> Component.literal("Door " + number + " • " + TITLES[number]
 								+ " now opens " + describeDay(openDay) + ". Saved to config/" + AdventSettings.FILE + "."), true);
 						return openDay;
-					})));
+					}));
+				}
+				door.then(choice);
+			}
 			dispatcher.register(Commands.literal("christmas").then(command).then(door));
 		});
 	}
