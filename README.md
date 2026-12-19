@@ -12,7 +12,32 @@ Place the tree on a solid floor with three clear blocks above it. Right-click an
 
 ## December 19–25 Advent event
 
-Day 1 starts December 19, 2026 at 10 a.m. Eastern. Days 2–7 open at midnight Eastern on December 20–25. Unlocks accumulate and stay open after Christmas Day. Use `/christmas day` to see the active day. Operators can use `/christmas day 0` through `/christmas day 7` to rehearse or hold the event, then `/christmas day auto` to restore the calendar. An override is saved with the world. JVM properties `-Dchristmas.year=2026` and `-Dchristmas.timezone=America/New_York` control the automatic schedule.
+Day 1 starts December 19, 2026 at 10 a.m. Eastern. Days 2–7 open at midnight Eastern on December 20–25. Unlocks accumulate and stay open after Christmas Day. Use `/christmas day` to see the active day. Operators can use `/christmas day 0` through `/christmas day 7` to rehearse or hold the event, then `/christmas day auto` to restore the calendar. An override is saved with the world.
+
+#### Moving or skipping the schedule
+
+The first time a server or world starts, the mod writes `config/xmasjolly26.properties` with the schedule above. Edit it and restart to change the schedule:
+
+```properties
+# daily = one door a day from start_date. all_open = all 7 days open now, dates ignored.
+mode=daily
+# Day 1 opens on start_date at start_hour. Each later day opens at midnight.
+start_date=2026-12-19
+start_hour=10
+timezone=America/New_York
+# The day each calendar door opens on (0-7). door.1 through door.7 start on their own day.
+door.1=1
+door.5=5
+```
+
+- To launch later, set `start_date` to your launch day. Everything stays closed until then, then opens one day at a time. Sealed presents, recipes, ores, landmarks, the wish list and Santa's visits all follow it, and lock messages show the shifted dates.
+- To drop the one-door-a-day gating, set `mode=all_open`. Every day's content is open at once.
+- A saved `/christmas day` override still wins over the file. Run `/christmas day auto` to go back to the file's schedule.
+- To choose which features come on which day, move a calendar door. Each door is one row of the calendar (door 1 is First Frost & Gingerbread, door 5 is Blizzards & Krampus, door 7 is Santa Claus Arrives), and everything in it moves together: recipes, mobs, landmark residents and challenges, sealed presents, loot and advancements. Several doors can share a day, and day 0 opens a door from the start.
+  - `/christmas door` lists each door and the day it opens.
+  - `/christmas door 5 2` (operators) opens Krampus and the blizzards on day 2. It applies at once and is saved to the file as `door.5=2`.
+  - `/christmas door reset` (operators) puts every door back on its own day.
+- If a value can't be read, the server logs an error and uses the default schedule. When there is no file yet, the JVM properties `-Dchristmas.year=2026` and `-Dchristmas.timezone=America/New_York` set the defaults it is written with.
 
 [Portrait server calendar](assets/mcjolly-advent-calendar.png) · [Landscape server calendar](assets/mcjolly-advent-calendar-alternate.png)
 

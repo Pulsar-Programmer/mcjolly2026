@@ -48,6 +48,20 @@ import net.christmasmc.christmas.world.HolidayExploration;
 import net.christmasmc.christmas.world.SleighCourse;
 
 public class ExplorationGameTests {
+	/** Runs with no saved override, so the day comes from the server's configured schedule. */
+	private static void onSchedule(GameTestHelper helper, net.christmasmc.christmas.advent.AdventSettings schedule, Runnable action) {
+		var server = helper.getLevel().getServer();
+		var previous = AdventSchedule.settings();
+		try {
+			AdventSchedule.setOverride(server, -1);
+			AdventSchedule.configure(schedule);
+			action.run();
+		} finally {
+			AdventSchedule.configure(previous);
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
+		}
+	}
+
 	private static void onDay(GameTestHelper helper, int day, Runnable action) {
 		var server = helper.getLevel().getServer();
 		try {
@@ -96,6 +110,29 @@ public class ExplorationGameTests {
 			var drops = Block.getDrops(ore, level, pos, null, null, tool);
 			helper.assertTrue(drops.size() == 1 && drops.getFirst().is(AdventContent.PERMAFROST_ORE.asItem()),
 					"Permafrost should drop on day 4");
+		});
+		helper.succeed();
+	}
+
+	@GameTest(structure = "xmasjolly26:gingerbread_cabin")
+	public void sealedPresentFollowsConfiguredSchedule(GameTestHelper helper) {
+		var zone = java.time.ZoneId.of("UTC");
+		var later = new net.christmasmc.christmas.advent.AdventSettings(false,
+				java.time.LocalDate.now(zone).plusDays(30).atTime(10, 0), zone);
+		var allOpen = new net.christmasmc.christmas.advent.AdventSettings(true, later.start(), zone);
+		BlockPos gift = new BlockPos(6, 1, 5);
+		var present = helper.getBlockEntity(gift, PresentBlockEntity.class);
+		var player = playerAt(helper, gift.south());
+		onSchedule(helper, later, () -> {
+			helper.assertValueEqual(AdventSchedule.day(helper.getLevel().getServer()), 0, "A start date next month keeps the calendar closed");
+			useBlock(helper, player, gift, ItemStack.EMPTY);
+			helper.assertTrue(player.containerMenu == player.inventoryMenu && present.isEmpty(), "A moved start date must keep the gift sealed");
+			helper.assertFalse(player.gameMode.destroyBlock(helper.absolutePos(gift)), "A moved start date must keep the gift unbreakable");
+		});
+		onSchedule(helper, allOpen, () -> {
+			helper.assertValueEqual(AdventSchedule.day(helper.getLevel().getServer()), AdventSchedule.LAST_DAY, "all_open opens every day");
+			useBlock(helper, player, gift, ItemStack.EMPTY);
+			helper.assertTrue(present.countItem(ModItems.CANDY_CANE) == 4, "all_open should open the hidden present before its date");
 		});
 		helper.succeed();
 	}
