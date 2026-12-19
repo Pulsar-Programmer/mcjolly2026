@@ -18,7 +18,7 @@ Day 1 starts December 19, 2026 at 10 a.m. Eastern. Days 2–7 open at midnight E
 
 - At the Toymaker’s Workbench, put Peppermint Shards in the catalyst slot. Each advanced craft consumes one shard.
 - The Gift Wrapper previews the present that matches your wrapping paper. Put a sheet in the paper slot to choose a color. If the slot is empty, **Wrap gift** uses the first wrapping paper in your inventory.
-- In the Gift Wrapper, enter a Minecraft username before clicking **Wrap gift** to lock the placed present to that player. Leave the name blank or use a label with spaces for a public gift. Anvils still work too.
+- In the Gift Wrapper, enter a Minecraft username before clicking **Wrap gift** to lock the placed present to that player. Leave the name blank or use a label with spaces for a public gift. Anvils still work too. Whoever placed a locked gift, and any player in Creative, can still break it.
 - For redstone wrapping, put Wrapping Paper in the paper slot, close the menu and press a button. The wrapper packs the entire grid into one unnamed present in the paper’s color using one sheet. Hoppers feed gifts into slot 1 and paper into slot 3, and extract the result from slot 2 below.
 - Use a harness on a tamed reindeer you own, then use it on the sleigh. A sleigh pulls up to nine reindeer, as many as Santa's own team. A red-nosed reindeer leads out front, whatever the hitch order, while the rest run in pairs. Sneak-click the sleigh to open an attached Gift Sack. Sneak-click with shears to unhitch the most recently hitched reindeer.
 - The first two reindeer each add 45% to speed on snow and ice. Each one after that adds 8%, so a full team of nine adds 146%.
@@ -26,7 +26,7 @@ Day 1 starts December 19, 2026 at 10 a.m. Eastern. Days 2–7 open at midnight E
 - Apply Stardust to a sleigh with a red-nosed reindeer. Hold jump to take off and climb, look up or down to set your pitch, and hold back to descend. Santa’s outfit boosts flight speed.
 - After dark on Christmas Eve, place the milk-and-cookies plate within five blocks of a Chimney, Fireplace Brick and Cozy spruce. Return on Christmas Day to meet Santa. Leave three blocks of headroom for him.
 - Santa greets each visitor by name and hands out a candy cane or gingerbread cookie, at most once every two minutes per player. Every ten seconds he gives nearby players Regeneration and heals nearby reindeer and elves. He rings his bell to knock back monsters within five blocks. Anyone who hits him gets a lump of Cursed Coal.
-- On Advent Day 7, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by. Rudolph leads Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen. Santa calls the roll from *A Visit from St. Nicholas* and tosses six Golden Presents toward the nearest player below. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
+- On Advent Day 7, stand under open sky in any Overworld biome for a 1-in-90 chance each second of Santa flying by. Rudolph leads Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen. Santa calls the roll from *A Visit from St. Nicholas* and tosses six Golden Presents toward the nearest player below, then flies home. Each player can trigger one flight per Minecraft day, resetting at dawn. Milk and cookies count separately.
 
 ### Holiday exploration
 

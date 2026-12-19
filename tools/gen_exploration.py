@@ -440,7 +440,7 @@ def loot(name, supplies, maps=()):
             'type': 'minecraft:item', 'name': 'minecraft:map',
             'modifier': [{
                 'type': 'minecraft:exploration_map', 'decoration': 'minecraft:red_x',
-                'destination': '#xmasjolly26:' + destination, 'skip_existing_chunks': False, 'zoom': 2, 'search_radius': 16,
+                'destination': 'xmasjolly26:' + destination, 'skip_existing_chunks': False, 'zoom': 2, 'search_radius': 16,
             }, {'type': 'minecraft:filtered', 'item_filter': {'predicates': {'minecraft:map_id': {}}},
                 'on_fail': {'type': 'minecraft:discard'}}],
         } for destination in maps]})

@@ -76,6 +76,7 @@ public final class ModEntities {
 	}
 
 	public static void initialize() {
+		SleighEntity.initialize();
 	}
 
 	private static final class DelayedItem implements Supplier<Item> {

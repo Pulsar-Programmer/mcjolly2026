@@ -52,6 +52,10 @@ public final class WishCatalog {
 			"repeating_command_block", "spawner", "structure_block", "structure_void", "suspicious_gravel",
 			"suspicious_sand", "test_block", "test_instance_block", "trial_spawner", "vault");
 
+	/** Quest rewards and Santa's own Golden Present stay earned, never wished for. */
+	private static final Set<String> NOT_WISHABLE = Set.of(
+			"golden_present", "lost_sack", "christmas_parcel", "festive_harness", "sleigh_bell");
+
 	public record Gift(ItemStack sample, String key, int price, int limit) {
 		public Item item() { return sample.getItem(); }
 		public String name() { return key.substring(key.indexOf(':') + 1).replace('_', ' '); }
@@ -99,8 +103,14 @@ public final class WishCatalog {
 			case "beacon", "nether_star", "mace", "heavy_core", "miracle_bell", "north_star_staff", "starlight_blade" -> 150;
 			case "trident", "totem_of_undying", "enchanted_golden_apple", "dragon_head", "end_crystal" -> 80;
 			case "diamond_block" -> 140;
-			case "diamond_chestplate" -> 120;
-			case "diamond_leggings" -> 105;
+			case "diamond_chestplate", "cryo_chestplate" -> 120;
+			case "diamond_leggings", "cryo_leggings" -> 105;
+			case "cryo_helmet" -> 75;
+			case "cryo_boots" -> 60;
+			case "cryo_ingot" -> 30;
+			case "gingerbread_golem_kit", "nutcracker_kit" -> 20;
+			case "holiday_stocking" -> 4;
+			case "starlight_carrot" -> 12;
 			case "diamond_helmet", "diamond_horse_armor", "diamond_nautilus_armor" -> 75;
 			case "diamond_boots", "heart_of_the_sea", "conduit", "wither_skeleton_skull", "santa_hat",
 					"santa_coat", "santa_pants", "santa_boots", "golden_bell", "enchanted_book" -> 60;
@@ -136,7 +146,8 @@ public final class WishCatalog {
 			if (!id.getNamespace().equals("minecraft") && !id.getNamespace().equals(ChristmasMod.MOD_ID)
 					&& !item.getDefaultInstance().is(EXTRA_GIFTS)) continue;
 			if (!item.isEnabled(level.enabledFeatures()) || item instanceof SpawnEggItem || path.endsWith("_spawn_egg")
-					|| path.startsWith("infested_") || UNOBTAINABLE.contains(path)) continue;
+					|| path.startsWith("infested_") || UNOBTAINABLE.contains(path)
+					|| (id.getNamespace().equals(ChristmasMod.MOD_ID) && NOT_WISHABLE.contains(path))) continue;
 			// Component-bearing items get real survival variants below, never an empty potion or book.
 			if (item == Items.POTION || item == Items.LINGERING_POTION || item == Items.SPLASH_POTION
 					|| item == Items.TIPPED_ARROW || item == Items.ENCHANTED_BOOK || item == Items.GOAT_HORN
