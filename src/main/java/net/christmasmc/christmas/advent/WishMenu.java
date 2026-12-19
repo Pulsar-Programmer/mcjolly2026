@@ -61,7 +61,7 @@ public final class WishMenu extends AbstractContainerMenu {
 
 	static void open(AdventEntities.Santa santa, ServerPlayer player, InteractionHand hand) {
 		if (!AdventSchedule.unlocked(player.level(), AdventSchedule.LAST_DAY)) {
-			player.sendSystemMessage(Component.literal("Santa grants wishes on Christmas Day."), true);
+			player.sendSystemMessage(Component.literal("Santa grants wishes on " + AdventSchedule.settings().dateLabel(AdventSchedule.LAST_DAY) + "."), true);
 			return;
 		}
 		if (claimed(player)) {

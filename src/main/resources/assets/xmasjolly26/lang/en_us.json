@@ -299,5 +299,5 @@
   "exploration.xmasjolly26.direction_east": "east",
   "exploration.xmasjolly26.direction_south": "south",
   "exploration.xmasjolly26.direction_west": "west",
-  "exploration.xmasjolly26.locked": "Opens December %s · %s"
+  "exploration.xmasjolly26.locked": "Opens %s · %s"
 }

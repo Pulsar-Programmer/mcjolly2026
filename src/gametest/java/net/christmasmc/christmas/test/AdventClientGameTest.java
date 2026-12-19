@@ -177,8 +177,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 			check(reopened.getServer().computeOnServer(server -> WishMenu.claimed(reopened.getConnection().getServerPlayer())),
 					"Reopening the world must retain the Christmas wish");
 			reopened.getServer().runCommand("christmas day auto");
-			int expected = AdventSchedule.dayForDateTime(java.time.LocalDateTime.now(java.time.ZoneId.of(
-					System.getProperty("christmas.timezone", "America/New_York"))), Integer.getInteger("christmas.year", 2026));
+			int expected = AdventSchedule.settings().today();
 			check(reopened.getServer().computeOnServer(server -> AdventSchedule.day(server) == expected),
 					"Auto must restore the configured calendar");
 		}

@@ -4,8 +4,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Month;
-import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +12,9 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.registry.ModSounds;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.*;
 import net.minecraft.commands.Commands;
@@ -37,11 +37,11 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class AdventSchedule extends SavedData {
 	public static final int LAST_DAY = 7;
+	/** The default opening: December 19 at 10:00. Servers can move it in config/xmasjolly26.properties. */
 	public static final int START_DAY = 19;
 	public static final int START_HOUR = 10;
 	private static final int AUTO = -1;
-	private static final ZoneId ZONE = ZoneId.of(System.getProperty("christmas.timezone", "America/New_York"));
-	private static final int YEAR = Integer.getInteger("christmas.year", 2026);
+	private static volatile AdventSettings settings = AdventSettings.defaults();
 	private static final Map<String, Integer> ITEMS = new HashMap<>();
 	private static final Map<String, Integer> ADVANCEMENTS = new HashMap<>();
 	private static final String[] TITLES = new String[LAST_DAY + 1];
@@ -77,21 +77,30 @@ public final class AdventSchedule extends SavedData {
 		return server.getDataStorage().computeIfAbsent(DATA);
 	}
 
+	/** The schedule the server loaded from its config file. */
+	public static AdventSettings settings() {
+		return settings;
+	}
+
+	/** Replaces the loaded schedule until the next server start. Game tests use this. */
+	public static void configure(AdventSettings replacement) {
+		settings = java.util.Objects.requireNonNull(replacement);
+	}
+
+	/** The day on a date under the default December 19 schedule for that year. */
 	public static int dayForDate(LocalDate date, int year) {
-		if (date.isBefore(LocalDate.of(year, Month.DECEMBER, START_DAY))) return 0;
-		if (!date.isBefore(LocalDate.of(year, Month.DECEMBER, 25))) return LAST_DAY;
-		return date.getDayOfMonth() - (START_DAY - 1);
+		return AdventSettings.forYear(year).dayAt(date.atTime(java.time.LocalTime.MAX));
 	}
 
 	public static int dayForDateTime(LocalDateTime dateTime, int year) {
-		if (dateTime.isBefore(LocalDateTime.of(year, Month.DECEMBER, START_DAY, START_HOUR, 0))) return 0;
-		return dayForDate(dateTime.toLocalDate(), year);
+		return AdventSettings.forYear(year).dayAt(dateTime);
 	}
 
+	/** The active day: an operator's /christmas day override if one is saved, otherwise the configured schedule. */
 	public static int day(MinecraftServer server) {
 		var schedule = state(server);
 		if (schedule.override != AUTO) return schedule.override;
-		return dayForDateTime(LocalDateTime.now(ZONE), YEAR);
+		return settings.today();
 	}
 
 	public static boolean unlocked(Level level, int minimumDay) {
@@ -101,7 +110,7 @@ public final class AdventSchedule extends SavedData {
 	public static String title(int day) { return TITLES[day]; }
 
 	public static Component opensOn(int day) {
-		return Component.translatable("exploration.xmasjolly26.locked", day + (START_DAY - 1), title(day));
+		return Component.translatable("exploration.xmasjolly26.locked", settings.dateLabel(day), title(day));
 	}
 
 	public static int itemDay(Identifier id) {
@@ -156,6 +165,10 @@ public final class AdventSchedule extends SavedData {
 
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.TRIGGER_TYPES, ChristmasMod.id("advent_day"), DAY_TRIGGER);
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			configure(AdventSettings.load(FabricLoader.getInstance().getConfigDir().resolve(AdventSettings.FILE)));
+			ChristmasMod.LOGGER.info("Advent schedule: {}", settings.describe());
+		});
 		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ChristmasMod.id("advent_day"), AdventLootCondition.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DayPayload.TYPE, DayPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -175,7 +188,7 @@ public final class AdventSchedule extends SavedData {
 						crafting.slotsChanged(crafting.getInputGridSlots().getFirst().container);
 					if (player.containerMenu != player.inventoryMenu && day < previous) player.closeContainer();
 					if (previous >= 0 && day > previous) {
-						player.sendSystemMessage(Component.literal("December " + (day + (START_DAY - 1)) + " • " + TITLES[day]), true);
+						player.sendSystemMessage(Component.literal(settings.dateLabel(day) + " • " + TITLES[day]), true);
 						player.playSound(ModSounds.JINGLE, 1, 1);
 					}
 				}
@@ -202,7 +215,9 @@ public final class AdventSchedule extends SavedData {
 
 	private static int report(net.minecraft.commands.CommandSourceStack source) {
 		int day = day(source.getServer());
-		source.sendSuccess(() -> Component.literal(day == 0 ? "Advent opens December " + START_DAY + " at " + START_HOUR + ":00 (" + ZONE + ")."
+		var current = settings;
+		source.sendSuccess(() -> Component.literal(day == 0
+				? "Advent opens " + current.dateLabel(1) + " at " + current.start().toLocalTime() + " (" + current.zone().getId() + ")."
 				: "Advent day " + day + " • " + TITLES[day]), false);
 		return day;
 	}
@@ -216,13 +231,15 @@ public final class AdventSchedule extends SavedData {
 		}).toList();
 		player.resetRecipes(locked);
 		player.awardRecipes(open);
-		if (ServerPlayNetworking.canSend(player, DayPayload.TYPE)) ServerPlayNetworking.send(player, new DayPayload(day));
+		if (ServerPlayNetworking.canSend(player, DayPayload.TYPE))
+			ServerPlayNetworking.send(player, new DayPayload(day, day > 0 ? settings.dateLabel(day) : ""));
 	}
 
-	public record DayPayload(int day) implements CustomPacketPayload {
+	/** The active day and the date it stands for under the server's schedule, for the client's toast. */
+	public record DayPayload(int day, String date) implements CustomPacketPayload {
 		public static final Type<DayPayload> TYPE = new Type<>(ChristmasMod.id("advent_day"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, DayPayload> CODEC =
-				StreamCodec.composite(ByteBufCodecs.VAR_INT, DayPayload::day, DayPayload::new);
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, DayPayload::day, ByteBufCodecs.STRING_UTF8, DayPayload::date, DayPayload::new);
 		@Override public Type<DayPayload> type() { return TYPE; }
 	}
 }

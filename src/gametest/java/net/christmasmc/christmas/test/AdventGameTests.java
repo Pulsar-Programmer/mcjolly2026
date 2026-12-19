@@ -8,6 +8,7 @@ import net.christmasmc.christmas.ChristmasMod;
 import net.christmasmc.christmas.advent.AdventContent;
 import net.christmasmc.christmas.advent.AdventEntities;
 import net.christmasmc.christmas.advent.AdventSchedule;
+import net.christmasmc.christmas.advent.AdventSettings;
 import net.christmasmc.christmas.advent.AdventStorage;
 import net.christmasmc.christmas.advent.ToymakerMenu;
 import net.christmasmc.christmas.advent.GiftWrapperMenu;
@@ -88,6 +89,86 @@ public class AdventGameTests {
 			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
 					"Moving the server clock back should relock the recipe");
 		} finally {
+			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void configuredScheduleShiftsOrOpensEveryDay(GameTestHelper helper) {
+		var utc = java.time.ZoneId.of("UTC");
+		var shifted = new AdventSettings(false, LocalDateTime.of(2026, 12, 28, 18, 0), utc);
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2026, 12, 28, 17, 59)), 0, "Before the moved opening");
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2026, 12, 28, 18, 0)), 1, "At the moved opening");
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2026, 12, 29, 0, 0)), 2, "Next midnight");
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2027, 1, 1, 12, 0)), 5, "Across the new year");
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2027, 1, 3, 0, 0)), AdventSchedule.LAST_DAY, "Last day");
+		helper.assertValueEqual(shifted.dayAt(LocalDateTime.of(2027, 3, 1, 0, 0)), AdventSchedule.LAST_DAY, "Stays open afterwards");
+		helper.assertValueEqual(shifted.dateLabel(1), "December 28", "Day 1 label");
+		helper.assertValueEqual(shifted.dateLabel(5), "January 1", "Day 5 label");
+		helper.assertValueEqual(AdventSettings.forYear(2026).dateLabel(AdventSchedule.LAST_DAY), "December 25", "Default last day");
+
+		var open = new AdventSettings(true, LocalDateTime.of(2099, 1, 1, 0, 0), utc);
+		helper.assertValueEqual(open.dayAt(LocalDateTime.of(2026, 1, 1, 0, 0)), AdventSchedule.LAST_DAY, "all_open ignores dates");
+
+		var defaults = AdventSettings.defaults();
+		var properties = new java.util.Properties();
+		helper.assertValueEqual(AdventSettings.parse(properties, defaults), defaults, "An empty file keeps the default schedule");
+		properties.setProperty("mode", " ALL_OPEN ");
+		var parsed = AdventSettings.parse(properties, defaults);
+		helper.assertTrue(parsed.allOpen() && parsed.start().equals(defaults.start()), "mode alone switches to all_open");
+		properties.setProperty("mode", "daily");
+		properties.setProperty("start_date", "2027-01-05");
+		properties.setProperty("start_hour", "7");
+		properties.setProperty("timezone", "Europe/London");
+		helper.assertValueEqual(AdventSettings.parse(properties, defaults),
+				new AdventSettings(false, LocalDateTime.of(2027, 1, 5, 7, 0), java.time.ZoneId.of("Europe/London")), "Every key is read");
+		for (String[] bad : new String[][] {{"mode", "weekly"}, {"start_hour", "24"}, {"start_date", "Dec 19"}, {"timezone", "Mars/Olympus"}}) {
+			var broken = new java.util.Properties();
+			broken.setProperty(bad[0], bad[1]);
+			boolean rejected = false;
+			try {
+				AdventSettings.parse(broken, defaults);
+			} catch (IllegalArgumentException | java.time.DateTimeException expected) {
+				// The loader logs this and falls back to the defaults.
+				rejected = true;
+			}
+			helper.assertTrue(rejected, bad[0] + "=" + bad[1] + " should be rejected");
+		}
+
+		try {
+			var dir = java.nio.file.Files.createTempDirectory("xmasjolly26-config");
+			var file = dir.resolve(AdventSettings.FILE);
+			helper.assertValueEqual(AdventSettings.load(file), defaults, "A missing file loads the defaults");
+			helper.assertTrue(java.nio.file.Files.exists(file), "A missing file is written with the defaults");
+			AdventSettings.write(file, shifted);
+			helper.assertValueEqual(AdventSettings.load(file), shifted, "A written file reads back the same schedule");
+			java.nio.file.Files.writeString(file, "mode=sometimes\n");
+			helper.assertValueEqual(AdventSettings.load(file), defaults, "A broken file falls back to the defaults");
+		} catch (java.io.IOException error) {
+			throw new AssertionError(error);
+		}
+
+		var server = helper.getLevel().getServer();
+		var level = helper.getLevel();
+		var previous = AdventSchedule.settings();
+		var input = CraftingInput.of(2, 2, List.of(new ItemStack(Items.CRAFTING_TABLE), new ItemStack(AdventContent.WORKSHOP_COIN),
+				new ItemStack(ModBlocks.GINGERBREAD_BLOCK), ItemStack.EMPTY));
+		try {
+			AdventSchedule.setOverride(server, -1);
+			AdventSchedule.configure(new AdventSettings(false, java.time.LocalDate.now(utc).minusDays(1).atStartOfDay(), utc));
+			helper.assertValueEqual(AdventSchedule.day(server), 2, "A start date yesterday makes today day 2");
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isPresent(), "Day 2 recipes open");
+			helper.assertFalse(AdventSchedule.unlocked(level, 3), "Day 3 stays locked");
+			AdventSchedule.configure(new AdventSettings(false, java.time.LocalDate.now(utc).plusDays(10).atStartOfDay(), utc));
+			helper.assertValueEqual(AdventSchedule.day(server), 0, "A start date ahead closes the calendar");
+			helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(), "Recipes relock before the start");
+			AdventSchedule.configure(open);
+			helper.assertTrue(AdventSchedule.unlocked(level, AdventSchedule.LAST_DAY), "all_open unlocks the last day");
+			AdventSchedule.setOverride(server, 1);
+			helper.assertValueEqual(AdventSchedule.day(server), 1, "An operator's /christmas day still wins over the setting");
+		} finally {
+			AdventSchedule.configure(previous);
 			AdventSchedule.setOverride(server, AdventSchedule.LAST_DAY);
 		}
 		helper.succeed();
