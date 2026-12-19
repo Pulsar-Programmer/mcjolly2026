@@ -102,8 +102,6 @@ SHAPED = {
 
 def loot(name, result, day, tool=False):
     entry = {'type': 'minecraft:item', 'name': christmas(result)}
-    if result == 'golden_present':
-        entry['functions'] = [{'function': 'minecraft:set_components', 'components': SPENT_PRESENT}]
     conditions = [{'type': 'minecraft:survives_explosion'}, {'type': 'xmasjolly26:advent_day', 'min_day': day}]
     if tool:
         conditions.append({'type': 'minecraft:match_tool', 'predicate': {'items': '#minecraft:pickaxes'}})

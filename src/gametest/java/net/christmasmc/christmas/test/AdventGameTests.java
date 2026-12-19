@@ -258,7 +258,8 @@ public class AdventGameTests {
 		var input = CraftingInput.of(3, 1, List.of(new ItemStack(AdventContent.GOLD_WRAPPING_PAPER),
 				new ItemStack(AdventContent.RIBBON), new ItemStack(Items.CHEST)));
 		var crafted = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value().assemble(input);
-		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && isSpent(crafted), "A crafted Golden Present should be an empty box");
+		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && isSpent(crafted),
+				"A crafted Golden Present should be an empty box, got " + crafted.getComponentsPatch());
 		var gift = AdventStorage.rarePresent(level).get(DataComponents.CONTAINER).itemCopies().toList();
 		helper.assertTrue(gift.size() == 2 && gift.getFirst().is(AdventContent.WORKSHOP_COIN),
 				"Santa's Golden Present should carry its coins and gem");

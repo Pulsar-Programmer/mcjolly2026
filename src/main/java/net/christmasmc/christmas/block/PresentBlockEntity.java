@@ -40,6 +40,12 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	public static final int SIZE = 27;
 	/** Custom data key on a Golden Present item that was crafted or broken, so it never rolls its reward again. */
 	public static final String SPENT = "xmasjolly26_spent";
+
+	public static void markSpent(ItemStack stack) {
+		var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+		tag.putBoolean(SPENT, true);
+		stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+	}
 	private final NonNullList<ItemStack> items;
 	private String recipient = "";
 	private String placedBy = "";
