@@ -237,7 +237,7 @@ public class AdventGameTests {
 
 		// Breaking it marks the dropped present as spent, so placing it again never refills it.
 		present.clearContent();
-		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present);
+		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present, null, ItemStack.EMPTY);
 		helper.assertTrue(drops.size() == 1 && drops.getFirst().has(DataComponents.CONTAINER),
 				"A broken Golden Present should drop as a spent box");
 		helper.setBlock(POS, Blocks.AIR);
