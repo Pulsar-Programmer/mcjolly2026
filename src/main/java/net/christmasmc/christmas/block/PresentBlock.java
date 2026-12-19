@@ -62,7 +62,6 @@ public class PresentBlock extends BaseEntityBlock {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PresentBlockEntity placed) placed.markPlacedFromItem();
 		if (!(placer instanceof ServerPlayer player) || !(level.getBlockEntity(pos) instanceof PresentBlockEntity present)
 				|| state.is(AdventContent.WRAPPER)) return;
 		String recipient = stack.get(AdventStorage.RECIPIENT);

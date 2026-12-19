@@ -105,12 +105,6 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		return !sealed() && (recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient));
 	}
 
-	/** Player-placed presents only hold what their item carried, so breaking and re-placing never rerolls loot. */
-	public void markPlacedFromItem() {
-		this.generatedLoot = true;
-		this.setChanged();
-	}
-
 	/** A stocking hung by a player waits for the next Minecraft day, so re-hanging it cannot refill it. */
 	public void markStockedToday(net.minecraft.world.level.Level level) {
 		this.lastStocked = Math.floorDiv(level.getOverworldClockTime(), 24_000);
@@ -157,7 +151,9 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (level instanceof ServerLevel server && !adventLoot.isEmpty()) prepareLoot(server);
+		// A Golden Present broken before anyone opened it spills its reward, since it drops as a spent box.
+		boolean unopenedGolden = state.is(AdventContent.GOLDEN_PRESENT) && !generatedLoot;
+		if (level instanceof ServerLevel server && (!adventLoot.isEmpty() || unopenedGolden)) prepareLoot(server);
 		super.preRemoveSideEffects(pos, state);
 	}
 
@@ -165,6 +161,8 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
 		this.recipient = components.getOrDefault(AdventStorage.RECIPIENT, "");
+		// An item that carries contents, even none, was already opened or crafted empty, so it never rolls Golden loot.
+		// A bare Golden Present (from an outpost chest or held from before) still opens with its reward.
 		var contents = components.get(DataComponents.CONTAINER);
 		if (contents != null) {
 			contents.copyInto(items);

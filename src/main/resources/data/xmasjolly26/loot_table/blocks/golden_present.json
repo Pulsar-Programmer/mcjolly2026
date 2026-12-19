@@ -6,7 +6,15 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "xmasjolly26:golden_present"
+          "name": "xmasjolly26:golden_present",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:container": []
+              }
+            }
+          ]
         }
       ],
       "condition": {

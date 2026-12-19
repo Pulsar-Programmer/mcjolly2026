@@ -224,12 +224,36 @@ public class AdventGameTests {
 	public void placedGoldenPresentNeverRerollsItsReward(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var player = helper.makeMockServerPlayerInLevel();
-		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
 		BlockPos pos = helper.absolutePos(POS);
-		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, new ItemStack(AdventContent.GOLDEN_PRESENT));
+
+		// A bare Golden Present, as found in outpost chests or already held, still opens with its reward.
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		var fresh = new ItemStack(AdventContent.GOLDEN_PRESENT);
 		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		present.applyComponentsFromItemStack(fresh);
+		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, fresh);
 		present.prepareLoot(level);
-		helper.assertTrue(present.isEmpty(), "A crafted or re-placed Golden Present must not refill itself");
+		helper.assertTrue(present.countItem(AdventContent.WORKSHOP_COIN) >= 4, "An outpost Golden Present should open with its coins");
+
+		// Breaking it marks the dropped present as spent, so placing it again never refills it.
+		present.clearContent();
+		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present);
+		helper.assertTrue(drops.size() == 1 && drops.getFirst().has(DataComponents.CONTAINER),
+				"A broken Golden Present should drop as a spent box");
+		helper.setBlock(POS, Blocks.AIR);
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		var replaced = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		replaced.applyComponentsFromItemStack(drops.getFirst());
+		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, drops.getFirst());
+		replaced.prepareLoot(level);
+		helper.assertTrue(replaced.isEmpty(), "A re-placed Golden Present must not refill itself");
+
+		// Crafted ones are empty boxes, and Santa's carry their coins and gem.
+		var input = CraftingInput.of(3, 1, List.of(new ItemStack(AdventContent.GOLD_WRAPPING_PAPER),
+				new ItemStack(AdventContent.RIBBON), new ItemStack(Items.CHEST)));
+		var crafted = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value().assemble(input);
+		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && crafted.has(DataComponents.CONTAINER)
+				&& crafted.get(DataComponents.CONTAINER).itemCopies().toList().isEmpty(), "A crafted Golden Present should be an empty box");
 		var gift = AdventStorage.rarePresent(level).get(DataComponents.CONTAINER).itemCopies().toList();
 		helper.assertTrue(gift.size() == 2 && gift.getFirst().is(AdventContent.WORKSHOP_COIN),
 				"Santa's Golden Present should carry its coins and gem");
