@@ -235,7 +235,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 				check(elves.size() == 2, "Expected both outpost elves, found " + elves);
 				var gift = (PresentBlockEntity) level.getBlockEntity(giftPos);
 				gift.prepareLoot(level);
-				check(!gift.isEmpty(), "Expected loot in the same present on day 11");
+				check(!gift.isEmpty(), "Expected loot in the same present on day 6");
 			});
 		}
 	}
@@ -420,7 +420,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		context.getInput().pressKey(options -> options.keyUse);
 		server.waitFor(s -> s.overworld().getBlockState(plate).is(AdventContent.MILK_AND_COOKIES));
 		check(server.computeOnServer(s -> s.overworld().getEntities(AdventEntities.SANTA, santa -> true).isEmpty()),
-				"Preparing the plate on day 12 must not bring Santa early");
+				"Preparing the plate on day 6 must not bring Santa early");
 
 		server.runCommand("christmas day 7");
 		server.waitFor(s -> s.overworld().getBlockState(plate).isAir()
@@ -580,7 +580,7 @@ public class AdventClientGameTest implements FabricClientGameTest {
 		server.waitFor(s -> AdventWorld.blizzard(s.overworld(), water) && s.overworld().getBlockState(water).is(Blocks.ICE));
 		server.runOnServer(s -> s.overworld().setBlockAndUpdate(water, Blocks.STONE.defaultBlockState()));
 		server.runCommand("time set noon");
-		server.runCommand("christmas day 11");
+		server.runCommand("christmas day 6");
 		server.runCommand("tp @a " + (center.getX() + .5) + " 56 " + (center.getZ() + .5));
 		server.waitFor(s -> AdventSchedule.earned(connection.getServerPlayer(), "secret_of_the_north"));
 
