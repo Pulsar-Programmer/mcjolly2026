@@ -111,11 +111,11 @@ public final class HolidayExploration {
 			if (tags.contains("christmas.outpost")) {
 				AdventWorld.rememberOutpost(level, marker.blockPosition());
 				marker.discard();
-			} else if (day >= POST_DAY && tags.contains("christmas.village_elf")) {
+			} else if (AdventSchedule.open(day, POST_DAY) && tags.contains("christmas.village_elf")) {
 				spawnResident(level, marker, ModEntities.ELF);
-			} else if (day >= RESCUE_DAY && tags.contains("christmas.rescue_spawn")) {
+			} else if (AdventSchedule.open(day, RESCUE_DAY) && tags.contains("christmas.rescue_spawn")) {
 				spawnResident(level, marker, ModEntities.REINDEER);
-			} else if (day >= OUTPOST_DAY) {
+			} else if (AdventSchedule.open(day, OUTPOST_DAY)) {
 				if (tags.contains("christmas.outpost_guard")) {
 					spawnResident(level, marker, AdventEntities.NUTCRACKER);
 				} else if (tags.contains("christmas.outpost_baker") || tags.contains("christmas.outpost_tinker")) {

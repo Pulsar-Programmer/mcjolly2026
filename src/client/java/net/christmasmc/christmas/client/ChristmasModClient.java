@@ -72,7 +72,7 @@ public class ChristmasModClient implements ClientModInitializer {
 			adventDay = payload.day();
 			if (previous >= 0 && adventDay > previous) {
 				SystemToast.add(context.client().gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
-						Component.literal(payload.date()), Component.literal(AdventSchedule.title(adventDay)));
+						Component.literal(payload.date()), Component.literal(payload.title()));
 			}
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> adventDay = -1);

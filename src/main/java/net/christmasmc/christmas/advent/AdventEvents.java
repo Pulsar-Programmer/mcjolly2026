@@ -126,7 +126,7 @@ public final class AdventEvents {
 			if (server.getTickCount() % 20 != 0) return;
 			int day = AdventSchedule.day(server);
 			for (var player : server.getPlayerList().getPlayers()) {
-				if (!player.isSpectator() && day > 0) tickPlayer(player, day);
+				if (!player.isSpectator()) tickPlayer(player, day);
 			}
 		});
 	}
@@ -151,7 +151,7 @@ public final class AdventEvents {
 				return InteractionResult.SUCCESS;
 			}
 		}
-		if (state.is(AdventContent.WORKBENCH) && day >= 2) {
+		if (state.is(AdventContent.WORKBENCH) && AdventSchedule.open(day, 2)) {
 			AdventSchedule.progress(player, "north_pole_economy", "bench");
 		}
 		if (held.is(AdventContent.NUTCRACKER_KIT) || held.is(AdventContent.GINGERBREAD_GOLEM_KIT)) {
@@ -202,9 +202,9 @@ public final class AdventEvents {
 	}
 
 	private static ItemStack tinkerOffer(int day, int tier) {
-		if (day >= 6 && tier >= 3) return new ItemStack(AdventContent.STARDUST);
-		if (day >= 4 && tier >= 2) return new ItemStack(AdventContent.CRYO_INGOT);
-		if (day >= 4) return new ItemStack(AdventContent.REINDEER_HARNESS);
+		if (AdventSchedule.open(day, 6) && tier >= 3) return new ItemStack(AdventContent.STARDUST);
+		if (AdventSchedule.open(day, 4) && tier >= 2) return new ItemStack(AdventContent.CRYO_INGOT);
+		if (AdventSchedule.open(day, 4)) return new ItemStack(AdventContent.REINDEER_HARNESS);
 		return new ItemStack(AdventContent.PEPPERMINT_SHARD, 2);
 	}
 
@@ -232,19 +232,19 @@ public final class AdventEvents {
 
 	private static void tickPlayer(ServerPlayer player, int day) {
 		ServerLevel level = player.level();
-		if (day >= 2 && cozyTree(level, player.blockPosition(), 5)) {
+		if (AdventSchedule.open(day, 2) && cozyTree(level, player.blockPosition(), 5)) {
 			player.addEffect(new MobEffectInstance(AdventContent.COZY, 65, 0, true, false));
 			AdventSchedule.progress(player, "o_christmas_tree", "cozy");
 		}
-		if (day >= 2 && player.getInventory().countItem(AdventContent.WORKSHOP_COIN) >= 16)
+		if (AdventSchedule.open(day, 2) && player.getInventory().countItem(AdventContent.WORKSHOP_COIN) >= 16)
 			AdventSchedule.progress(player, "north_pole_economy", "coins");
-		if (day >= 3 && player.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.ANTLER_CROWN)
+		if (AdventSchedule.open(day, 3) && player.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.ANTLER_CROWN)
 				&& (level.getBlockState(player.getOnPos()).is(BlockTags.SNOW) || level.getBlockState(player.blockPosition()).is(BlockTags.SNOW)))
 			player.addEffect(new MobEffectInstance(MobEffects.SPEED, 45, 0, true, false));
-		if (day >= 4 && player.onGround() && player.getItemBySlot(EquipmentSlot.FEET).is(AdventContent.CRYO_BOOTS))
+		if (AdventSchedule.open(day, 4) && player.onGround() && player.getItemBySlot(EquipmentSlot.FEET).is(AdventContent.CRYO_BOOTS))
 			AdventTools.freezeWater(level, player.blockPosition().below(), 2, true);
-		if (day >= 5 && naughtiness(player) >= 25 && level.isDarkOutside() && level.getGameTime() >= player.getAttachedOrElse(NEXT_AMBUSH, 0L)) {
-			boolean rex = day == AdventSchedule.LAST_DAY && naughtiness(player) >= 65 && !player.getAttachedOrElse(REX_SEEN, false);
+		if (AdventSchedule.open(day, 5) && naughtiness(player) >= 25 && level.isDarkOutside() && level.getGameTime() >= player.getAttachedOrElse(NEXT_AMBUSH, 0L)) {
+			boolean rex = AdventSchedule.open(day, AdventSchedule.LAST_DAY) && naughtiness(player) >= 65 && !player.getAttachedOrElse(REX_SEEN, false);
 			var type = rex ? AdventEntities.REX : net.christmasmc.christmas.registry.ModEntities.KRAMPUS;
 			player.setAttached(NEXT_AMBUSH, level.getGameTime() + 20 * 180);
 			if (level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL) {
@@ -256,7 +256,7 @@ public final class AdventEvents {
 				}
 			}
 		}
-		if (day == AdventSchedule.LAST_DAY) {
+		if (AdventSchedule.open(day, AdventSchedule.LAST_DAY)) {
 			if (player.getItemBySlot(EquipmentSlot.HEAD).is(AdventContent.SANTA_HAT)
 					&& player.getItemBySlot(EquipmentSlot.CHEST).is(AdventContent.SANTA_COAT)) {
 				player.addEffect(new MobEffectInstance(MobEffects.LUCK, 65, 0, true, false));

@@ -20,6 +20,6 @@ public final class AdventDayTrigger extends SimpleCriterionTrigger<AdventDayTrig
 	@Override public Codec<Instance> codec() { return Instance.CODEC; }
 
 	public void fire(ServerPlayer player, int day) {
-		this.trigger(player, instance -> day >= instance.minDay());
+		this.trigger(player, instance -> AdventSchedule.open(day, instance.minDay()));
 	}
 }
