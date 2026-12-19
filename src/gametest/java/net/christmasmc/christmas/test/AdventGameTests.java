@@ -239,7 +239,8 @@ public class AdventGameTests {
 		present.clearContent();
 		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present, null, ItemStack.EMPTY);
 		helper.assertTrue(drops.size() == 1 && drops.getFirst().has(DataComponents.CONTAINER),
-				"A broken Golden Present should drop as a spent box");
+				"A broken Golden Present should drop as a spent box, got " + drops + " with "
+						+ drops.stream().map(ItemStack::getComponentsPatch).toList());
 		helper.setBlock(POS, Blocks.AIR);
 		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
 		var replaced = helper.getBlockEntity(POS, PresentBlockEntity.class);
