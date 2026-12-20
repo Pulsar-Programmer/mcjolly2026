@@ -4,9 +4,15 @@
 name: build
 on: [pull_request, push, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      minecraft: ${{ steps.release.outputs.minecraft }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -19,10 +25,65 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: Resolve release tag
+        id: release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          version=${GITHUB_REF_NAME#v}
+          if [[ ! "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+([+][0-9.]+)?$ || -z "$minecraft" ]]; then
+            echo "::error::Expected vX.Y.Z or vX.Y.Z+$minecraft"
+            exit 1
+          fi
+          if [[ "$version" != *+* ]]; then
+            version="$version+$minecraft"
+          elif [[ "${version#*+}" != "$minecraft" ]]; then
+            echo "::error::Tag must target Minecraft $minecraft"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
       - name: build and run game tests
-        run: ./gradlew build
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            ./gradlew build "-Pmod_version=$RELEASE_VERSION"
+            jar="build/libs/christmas-mod-$RELEASE_VERSION.jar"
+            unzip -p "$jar" fabric.mod.json | jq -e --arg v "$RELEASE_VERSION" '.version == $v'
+          else
+            ./gradlew build
+          fi
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: christmas-mod
           path: build/libs/
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: christmas-mod
+          path: build/libs
+      - name: Publish tested JAR to GitHub and Modrinth
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3
+        with:
+          github-token: ${{ github.token }}
+          github-tag: ${{ github.ref_name }}
+          github-generate-changelog: true
+          modrinth-id: ldzESpEJ
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-dependencies: P7dR8mSH(required)
+          modrinth-featured: true
+          files: build/libs/christmas-mod-${{ needs.build.outputs.version }}.jar
+          name: Christmas Jolly 2026 • ${{ needs.build.outputs.version }}
+          version: ${{ needs.build.outputs.version }}
+          version-type: release
+          loaders: fabric
+          game-versions: ${{ needs.build.outputs.minecraft }}

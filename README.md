@@ -214,3 +214,9 @@ python3 gen_sounds.py     # .ogg sounds
 python3 gen_advent.py ~/.gradle/caches/fabric-loom/26.4.1/minecraft-client.jar
 python3 gen_exploration.py # landmark templates, worldgen and exploration loot
 ```
+
+## Publishing a Fabric release
+
+Push a new tag such as `v1.0.1+26.4.1` on a commit containing the release workflow. The Minecraft suffix must match `minecraft_version` in `gradle.properties`. A short tag such as `v1.0.1` adds that suffix automatically to the mod version. Choose one tag form per release.
+
+GitHub Actions builds with the tagged version, runs server game tests and checks the version inside the JAR. After those checks pass, it publishes the same JAR to GitHub Releases and Modrinth with Fabric API required. Each tag targets one Minecraft version. Branch pushes, pull requests and manual builds skip publishing.
