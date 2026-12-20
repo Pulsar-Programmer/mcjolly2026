@@ -100,6 +100,17 @@ public class ExplorationGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void explorerMapLootTablesLoad(GameTestHelper helper) {
+		var tables = helper.getLevel().getServer().reloadableRegistries();
+		for (String name : List.of("gingerbread_cabin", "holiday_village")) {
+			var table = tables.getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ChristmasMod.id("chests/" + name)));
+			helper.assertTrue(table != net.minecraft.world.level.storage.loot.LootTable.EMPTY,
+					"The " + name + " barrel loot table should load");
+		}
+		helper.succeed();
+	}
+
 	@GameTest(structure = "xmasjolly26:gingerbread_cabin")
 	public void cabinHasShelterAndSupplies(GameTestHelper helper) {
 		helper.assertBlockPresent(Blocks.ICICLE, new BlockPos(1, 3, 8));

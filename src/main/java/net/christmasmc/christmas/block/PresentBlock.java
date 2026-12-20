@@ -61,6 +61,16 @@ public class PresentBlock extends BaseEntityBlock {
 	}
 
 	@Override
+	protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+		var drops = super.getDrops(state, params);
+		// A broken Golden Present drops as a spent box, so placing it again never rolls its reward again.
+		if (state.is(AdventContent.GOLDEN_PRESENT)) {
+			for (var drop : drops) if (drop.is(asItem())) PresentBlockEntity.markSpent(drop);
+		}
+		return drops;
+	}
+
+	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
 		if (!(placer instanceof ServerPlayer player) || !(level.getBlockEntity(pos) instanceof PresentBlockEntity present)
 				|| state.is(AdventContent.WRAPPER)) return;
@@ -72,6 +82,7 @@ public class PresentBlock extends BaseEntityBlock {
 		}
 		if (!AdventStorage.validRecipient(recipient)) return;
 		present.setRecipient(recipient);
+		present.rememberPlacer(player);
 		if (!recipient.equalsIgnoreCase(player.getGameProfile().name())) {
 			AdventSchedule.progress(player, "signed_sealed_delivered", "wrap");
 			AdventEvents.reputation(player, -2);

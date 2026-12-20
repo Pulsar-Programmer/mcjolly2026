@@ -219,6 +219,71 @@ public class AdventGameTests {
 		});
 	}
 
+	private static boolean isSpent(ItemStack stack) {
+		var custom = stack.get(DataComponents.CUSTOM_DATA);
+		return custom != null && custom.copyTag().getBooleanOr(PresentBlockEntity.SPENT, false);
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void placedGoldenPresentNeverRerollsItsReward(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = helper.makeMockServerPlayerInLevel();
+		BlockPos pos = helper.absolutePos(POS);
+
+		// A bare Golden Present, as found in outpost chests or already held, still opens with its reward.
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		var fresh = new ItemStack(AdventContent.GOLDEN_PRESENT);
+		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		present.applyComponentsFromItemStack(fresh);
+		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, fresh);
+		present.prepareLoot(level);
+		helper.assertTrue(present.countItem(AdventContent.WORKSHOP_COIN) >= 4, "An outpost Golden Present should open with its coins");
+
+		// Breaking it marks the dropped present as spent, so placing it again never refills it.
+		present.clearContent();
+		var drops = Block.getDrops(level.getBlockState(pos), level, pos, present, null, ItemStack.EMPTY);
+		helper.assertTrue(drops.size() == 1 && isSpent(drops.getFirst()),
+				"A broken Golden Present should drop as a spent box, got " + drops + " with "
+						+ drops.stream().map(ItemStack::getComponentsPatch).toList());
+		helper.setBlock(POS, Blocks.AIR);
+		helper.setBlock(POS, AdventContent.GOLDEN_PRESENT);
+		var replaced = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		replaced.applyComponentsFromItemStack(drops.getFirst());
+		AdventContent.GOLDEN_PRESENT.setPlacedBy(level, pos, level.getBlockState(pos), player, drops.getFirst());
+		replaced.prepareLoot(level);
+		helper.assertTrue(replaced.isEmpty(), "A re-placed Golden Present must not refill itself");
+
+		// Crafted ones are empty boxes, and Santa's carry their coins and gem.
+		var input = CraftingInput.of(3, 1, List.of(new ItemStack(AdventContent.GOLD_WRAPPING_PAPER),
+				new ItemStack(AdventContent.RIBBON), new ItemStack(Items.CHEST)));
+		var crafted = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value().assemble(input);
+		helper.assertTrue(crafted.is(AdventContent.GOLDEN_PRESENT.asItem()) && isSpent(crafted),
+				"A crafted Golden Present should be an empty box, got " + crafted.getComponentsPatch());
+		var gift = AdventStorage.rarePresent(level).get(DataComponents.CONTAINER).itemCopies().toList();
+		helper.assertTrue(gift.size() == 2 && gift.getFirst().is(AdventContent.WORKSHOP_COIN),
+				"Santa's Golden Present should carry its coins and gem");
+		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	@GameTest
+	public void lockedPresentCanBeClearedByCreativeAndPlacer(GameTestHelper helper) {
+		helper.setBlock(POS, ModBlocks.RED_PRESENT);
+		var present = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		var placer = helper.makeMockServerPlayerInLevel();
+		var stranger = helper.makeMockServerPlayerInLevel();
+		placer.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		stranger.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		present.setRecipient("SomeoneElse");
+		present.rememberPlacer(placer);
+		helper.assertFalse(present.canBreak(stranger), "A stranger cannot break someone else's gift");
+		helper.assertTrue(present.canBreak(placer), "Whoever locked the gift can take it back");
+		stranger.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		helper.assertTrue(present.canBreak(stranger), "Creative players can always clear a present");
+		helper.succeed();
+	}
+
 	@SuppressWarnings("removal")
 	@GameTest
 	public void recipientLocksAndConveyorKeepsContents(GameTestHelper helper) {

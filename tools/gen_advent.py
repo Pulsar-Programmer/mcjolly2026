@@ -39,10 +39,16 @@ def ingredient(name):
     return f'minecraft:{name}'
 
 
-def recipe(name, materials, count=1):
+def recipe(name, materials, count=1, components=None):
+    result = {'id': christmas(name), 'count': count}
+    if components:
+        result['components'] = components
     write(DATA, f'recipe/{name}', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-          'ingredients': [ingredient(material) for material in materials],
-          'result': {'id': christmas(name), 'count': count}})
+          'ingredients': [ingredient(material) for material in materials], 'result': result})
+
+
+# A crafted or broken Golden Present is marked spent, so it never rolls its reward again.
+SPENT_PRESENT = {'minecraft:custom_data': '{xmasjolly26_spent:1b}'}
 
 
 def shaped(name, pattern, key, count=1):
@@ -489,7 +495,8 @@ def main():
         present = 'golden_present' if color == 'gold' else f'{color}_present'
         papers.append(christmas(paper))
         recipe(paper, ['paper', 'paper', dye, christmas('frosted_sugar')], 4)
-        recipe(present, [christmas(paper), christmas('ribbon'), 'chest'])
+        recipe(present, [christmas(paper), christmas('ribbon'), 'chest'],
+               components=SPENT_PRESENT if color == 'gold' else None)
     write(DATA, 'tags/item/wrapping_papers', {'values': papers + [christmas('wrapping_paper')]})
     for name, (materials, count) in RECIPES.items():
         recipe(name, materials, count)

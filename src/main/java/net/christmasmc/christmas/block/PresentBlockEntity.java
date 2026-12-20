@@ -38,8 +38,17 @@ import net.christmasmc.christmas.advent.GiftWrapperMenu;
 
 public class PresentBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
 	public static final int SIZE = 27;
+	/** Custom data key on a Golden Present item that was crafted or broken, so it never rolls its reward again. */
+	public static final String SPENT = "xmasjolly26_spent";
+
+	public static void markSpent(ItemStack stack) {
+		var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+		tag.putBoolean(SPENT, true);
+		stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+	}
 	private final NonNullList<ItemStack> items;
 	private String recipient = "";
+	private String placedBy = "";
 	private long lastStocked = Long.MIN_VALUE;
 	private boolean generatedLoot;
 	private String adventLoot = "";
@@ -54,6 +63,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		super.saveAdditional(output);
 		ContainerHelper.saveAllItems(output, this.items);
 		output.putString("recipient", this.recipient);
+		if (!placedBy.isEmpty()) output.putString("placed_by", placedBy);
 		output.putLong("last_stocked", this.lastStocked);
 		output.putBoolean("generated_loot", this.generatedLoot);
 		if (!adventLoot.isEmpty()) output.putString("advent_loot", adventLoot);
@@ -65,6 +75,7 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		this.items.clear();
 		ContainerHelper.loadAllItems(input, this.items);
 		this.recipient = input.getStringOr("recipient", "");
+		this.placedBy = input.getStringOr("placed_by", "");
 		this.lastStocked = input.getLongOr("last_stocked", Long.MIN_VALUE);
 		this.generatedLoot = input.getBooleanOr("generated_loot", false);
 		adventLoot = input.getStringOr("advent_loot", "");
@@ -102,6 +113,27 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 		return !sealed() && (recipient.isEmpty() || player.getGameProfile().name().equalsIgnoreCase(recipient));
 	}
 
+	/** A stocking hung by a player waits for the next Minecraft day, so re-hanging it cannot refill it. */
+	public void markStockedToday(net.minecraft.world.level.Level level) {
+		this.lastStocked = Math.floorDiv(level.getOverworldClockTime(), 24_000);
+		this.setChanged();
+	}
+
+	/**
+	 * Creative players (operators) and whoever locked a gift can clear a recipient lock, so a mistyped or
+	 * griefing lock never leaves a permanent block. Sealed Advent presents still resist everyone until they open.
+	 */
+	public boolean canBreak(Player player) {
+		if (canOpen(player)) return true;
+		if (sealed()) return false;
+		return player.getAbilities().instabuild || (!placedBy.isEmpty() && placedBy.equals(player.getUUID().toString()));
+	}
+
+	public void rememberPlacer(Player player) {
+		this.placedBy = player.getUUID().toString();
+		this.setChanged();
+	}
+
 	public void setRecipient(String name) {
 		this.recipient = name;
 		this.setChanged();
@@ -127,7 +159,9 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (level instanceof ServerLevel server && !adventLoot.isEmpty()) prepareLoot(server);
+		// A Golden Present broken before anyone opened it spills its reward, since it drops as a spent box.
+		boolean unopenedGolden = state.is(AdventContent.GOLDEN_PRESENT) && !generatedLoot;
+		if (level instanceof ServerLevel server && (!adventLoot.isEmpty() || unopenedGolden)) prepareLoot(server);
 		super.preRemoveSideEffects(pos, state);
 	}
 
@@ -140,6 +174,10 @@ public class PresentBlockEntity extends BlockEntity implements net.minecraft.wor
 			contents.copyInto(items);
 			generatedLoot = true;
 		}
+		// Crafted Golden Presents and ones dropped by breaking a placed present are marked spent, so they never roll
+		// Golden loot. A bare one, from an outpost chest or held from before, still opens with its reward.
+		var custom = components.get(DataComponents.CUSTOM_DATA);
+		if (custom != null && custom.copyTag().getBooleanOr(SPENT, false)) generatedLoot = true;
 	}
 
 	@Override public int[] getSlotsForFace(Direction side) {

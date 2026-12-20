@@ -143,7 +143,8 @@ public final class AdventEntities {
 				return;
 			}
 			if (!(getVehicle() instanceof net.christmasmc.christmas.entity.SleighEntity sleigh)) {
-				airborneTicks = 0;
+				// A flyby Santa who lost his sleigh heads home rather than staying in the world for good.
+				leaveFlyby(world);
 				return;
 			}
 			airborneTicks--;
@@ -154,9 +155,16 @@ public final class AdventEntities {
 			callTeam(world);
 			if (airborneTicks % GIFT_INTERVAL == 0) dropPresent(world);
 			if (airborneTicks == 0) {
-				stopRiding();
-				sleigh.setNoGravity(false);
+				// The flight is over: Santa, his sleigh and his team all leave, so flybys never pile up.
+				sleigh.discard();
+				leaveFlyby(world);
 			}
+		}
+
+		private void leaveFlyby(ServerLevel world) {
+			airborneTicks = 0;
+			world.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 30, .6, .8, .6, .06);
+			discard();
 		}
 
 		/** Calls out to his reindeer, so everyone under the flight path hears the roll call. */
@@ -174,7 +182,7 @@ public final class AdventEntities {
 
 		/** Drops a Golden Present, tossed toward the nearest player below the sleigh when there is one. */
 		private void dropPresent(ServerLevel world) {
-			var gift = spawnAtLocation(world, new ItemStack(AdventContent.GOLDEN_PRESENT));
+			var gift = spawnAtLocation(world, AdventStorage.rarePresent(world));
 			if (gift == null) return;
 			gift.setNoGravity(true);
 			gift.addTag("christmas.airdrop");
@@ -259,7 +267,7 @@ public final class AdventEntities {
 			var relics = List.of(AdventContent.SANTA_HAT, AdventContent.SANTA_COAT, AdventContent.SANTA_PANTS,
 					AdventContent.SANTA_BOOTS, AdventContent.NORTH_STAR_STAFF, AdventContent.STARLIGHT_BLADE, AdventContent.MIRACLE_BELL);
 			AdventEvents.give(player, new ItemStack(relics.get(random.nextInt(relics.size()))));
-			AdventEvents.give(player, new ItemStack(AdventContent.GOLDEN_PRESENT));
+			AdventEvents.give(player, AdventStorage.rarePresent((net.minecraft.server.level.ServerLevel) visitor.level()));
 			celebrate(visitor.level());
 			return InteractionResult.SUCCESS;
 		}

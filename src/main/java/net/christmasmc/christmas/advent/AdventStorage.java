@@ -46,6 +46,16 @@ public final class AdventStorage {
 		return name.matches("[a-zA-Z0-9_]{1,16}");
 	}
 
+	/** Santa's and the flyby's Golden Presents carry their reward, so a bare crafted or re-placed one stays empty. */
+	public static ItemStack rarePresent(ServerLevel level) {
+		ItemStack gift = new ItemStack(AdventContent.GOLDEN_PRESENT);
+		gift.set(net.minecraft.core.component.DataComponents.CONTAINER,
+				net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(
+						new ItemStack(AdventContent.WORKSHOP_COIN, 4 + level.getRandom().nextInt(5)),
+						new ItemStack(AdventSchedule.unlocked(level, 6) ? AdventContent.STARDUST : Items.DIAMOND))));
+		return gift;
+	}
+
 	public static void fillRarePresent(PresentBlockEntity present, ServerLevel level) {
 		present.setItem(0, new ItemStack(AdventContent.WORKSHOP_COIN, 4 + level.getRandom().nextInt(5)));
 		present.setItem(1, new ItemStack(AdventSchedule.unlocked(level, 6) ? AdventContent.STARDUST : Items.DIAMOND));
@@ -57,6 +67,12 @@ public final class AdventStorage {
 
 		@Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
 			return ticker(level, type);
+		}
+
+		@Override public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+				net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+			super.setPlacedBy(level, pos, state, placer, stack);
+			if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PresentBlockEntity storage) storage.markStockedToday(level);
 		}
 
 		@Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

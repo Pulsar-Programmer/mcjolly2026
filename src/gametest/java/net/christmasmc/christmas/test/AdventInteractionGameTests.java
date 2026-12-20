@@ -202,6 +202,21 @@ public class AdventInteractionGameTests {
 	}
 
 	@GameTest
+	public void hungStockingWaitsForTheNextDay(GameTestHelper helper) {
+		var player = player(helper);
+		var level = helper.getLevel();
+		helper.setBlock(POS.north(), Blocks.STONE);
+		var state = AdventContent.STOCKING.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+		helper.setBlock(POS, state);
+		BlockPos pos = helper.absolutePos(POS);
+		AdventContent.STOCKING.setPlacedBy(level, pos, level.getBlockState(pos), player, new ItemStack(AdventContent.STOCKING));
+		var stocking = helper.getBlockEntity(POS, PresentBlockEntity.class);
+		stocking.tickAdventStorage(level);
+		helper.assertTrue(stocking.isEmpty(), "Re-hanging a stocking must not refill it the same day");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void stockingFillsAndOpens(GameTestHelper helper) {
 		var player = player(helper);
 		helper.setBlock(POS.north(), Blocks.STONE);

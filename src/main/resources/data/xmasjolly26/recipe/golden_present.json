@@ -8,6 +8,9 @@
   ],
   "result": {
     "id": "xmasjolly26:golden_present",
-    "count": 1
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": "{xmasjolly26_spent:1b}"
+    }
   }
 }
